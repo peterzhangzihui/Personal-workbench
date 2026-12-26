@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>个人工作台 · 产品方案阅读版 v1</title>
+<style>
+*{box-sizing:border-box}
+:root{
+  --bg:#F5F9FF; --surface:#FFFFFF; --surface-2:#EEF4FF; --border:#D8E2F2;
+  --text:#001548; --text-2:#4A5A7A; --primary:#2875FF; --cyan:#10A5E4; --orange:#FF7429;
+  --success:#16A36A; --warn:#E5A100; --danger:#E5484D;
+  --nav-bg:#2563EB; --nav-text:#E8F0FF; --nav-active-bg:#FFFFFF; --nav-active-text:#1E40AF;
+  --code-bg:#0F172A; --code-text:#E2E8F0; --shadow:0 4px 16px rgba(0,21,72,.10);
+}
+html[data-theme="dark"]{
+  --bg:#141A24; --surface:#1E2430; --surface-2:#252B38; --border:#33405A;
+  --text:#E6EBF5; --text-2:#9FB0CC; --primary:#4C8DFF; --cyan:#10A5E4; --orange:#FF7429;
+  --success:#2FBF7F; --warn:#F0B400; --danger:#F0565B;
+  --nav-bg:#1E40AF; --nav-text:#E8F0FF; --nav-active-bg:#FFFFFF; --nav-active-text:#1E40AF;
+  --code-bg:#0B1017; --code-text:#E2E8F0; --shadow:0 4px 16px rgba(0,0,0,.35);
+}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);
+  font-family:"Microsoft YaHei","PingFang SC","Noto Sans SC",Inter,Arial,sans-serif;
+  font-size:15px;line-height:1.75;-webkit-font-smoothing:antialiased}
+a{color:var(--primary)}
+code{font-family:Consolas,"JetBrains Mono",ui-monospace,monospace}
+
+/* 吸顶导航：主色实底，与正文明显区分 */
+.topnav{position:sticky;top:0;z-index:100;background:var(--nav-bg);color:var(--nav-text);
+  height:56px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.nav-inner{max-width:1120px;margin:0 auto;height:56px;display:flex;align-items:center;gap:14px;padding:0 64px 0 20px}
+.brand{flex:0 0 auto;color:#fff;font-weight:700;font-size:14px;text-decoration:none;white-space:nowrap;letter-spacing:.3px}
+.navlinks{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;min-width:0;flex:1}
+.navlinks::-webkit-scrollbar{display:none}
+.navlinks a{flex:0 0 auto;color:var(--nav-text);text-decoration:none;font-size:13px;line-height:1.4;
+  padding:6px 8px;border-radius:6px;white-space:nowrap;opacity:.92}
+.navlinks a:hover{background:rgba(255,255,255,.14);opacity:1}
+.navlinks a.active{background:var(--nav-active-bg);color:var(--nav-active-text);font-weight:700;opacity:1}
+
+/* 主题切换圆钮：固定在右上角，滚动不消失 */
+.theme-btn{position:fixed;top:10px;right:16px;z-index:120;width:36px;height:36px;border-radius:50%;
+  border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.16);color:#fff;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;padding:0}
+.theme-btn:hover{background:rgba(255,255,255,.28)}
+.theme-btn:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.theme-btn svg{width:20px;height:20px}
+.theme-btn .icon-sun{display:none}
+html[data-theme="dark"] .theme-btn .icon-sun{display:block}
+html[data-theme="dark"] .theme-btn .icon-moon{display:none}
+
+main{max-width:1120px;margin:0 auto;padding:24px 20px 80px}
+section{scroll-margin-top:76px}
+
+/* 速览 */
+.hero{background:linear-gradient(135deg,rgba(40,117,255,.12),rgba(16,165,228,.07));
+  border:1px solid var(--border);border-radius:16px;padding:32px 34px;margin-bottom:8px}
+.pill{display:inline-block;background:var(--primary);color:#fff;font-size:12.5px;font-weight:700;
+  padding:3px 12px;border-radius:999px;letter-spacing:.5px}
+.hero h1{font-size:34px;line-height:1.25;margin:14px 0 8px;letter-spacing:1px}
+.hero-sub{font-size:17px;margin:0 0 10px;max-width:820px}
+.hero-meta{font-size:13px;color:var(--text-2);margin:0}
+.hero-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:22px}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.kpi b{display:block;font-size:26px;line-height:1.2;color:var(--primary);
+  font-family:Consolas,"JetBrains Mono",monospace}
+.kpi span{font-size:12.5px;color:var(--text-2)}
+.ov-h{font-size:20px;margin:34px 0 12px;padding-left:12px;border-left:5px solid var(--primary);line-height:1.4}
+.ov-count{font-size:13px;font-weight:400;color:var(--text-2);margin-left:8px}
+.ov-note{color:var(--text-2);font-size:14px;margin:0 0 12px}
+.ov-note code,.doc code,.flow code{background:var(--surface-2);border:1px solid var(--border);
+  border-radius:4px;padding:1px 5px;font-size:.9em}
+.entry-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.entry{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px;
+  box-shadow:var(--shadow)}
+.entry-path{font-family:Consolas,monospace;color:var(--primary);font-weight:700;font-size:15px}
+.entry-name{font-weight:700;margin-top:2px}
+.entry-who{display:inline-block;font-size:12px;color:var(--cyan);border:1px solid var(--cyan);
+  border-radius:999px;padding:0 8px;margin:6px 0}
+.entry p{margin:4px 0 0;font-size:13px;color:var(--text-2)}
+.mod-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.mod{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:13px 14px;
+  display:flex;flex-direction:column;box-shadow:var(--shadow)}
+.mod-top{display:flex;justify-content:space-between;align-items:center}
+.mod-code{font-family:Consolas,monospace;font-weight:700;color:#fff;background:var(--primary);
+  border-radius:6px;padding:0 7px;font-size:12.5px}
+.mod-phase{font-size:12px;color:var(--orange);font-weight:700}
+.mod-name{font-weight:700;font-size:15.5px;margin:7px 0 4px}
+.mod-name code{font-weight:400;font-size:12px;color:var(--text-2);background:transparent;border:0;padding:0}
+.mod p{margin:0;font-size:13px;color:var(--text-2);line-height:1.65;flex:1}
+.mod-foot{font-size:12px;color:var(--text-2);margin-top:8px;padding-top:8px;border-top:1px dashed var(--border)}
+.pub{font-weight:700}
+.pub-yes{color:var(--success)} .pub-part{color:var(--warn)} .pub-no{color:var(--text-2)}
+.flow{display:flex;flex-direction:column;gap:10px}
+.flow-item{display:flex;align-items:center;gap:14px;background:var(--surface);border:1px solid var(--border);
+  border-radius:12px;padding:12px 16px;box-shadow:var(--shadow)}
+.flow-badge{flex:0 0 auto;width:44px;height:44px;border-radius:10px;background:var(--primary);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-weight:700;font-family:Consolas,monospace}
+.flow-body{flex:1;min-width:0}
+.flow-title{font-weight:700}
+.flow-steps{font-weight:400;font-size:12.5px;color:var(--text-2);margin-left:6px;font-family:Consolas,monospace}
+.flow-exit{font-size:13px;color:var(--text-2)}
+.flow-tag{flex:0 0 auto;font-family:Consolas,monospace;font-size:12px;color:var(--primary);
+  border:1px solid var(--primary);border-radius:6px;padding:1px 7px}
+.status{font-size:12px;color:var(--text-2);background:var(--surface-2);border:1px solid var(--border);
+  border-radius:999px;padding:1px 9px;white-space:nowrap}
+
+/* 文档正文 */
+section.doc{margin-top:44px;padding-top:26px;border-top:2px solid var(--border)}
+.doc-title{font-size:24px;line-height:1.4;margin:0 0 14px;padding-left:14px;border-left:6px solid var(--primary)}
+.doc h3{font-size:19px;margin:30px 0 10px;line-height:1.45}
+.doc h4{font-size:16px;margin:24px 0 8px;line-height:1.5}
+.doc h5{font-size:15px;margin:18px 0 6px}
+.doc h4.step{background:var(--surface-2);border-left:4px solid var(--cyan);border-radius:6px;
+  padding:8px 12px;scroll-margin-top:76px}
+.doc p{margin:8px 0}
+.doc ul,.doc ol{margin:8px 0;padding-left:24px}
+.doc li{margin:3px 0}
+.doc li.task{list-style:none;margin-left:-22px;display:flex;gap:4px;align-items:flex-start}
+.doc li.task .chk{flex:0 0 auto;color:var(--primary);font-weight:700;line-height:1.75}
+.doc li.task.done .chk{color:var(--success)}
+.doc li.task ul,.doc li.task ol{margin:2px 0 2px 6px}
+.doc blockquote{margin:12px 0;padding:10px 14px;background:var(--surface-2);border-left:4px solid var(--primary);
+  border-radius:0 8px 8px 0;color:var(--text-2)}
+.doc blockquote p{margin:0}
+.doc hr{border:0;border-top:1px solid var(--border);margin:26px 0}
+.table-wrap{overflow-x:auto;margin:12px 0;border:1px solid var(--border);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:13.5px;line-height:1.65}
+th,td{padding:8px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--border)}
+th{background:var(--surface-2);font-weight:700;white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover{background:var(--surface-2)}
+.table-wrap td code,.table-wrap th code{font-size:12.5px}
+.code-wrap{margin:12px 0;border-radius:10px;overflow:hidden;border:1px solid var(--border)}
+.code-lang{background:var(--surface-2);color:var(--text-2);font-size:12px;padding:4px 12px;
+  font-family:Consolas,monospace;border-bottom:1px solid var(--border)}
+.code-wrap pre{margin:0;padding:13px 15px;background:var(--code-bg);color:var(--code-text);
+  overflow-x:auto;font-size:13px;line-height:1.6}
+footer{max-width:1120px;margin:0 auto;padding:0 20px 50px;color:var(--text-2);font-size:13px}
+
+@media (max-width:760px){
+  .nav-inner{padding-right:58px}
+  .brand{display:none}
+  main{padding:16px 14px 60px}
+  .hero{padding:22px 18px}
+  .hero h1{font-size:27px}
+  .flow-item{flex-wrap:wrap}
+  .flow-tag{margin-left:58px}
+}
+@media print{
+  .topnav,.theme-btn{display:none!important}
+  body{background:#fff;color:#000;font-size:12pt}
+  main{max-width:none;padding:0}
+  section{page-break-inside:auto}
+  details,table{page-break-inside:auto}
+  .code-wrap pre{white-space:pre-wrap;word-break:break-all}
+}
+</style>
+
+<script>
+(function(){try{var t=localStorage.getItem('wb-theme');document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light');}catch(e){document.documentElement.setAttribute('data-theme','light');}})();
+</script>
+
+</head>
+<body>
+<header class="topnav"><div class="nav-inner"><a class="brand" href="#overview">个人工作台 · v1</a><nav class="navlinks" aria-label="章节导航"><a href="#overview" data-target="overview" class="active">速览</a><a href="#doc-00" data-target="doc-00">00 索引</a><a href="#doc-01" data-target="doc-01">01 定位与模块</a><a href="#doc-02" data-target="doc-02">02 信息架构</a><a href="#doc-03" data-target="doc-03">03 权限矩阵</a><a href="#doc-04" data-target="doc-04">04 数据模型</a><a href="#doc-05" data-target="doc-05">05 交互规范</a><a href="#doc-06" data-target="doc-06">06 视觉规范</a><a href="#doc-07" data-target="doc-07">07 步骤手册</a><a href="#doc-08" data-target="doc-08">08 验收用例</a><a href="#doc-09" data-target="doc-09">09 技术架构</a></nav></div></header>
+<button id="themeBtn" class="theme-btn" type="button" title="切换深色" aria-label="切换深色"><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M18.7 5.3L17 7M7 17l-1.7 1.7"/></svg><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.6 8.6 0 0 1 9.8 3.5a8.6 8.6 0 1 0 10.7 10.7z"/></svg></button>
+<main>
+<section id="overview" class="overview">
+<div class="hero"><span class="pill">个人工作台 · 产品方案 v1</span><h1>个人工作台</h1><p class="hero-sub">一套系统，对内是 AI 培训讲师的一人公司经营中枢，对外是按权限裁剪的能力展示与获客窗口。</p><p class="hero-meta">更新 2026-12-26 · 文档 10 册 · 开发步骤 25 步（P1–P5） · 当前状态：文档定稿，待开发</p><div class="hero-kpis"><div class="kpi"><b>11</b><span>功能模块</span></div><div class="kpi"><b>6</b><span>角色 · 三层权限</span></div><div class="kpi"><b>4</b><span>界面入口</span></div><div class="kpi"><b>25</b><span>开发步骤</span></div></div></div>
+<h2 class="ov-h">四个入口（同站双态）</h2><div class="entry-grid">
+<div class="entry"><div class="entry-path">/</div><div class="entry-name">对外门户</div><div class="entry-who">匿名只读</div><p>课程、案例、评价、预约留资</p></div>
+<div class="entry"><div class="entry-path">/app</div><div class="entry-name">工作台</div><div class="entry-who">登录按角色</div><p>经营中枢：客户、课程、交付、反馈、财务</p></div>
+<div class="entry"><div class="entry-path">/s/:token</div><div class="entry-name">受控分享页</div><div class="entry-who">令牌（可加密码）</div><p>单对象只读，带有效期与水印</p></div>
+<div class="entry"><div class="entry-path">/admin</div><div class="entry-name">系统管理</div><div class="entry-who">仅主理人</div><p>用户、角色、权限、模块开关、审计、备份</p></div>
+</div>
+<h2 class="ov-h">11 个模块 · 可增删隐藏</h2><div class="mod-grid">
+<div class="mod"><div class="mod-top"><span class="mod-code">M01</span><span class="mod-phase">P1</span></div><div class="mod-name">驾驶舱 <code>dashboard</code></div><p>待办、日程、核心指标、快捷入口，组件可开关</p><div class="mod-foot">对外可见：<span class="pub pub-no">否</span></div></div>
+<div class="mod"><div class="mod-top"><span class="mod-code">M02</span><span class="mod-phase">P1</span></div><div class="mod-name">客户与商机 <code>crm</code></div><p>客户、联系人、线索阶段、跟进记录、渠道来源、留资入线索</p><div class="mod-foot">对外可见：<span class="pub pub-no">否</span></div></div>
+<div class="mod"><div class="mod-top"><span class="mod-code">M03</span><span class="mod-phase">P1</span></div><div class="mod-name">课程产品库 <code>courses</code></div><p>课程卡片、层级打标（一线 / 中层 / 高层）、大纲版本、交付物、报价区间</p><div class="mod-foot">对外可见：<span class="pub pub-yes">是</span></div></div>
+<div class="mod"><div class="mod-top"><span class="mod-code">M04</span><span class="mod-phase">P2</span></div><div class="mod-name">资产库 <code>assets</code></div><p>课件 / 文档 / 图片 / 视频 / 链接，标签、版本、关联课程与场次</p><div class="mod-foot">对外可见：<span class="pub pub-part">部分</span></div></div>
+<div class="mod"><div class="mod-top"><span class="mod-code">M05</span><span class="mod-phase">P2</span></div><div class="mod-name">交付与排期 <code>delivery</code></div><p>场次日历、交付清单、讲师与助教、交付状态、复盘</p><div class="mod-foot">对外可见：<span class="pub pub-no">否</span></div></div>
+<div class="mod"><div class="mod-top"><span class="mod-code">M06</span><span class="mod-phase">P2</span></div><div class="mod-name">反馈与效果 <code>feedback</code></div><p>问卷导入、自动计分、按场次沉淀、公开评价摘选、大屏页</p><div class="mod-foot">对外可见：<span class="pub pub-yes">是（脱敏）</span></div></div>
+<div class="mod"><div class="mod-top"><span class="mod-code">M07</span><span class="mod-phase">P3</span></div><div class="mod-name">内容营销 <code>marketing</code></div><p>内容日历（选题 → 草稿 → 发布）、案例卡管理、门户文案草稿</p><div class="mod-foot">对外可见：<span class="pub pub-part">间接</span></div></div>
+<div class="mod"><div class="mod-top"><span class="mod-code">M08</span><span class="mod-phase">P4</span></div><div class="mod-name">经营财务 <code>finance</code></div><p>合同、回款、发票号、成本、渠道费、利润</p><div class="mod-foot">对外可见：<span class="pub pub-no">仅主理人</span></div></div>
+<div class="mod"><div class="mod-top"><span class="mod-code">M09</span><span class="mod-phase">P4</span></div><div class="mod-name">知识库 <code>knowledge</code></div><p>方法论、模板、复盘、问答；全文检索，作为 AI 检索源</p><div class="mod-foot">对外可见：<span class="pub pub-no">否</span></div></div>
+<div class="mod"><div class="mod-top"><span class="mod-code">M10</span><span class="mod-phase">P2</span></div><div class="mod-name">对外门户 <code>portal</code></div><p>公开主页、课程目录、案例、评价墙、关于、留资表单、分享页</p><div class="mod-foot">对外可见：<span class="pub pub-yes">是</span></div></div>
+<div class="mod"><div class="mod-top"><span class="mod-code">M11</span><span class="mod-phase">P1 起</span></div><div class="mod-name">系统管理 <code>system</code></div><p>用户、角色、权限矩阵、模块三态、分享管理、审计、备份</p><div class="mod-foot">对外可见：<span class="pub pub-no">否</span></div></div>
+</div>
+<h2 class="ov-h">六个角色 · 三层权限</h2>
+<p class="ov-note">功能权限（菜单 / 路由 / 按钮）× 数据权限（能看哪些行）× 字段权限（哪些字段打码或隐藏）；对外再加一道闸：发布态 <code>draft → internal → public</code>。</p><div class="table-wrap"><table><thead><tr><th>角色</th><th>数据范围</th><th>能看什么</th></tr></thead><tbody>
+<tr><td><strong>owner 主理人</strong></td><td>全部数据</td><td>全模块全权，唯一可改权限、模块开关、财务</td></tr>
+<tr><td><strong>ops 运营协作者</strong></td><td>仅被指派客户 / 场次</td><td>客户、交付、反馈、资产可读写；看不到财务</td></tr>
+<tr><td><strong>editor 内容协作者</strong></td><td>仅被指派或本人创建</td><td>课程、资产、内容营销、知识库；看不到客户与财务</td></tr>
+<tr><td><strong>client 客户方对接人</strong></td><td>仅所属项目</td><td>项目场次进度与已发布的反馈摘要，只读</td></tr>
+<tr><td><strong>student 学员</strong></td><td>仅本人参加的场次</td><td>场次信息、公开资料、本人评价入口</td></tr>
+<tr><td><strong>guest 访客</strong></td><td>仅对外公开内容</td><td>门户只读；唯一可写动作是提交留资</td></tr>
+</tbody></table></div>
+<h2 class="ov-h">阶段路线</h2><div class="flow">
+<div class="flow-item"><span class="flow-badge">P1</span><div class="flow-body"><div class="flow-title">骨架 MVP <span class="flow-steps">S1.1–S1.7</span></div><div class="flow-exit">出口：录入 1 客户 1 课程；6 角色菜单对比通过</div></div><span class="flow-tag">v0.1-p1</span></div>
+<div class="flow-item"><span class="flow-badge">P2</span><div class="flow-body"><div class="flow-title">核心闭环 <span class="flow-steps">S2.1–S2.6</span></div><div class="flow-exit">出口：访客态走通「看门户 → 留资 → 线索出现在 CRM」</div></div><span class="flow-tag">v0.2-p2</span></div>
+<div class="flow-item"><span class="flow-badge">P3</span><div class="flow-body"><div class="flow-title">权限协作 <span class="flow-steps">S3.1–S3.5</span></div><div class="flow-exit">出口：08 全量权限回归用例全过（越权 0 失败）</div></div><span class="flow-tag">v0.3-p3</span></div>
+<div class="flow-item"><span class="flow-badge">P4</span><div class="flow-body"><div class="flow-title">经营智能 <span class="flow-steps">S4.1–S4.4</span></div><div class="flow-exit">出口：报表与手工账一致；AI 产出只进草稿</div></div><span class="flow-tag">v0.4-p4</span></div>
+<div class="flow-item"><span class="flow-badge">P5</span><div class="flow-body"><div class="flow-title">上线运营 <span class="flow-steps">S5.1–S5.3</span></div><div class="flow-exit">出口：上线 + 定时备份 + 季度模块开关演练</div></div><span class="flow-tag">v1.0</span></div>
+</div>
+<h2 class="ov-h">开发进度打卡 <span class="ov-count">已完成 0 / 25</span></h2>
+<p class="ov-note">每完成一步，把 07 手册该步验收清单勾选并在 <code>README.md</code> 打卡表填日期；此处进度随文档同步。</p><div class="table-wrap"><table class="progress"><thead><tr><th>阶段</th><th>步骤</th><th>名称</th><th>状态</th></tr></thead><tbody>
+<tr><td>P1 骨架 MVP</td><td><code>S1.1</code></td><td>工程初始化与健康检查</td><td><span class="status">未开始</span></td></tr>
+<tr><td></td><td><code>S1.2</code></td><td>用户登录与会话</td><td><span class="status">未开始</span></td></tr>
+<tr><td></td><td><code>S1.3</code></td><td>权限内核</td><td><span class="status">未开始</span></td></tr>
+<tr><td></td><td><code>S1.4</code></td><td>模块注册表与三态开关</td><td><span class="status">未开始</span></td></tr>
+<tr><td></td><td><code>S1.5</code></td><td>设计令牌与双主题、吸顶导航</td><td><span class="status">未开始</span></td></tr>
+<tr><td></td><td><code>S1.6</code></td><td>客户 CRM 与课程库最小读写</td><td><span class="status">未开始</span></td></tr>
+<tr><td></td><td><code>S1.7</code></td><td>P1 出口回归</td><td><span class="status">未开始</span></td></tr>
+<tr><td>P2 核心闭环</td><td><code>S2.1</code></td><td>交付排期与场次</td><td><span class="status">未开始</span></td></tr>
+<tr><td></td><td><code>S2.2</code></td><td>反馈问卷导入与自动计分</td><td><span class="status">未开始</span></td></tr>
+<tr><td></td><td><code>S2.3</code></td><td>资产库与发布态</td><td><span class="status">未开始</span></td></tr>
+<tr><td></td><td><code>S2.4</code></td><td>对外门户</td><td><span class="status">未开始</span></td></tr>
+<tr><td></td><td><code>S2.5</code></td><td>分享链接与访问统计</td><td><span class="status">未开始</span></td></tr>
+<tr><td></td><td><code>S2.6</code></td><td>留资自动入 CRM 与通知（闭环验收）</td><td><span class="status">未开始</span></td></tr>
+<tr><td>P3 权限协作</td><td><code>S3.1</code></td><td>邀请登录与外部账号</td><td><span class="status">未开始</span></td></tr>
+<tr><td></td><td><code>S3.2</code></td><td>字段脱敏落地</td><td><span class="status">未开始</span></td></tr>
+<tr><td></td><td><code>S3.3</code></td><td>审计日志</td><td><span class="status">未开始</span></td></tr>
+<tr><td></td><td><code>S3.4</code></td><td>导入导出与备份恢复</td><td><span class="status">未开始</span></td></tr>
+<tr><td></td><td><code>S3.5</code></td><td>全量权限回归</td><td><span class="status">未开始</span></td></tr>
+<tr><td>P4 经营智能</td><td><code>S4.1</code></td><td>合同、回款与成本</td><td><span class="status">未开始</span></td></tr>
+<tr><td></td><td><code>S4.2</code></td><td>经营报表</td><td><span class="status">未开始</span></td></tr>
+<tr><td></td><td><code>S4.3</code></td><td>知识库检索</td><td><span class="status">未开始</span></td></tr>
+<tr><td></td><td><code>S4.4</code></td><td>AI 助手</td><td><span class="status">未开始</span></td></tr>
+<tr><td>P5 上线运营</td><td><code>S5.1</code></td><td>部署与定时备份</td><td><span class="status">未开始</span></td></tr>
+<tr><td></td><td><code>S5.2</code></td><td>埋点与迭代看板</td><td><span class="status">未开始</span></td></tr>
+<tr><td></td><td><code>S5.3</code></td><td>季度复盘与模块开关演练</td><td><span class="status">未开始</span></td></tr>
+</tbody></table></div></section>
+<section class="doc" id="doc-00">
+<h2 class="doc-title">00 文档索引与阅读指南</h2>
+<blockquote><p>这套文档是「个人工作台」的开发依据。Markdown 分册是唯一权威源；<code>个人工作台-方案阅读版-v1.html</code> 由脚本从本目录生成，改完 Markdown 后重跑 <code>python 工具-生成方案阅读版.py</code>。</p></blockquote>
+<h3>一、文档地图</h3>
+<div class="table-wrap"><table><thead><tr><th>编号</th><th>文档</th><th>一句话</th><th>什么时候读</th></tr></thead><tbody><tr><td>01</td><td><a href="docs/01-产品定位与功能模块-方案-v1.md">产品定位与功能模块</a></td><td>为什么做、做哪些模块、先做哪个</td><td>定方向、评审范围时</td></tr><tr><td>02</td><td><a href="docs/02-信息架构与界面入口-方案-v1.md">信息架构与界面入口</a></td><td>有哪几个入口、页面怎么组织、路由叫什么</td><td>画界面、加页面前</td></tr><tr><td>03</td><td><a href="docs/03-权限体系与角色权限矩阵-方案-v1.md">权限体系与角色权限矩阵</a></td><td>谁能看什么、能改什么、哪些字段要打码</td><td>写任何读写逻辑前</td></tr><tr><td>04</td><td><a href="docs/04-数据模型与对象字段-方案-v1.md">数据模型与对象字段</a></td><td>有哪些表、字段、状态、模块契约</td><td>建表与写服务前</td></tr><tr><td>05</td><td><a href="docs/05-交互逻辑与模块规范-方案-v1.md">交互逻辑与模块规范</a></td><td>列表→抽屉→编辑怎么走、状态怎么流转、模块怎么增删隐藏</td><td>写页面与流转前</td></tr><tr><td>06</td><td><a href="docs/06-视觉设计规范-方案-v1.md">视觉设计规范</a></td><td>颜色、字号、双主题、导航与切换按钮规格</td><td>写样式前</td></tr><tr><td>07</td><td><a href="docs/07-开发步骤手册-每步任务与输入输出-v1.md">开发步骤手册</a></td><td>每一步做什么、输入什么、产出什么、怎么算完成</td><td>每次动手时</td></tr><tr><td>08</td><td><a href="docs/08-验收测试用例与完成定义-v1.md">验收测试用例与完成定义</a></td><td>每个角色怎么回归、每阶段什么条件才能进下一阶段</td><td>每步完成与阶段收口时</td></tr><tr><td>09</td><td><a href="docs/09-技术架构与目录约定-方案-v1.md">技术架构与目录约定</a></td><td>用什么技术、代码放哪、怎么跑、怎么备份</td><td>第一次搭工程与部署时</td></tr></tbody></table></div>
+<h3>二、推荐阅读顺序</h3>
+<ul><li><strong>只看结论（10 分钟）</strong>：01 → 03 的角色表 → 07 的阶段总览。</li><li><strong>准备开工</strong>：09 → 04 → 03 → 05 → 06，然后照 07 的 S1.1 开始。</li><li><strong>每完成一步</strong>：回 07 勾验收清单 → 用 08 对应回归用例验证 → 在 <code>README.md</code> 打卡表填日期。</li></ul>
+<h3>三、术语表</h3>
+<div class="table-wrap"><table><thead><tr><th>术语</th><th>含义</th></tr></thead><tbody><tr><td>主理人</td><td>工作台所有者，即讲师本人；系统中唯一拥有 Owner 角色的账号</td></tr><tr><td>学员层级</td><td>三类受众：一线员工（frontline）、中层管理者（middle）、高层管理者（exec），用于课程打标与案例匹配</td></tr><tr><td>模块</td><td>一组可独立启停的功能单元，编号 M01–M11，每个模块有 manifest 与独立权限点</td></tr><tr><td>模块三态</td><td>启用 enabled / 隐藏 hidden（仅主理人可见）/ 下线 disabled（所有角色不可见，数据保留）</td></tr><tr><td>发布态</td><td>内容对象的对外程度：草稿 draft / 内部 internal / 对外 public，只有 public 允许出现在门户与分享页</td></tr><tr><td>功能权限</td><td>能不能看到入口、按钮，能不能调某个接口；以权限点 <code>模块.对象.动作</code> 表示</td></tr><tr><td>数据权限</td><td>能看到哪些行：全部 / 被指派 / 本人负责 / 所属项目 / 本人场次 / 仅公开</td></tr><tr><td>字段权限</td><td>同一条记录里哪些字段能看、哪些要打码或隐藏</td></tr><tr><td>指派（assignment）</td><td>主理人把某个客户、场次或课程授权给某个协作者的关系记录</td></tr><tr><td>场次（delivery）</td><td>一次实际授课排期，关联客户、课程版本、讲师与反馈</td></tr><tr><td>留资</td><td>访客在门户填写「预约/咨询」表单留下的线索，自动进入 CRM</td></tr><tr><td>分享链接</td><td>带令牌的受控只读链接 <code>/s/:token</code>，可设密码、有效期、水印，可随时回收</td></tr><tr><td>回收站</td><td>软删除记录的暂存区，默认保留 30 天，主理人可恢复</td></tr><tr><td>待确认</td><td>需要张博士拍板的参数，文档给默认值，先按默认值开发</td></tr></tbody></table></div>
+<h3>四、全文档统一约定</h3>
+<ul><li>模块编号：M01–M11，与 01 的模块清单一一对应，任何文档不得另起编号。</li><li>角色代号：<code>owner</code> 主理人 / <code>ops</code> 运营协作者 / <code>editor</code> 内容协作者 / <code>client</code> 客户方对接人 / <code>student</code> 学员 / <code>guest</code> 访客。</li><li>步骤编号：<code>S阶段.序号</code>，如 S1.1；阶段为 P0–P5。</li><li>权限点格式：<code>&lt;模块&gt;.&lt;对象&gt;.&lt;动作&gt;</code>，动作取 <code>read / write / delete / publish / export / share / manage</code>。</li><li>验收清单里的 <code>- [ ]</code> 是复选框：开发完成并验证后改成 <code>- [x]</code>，全部勾上才算该步完成。</li><li>时间一律存 ISO 8601（UTC），界面按本机时区显示；金额单位：元。</li><li>对外一律只用授课别名「张闻川」；个人背景与履历细节不写入任何对外内容。</li></ul>
+</section>
+<section class="doc" id="doc-01">
+<h2 class="doc-title">01 产品定位与功能模块</h2>
+<h3>一、一句话定位</h3>
+<p><strong>一套系统，对内是讲师的一人公司经营中枢，对外是按权限裁剪的能力展示与获客窗口。</strong></p>
+<ul><li>对内：把线索 → 提案 → 交付 → 反馈 → 复盘 → 复购，连同课件、案例、数据，收进一个可检索、可复用的地方。</li><li>对外：同一份课程、案例、反馈，脱敏授权后成为门户上的信任凭证，访客可直接留资预约。</li></ul>
+<h3>二、要解决的三个问题</h3>
+<div class="table-wrap"><table><thead><tr><th>问题</th><th>现状</th><th>本产品怎么解</th></tr></thead><tbody><tr><td>资产散落</td><td>课纲、课件、反馈、案例散在文件夹与聊天记录里，下次复用要翻半天</td><td>课程库 + 资产库 + 知识库，一次沉淀处处复用</td></tr><tr><td>对外展示靠零散截图</td><td>能力与成果难系统呈现，客户决策成本高</td><td>对外门户：课程目录、脱敏案例、评价墙、预约留资</td></tr><tr><td>协作与边界靠自觉</td><td>助教、经纪、客户、学员能看到什么全凭转发</td><td>三层权限（功能 / 数据 / 字段）+ 发布态 + 受控分享链接</td></tr></tbody></table></div>
+<h3>三、愿景与三条设计原则</h3>
+<p><strong>愿景</strong>：让讲师一个人，用一套系统跑完从获客到复购的全链路；每一次交付都自动沉淀为可复用的资产与可信的对外凭证。</p>
+<ol><li><strong>同一底座多视图</strong>：不建两套系统。门户与工作台共用同一份数据与同一套权限，设置「发布态」决定对外可见。</li><li><strong>模块即插即用</strong>：11 个模块各自独立注册、独立权限点；可「启用 / 隐藏 / 下线」三态切换，隐藏与下线不删数据。</li><li><strong>默认最小可见</strong>：一切对外默认不公开，必须显式授权；权限在后端判定，前端隐藏只是体验优化。</li></ol>
+<h3>四、服务对象与价值对应</h3>
+<div class="table-wrap"><table><thead><tr><th>对象</th><th>核心诉求</th><th>工作台对应能力</th></tr></thead><tbody><tr><td>一线员工（frontline）</td><td>提效：把重复活做成模板与工具</td><td>课程里的实操工具包、模板下载、课后资料（学员可看本人场次资料）</td></tr><tr><td>中层管理者（middle）</td><td>管理：团队执行力、指标、复盘方法</td><td>按层级打标的课程与案例、管理类课题、团队诊断模板</td></tr><tr><td>高层管理者（exec）</td><td>战略：行业趋势、AI 落地路径与 ROI 判断</td><td>高层版课纲、行业案例、可量化成果数据</td></tr><tr><td>讲师本人（主理人）</td><td>省时间、不漏事、资产增值</td><td>驾驶舱、CRM、交付排期、反馈自动出分、财务与报表、AI 助手</td></tr><tr><td>渠道 / 经纪</td><td>快速了解能讲什么、给客户什么方案</td><td>间接：主理人从课程库导出大纲或生成分享链接</td></tr><tr><td>外部访客 / 培训负责人</td><td>判断匹配度、建立信任、方便联系</td><td>对外门户、案例、评价墙、预约留资</td></tr></tbody></table></div>
+<h3>五、核心功能清单（11 个模块）</h3>
+<div class="table-wrap"><table><thead><tr><th>编号</th><th>模块</th><th>代号</th><th>关键能力</th><th>对外可见</th><th>上线阶段</th></tr></thead><tbody><tr><td>M01</td><td>驾驶舱</td><td><code>dashboard</code></td><td>今日待办、近期场次、核心指标、快捷入口，组件可开关</td><td>否</td><td>P1 基础，P4 补指标</td></tr><tr><td>M02</td><td>客户与商机</td><td><code>crm</code></td><td>客户、联系人、线索阶段、跟进记录、渠道来源、留资入线索</td><td>否</td><td>P1 最小读写，P2 补闭环</td></tr><tr><td>M03</td><td>课程产品库</td><td><code>courses</code></td><td>课程卡片、层级打标（一线/中层/高层）、大纲版本、交付物、报价区间、状态</td><td>是（public 版本）</td><td>P1</td></tr><tr><td>M04</td><td>资产库</td><td><code>assets</code></td><td>课件/文档/图片/视频/链接，标签、版本、关联课程与场次、发布态</td><td>部分是</td><td>P2</td></tr><tr><td>M05</td><td>交付与排期</td><td><code>delivery</code></td><td>场次日历、交付清单、讲师与助教、交付状态流转、复盘</td><td>否</td><td>P2</td></tr><tr><td>M06</td><td>反馈与效果</td><td><code>feedback</code></td><td>问卷导入、自动计分、按场次沉淀、公开评价摘选、大屏页</td><td>是（脱敏摘选）</td><td>P2</td></tr><tr><td>M07</td><td>内容营销</td><td><code>marketing</code></td><td>内容日历（选题→草稿→发布）、案例卡管理、门户文案草稿</td><td>间接</td><td>P3</td></tr><tr><td>M08</td><td>经营财务</td><td><code>finance</code></td><td>合同、回款、发票号、成本（差旅等）、渠道费、利润</td><td>否（仅主理人）</td><td>P4</td></tr><tr><td>M09</td><td>知识库</td><td><code>knowledge</code></td><td>方法论、模板、复盘笔记、学员问答；可全文检索，作为 AI 检索源</td><td>否</td><td>P4</td></tr><tr><td>M10</td><td>对外门户</td><td><code>portal</code></td><td>公开主页、课程目录、案例、评价墙、关于、预约留资表单、分享页渲染</td><td>是</td><td>P2</td></tr><tr><td>M11</td><td>系统管理</td><td><code>system</code></td><td>用户、角色、权限矩阵、模块三态开关、分享链接管理、审计日志、备份</td><td>否</td><td>P1 起，P3 补齐</td></tr></tbody></table></div>
+<h3>六、阶段路线图</h3>
+<div class="table-wrap"><table><thead><tr><th>阶段</th><th>目标</th><th>范围</th><th>出口</th></tr></thead><tbody><tr><td>P0 规划设计</td><td>方案与文档定稿</td><td>本套文档</td><td>文档评审通过（已完成）</td></tr><tr><td>P1 骨架 MVP</td><td>能登录、能按角色看到不同菜单、能录客户和课程</td><td>S1.1–S1.7</td><td>录入 1 客户 1 课程；6 角色菜单对比通过</td></tr><tr><td>P2 核心闭环</td><td>排期 → 反馈 → 沉淀 → 门户 → 留资回 CRM</td><td>S2.1–S2.6</td><td>访客态走通「看门户 → 留资 → 线索出现在 CRM」</td></tr><tr><td>P3 权限协作</td><td>他人可登录、权限与审计可证明</td><td>S3.1–S3.5</td><td>08 的全量权限回归用例全过</td></tr><tr><td>P4 经营智能</td><td>能算账、能查知识、能用 AI 起草</td><td>S4.1–S4.4</td><td>报表与手工账一致；AI 产出均出自自有资产</td></tr><tr><td>P5 上线运营</td><td>稳定运行、可度量、可持续迭代</td><td>S5.1–S5.3</td><td>部署上线 + 定时备份 + 每季度 1 次模块开关演练</td></tr></tbody></table></div>
+<h3>七、成功度量（验收口径）</h3>
+<div class="table-wrap"><table><thead><tr><th>指标</th><th>目标值</th><th>怎么量</th></tr></thead><tbody><tr><td>完整录入一场交付（客户 → 课程 → 场次 → 反馈 → 复盘）</td><td>≤ 10 分钟</td><td>计时走查 1 遍</td></tr><tr><td>问卷导入到出分</td><td>≤ 3 分钟</td><td>用真实问卷导 1 次</td></tr><tr><td>留资到 CRM 线索可见</td><td>≤ 5 秒（站内通知）</td><td>门户提交留资后看 CRM 列表</td></tr><tr><td>对外公开案例数</td><td>≥ 6 个</td><td>门户案例页计数</td></tr><tr><td>权限越权</td><td>0 通过</td><td>08 权限回归用例 100% 拦截</td></tr><tr><td>模块开关生效</td><td>刷新即变（≤ 10 秒）</td><td>开关「隐藏 / 下线」后不刷新直接访问</td></tr><tr><td>月度经营数字</td><td>与手工账一致</td><td>任选 1 个月对账</td></tr></tbody></table></div>
+<h3>八、v1 明确不做</h3>
+<ul><li>不做多租户 SaaS 对外售卖；只有「主理人 + 被邀请的协作者/外部账号」。</li><li>不做在线直播、课程播放、考试系统。</li><li>不做专业财务做账（只记合同、收付款、成本流水与利润）。</li><li>不做自动排课冲突引擎（只做日期冲突提醒）。</li><li>不做原生 App；工作台桌面优先，门户响应式，手机只做查看与留资。</li></ul>
+<h3>九、待确认项（附默认值，先按默认开发）</h3>
+<div class="table-wrap"><table><thead><tr><th>项</th><th>默认值</th><th>说明</th></tr></thead><tbody><tr><td>课程报价区间</td><td>空</td><td>由主理人在课程卡片自行填写，不预设数字</td></tr><tr><td>渠道分成比例</td><td>0</td><td>每笔线索单独填，默认无分成</td></tr><tr><td>回收站保留天数</td><td>30 天</td><td>可在 <code>settings</code> 表改</td></tr><tr><td>对外案例是否出现真实客户名</td><td>一律脱敏为行业化称呼（如「某头部券商」）</td><td>对外发布前需主理人确认</td></tr><tr><td>反馈问卷计分制</td><td>5 分制</td><td>问卷主项为 5 分制；若导入的是 10 分制按比例折算展示</td></tr></tbody></table></div>
+</section>
+<section class="doc" id="doc-02">
+<h2 class="doc-title">02 信息架构与界面入口</h2>
+<h3>一、同站双态，四个入口</h3>
+<p>一个域名、一套代码、一份数据。未登录看到的是门户，登录后进入各自的工作区。</p>
+<div class="table-wrap"><table><thead><tr><th>入口</th><th>路径</th><th>谁访问</th><th>是否登录</th><th>职责</th></tr></thead><tbody><tr><td>对外门户</td><td><code>/</code></td><td>访客、潜在客户、学员</td><td>否</td><td>展示能力与成果，承接预约留资</td></tr><tr><td>工作台</td><td><code>/app</code></td><td>主理人、运营协作者、内容协作者、客户方对接人、学员</td><td>是</td><td>经营、协作、查看被授权的内容</td></tr><tr><td>受控分享页</td><td><code>/s/:token</code></td><td>拿到链接的人</td><td>否（可加密码）</td><td>只读展示被分享的单个对象</td></tr><tr><td>系统管理</td><td><code>/admin</code></td><td>主理人</td><td>是（需管理权限点）</td><td>用户、角色、权限、模块开关、分享、审计、备份</td></tr></tbody></table></div>
+<p><strong>为什么同站</strong>：两份系统会出现两套数据和两套权限，改一处漏一处。同站双态用「登录态 + 权限 + 发布态」决定看到什么；以后若要给门户挂独立域名，只需在代理层把 <code>/</code> 指向门户路由即可，改动可逆。</p>
+<h3>二、站点地图</h3>
+<div class="code-wrap"><div class="code-lang">code</div><pre><code>/  (门户，匿名)
+├─ /                       首页：定位 + 公开数据背书 + 精选课程/案例/评价 + 留资引导
+├─ /courses                课程目录（按学员层级 一线/中层/高层 与主题筛选）
+├─ /courses/:slug          课程详情（大纲、适用对象、交付物、关联案例、预约这门课）
+├─ /cases                  案例列表（行业 / 学员层级 / 主题筛选）
+├─ /cases/:slug            案例详情（挑战、做法、量化成果、关联课程）
+├─ /reviews                评价墙（公开的脱敏评价摘选）
+├─ /about                  关于讲师（对外口径，只用授课别名）
+├─ /book                   预约留资（可带 ?course= / 来源参数）
+└─ /s/:token               受控分享页（单对象只读）
+
+/login   登录页（邮箱/手机号 + 密码；连续失败限速）
+│
+/app  (工作台，登录)
+├─ /app                    驾驶舱（按角色渲染落地内容）
+├─ /app/crm                客户与商机：/clients /clients/:id /leads /channels
+├─ /app/courses            课程产品库：/courses/:id （含版本与发布）
+├─ /app/assets             资产库：列表、详情、回收站
+├─ /app/delivery           交付与排期：/calendar /deliveries/:id
+├─ /app/feedback           反馈与效果：/surveys /surveys/:id /deliveries/:id/report
+├─ /app/marketing          内容营销：/contents /cases-admin
+├─ /app/finance            经营财务：/contracts /payments /costs /reports
+├─ /app/knowledge          知识库：/notes/:id
+├─ /app/portal             对外门户：页面配置、发布清单、留资列表
+├─ /app/me                 个人设置：资料、密码、主题偏好
+└─ /app/recycle            回收站（仅主理人可见）
+│
+/admin  (系统管理，仅主理人)
+├─ /admin/users            用户与邀请
+├─ /admin/roles            角色与指派
+├─ /admin/permissions      权限矩阵（角色 × 权限点）
+├─ /admin/modules          模块三态开关
+├─ /admin/shares           分享链接管理
+├─ /admin/audit            审计日志
+└─ /admin/backup           备份与恢复
+│
+/health  (健康检查，匿名)   /api/*  (内部接口，见 04/09)</code></pre></div>
+<h3>三、门户页面清单</h3>
+<div class="table-wrap"><table><thead><tr><th>页面</th><th>主要内容</th><th>数据来源（只取 publish_state = public）</th><th>转化动作</th></tr></thead><tbody><tr><td>首页 <code>/</code></td><td>一句话定位、公开数据背书（场次、学员数、满意度）、精选课程 3、精选案例 3、评价 3</td><td><code>portal_sections</code>、<code>courses</code>、<code>cases</code>、<code>feedback_highlights</code></td><td>查看课程、预约留资</td></tr><tr><td>课程目录 <code>/courses</code></td><td>课程卡片，可按学员层级与主题筛选</td><td><code>courses</code>（public 且 status=active）</td><td>进入详情</td></tr><tr><td>课程详情 <code>/courses/:slug</code></td><td>简介、大纲、时长、适用对象、交付物、关联案例</td><td><code>courses</code> + 当前 public 课纲版本 <code>course_versions</code></td><td>「预约这门课」带 ?course=</td></tr><tr><td>案例列表 <code>/cases</code></td><td>案例卡：行业、层级、成果摘要</td><td><code>cases</code>（public）</td><td>进入详情</td></tr><tr><td>案例详情 <code>/cases/:slug</code></td><td>挑战、做法、量化成果、关联课程</td><td><code>cases</code>（已脱敏）</td><td>看关联课程、留资</td></tr><tr><td>评价墙 <code>/reviews</code></td><td>评价摘选（方向为正面、已勾选公开）</td><td><code>feedback_highlights</code>（is_public=1 且所属调查已发布）</td><td>留资</td></tr><tr><td>关于讲师 <code>/about</code></td><td>对外简介、主打方向、服务过的行业</td><td><code>portal_sections</code>（key=about）</td><td>留资</td></tr><tr><td>预约留资 <code>/book</code></td><td>姓名、公司、职务、手机或邮箱（二选一必填）、需求描述、隐私同意勾选</td><td>写入 <code>inquiries</code> + 自动建线索</td><td>提交成功提示</td></tr><tr><td>分享页 <code>/s/:token</code></td><td>单个课程/案例/场次报告的只读视图</td><td>由分享链接指定的对象与字段</td><td>过期/密码错误给明确提示</td></tr></tbody></table></div>
+<p>门户页脚固定：联系方式（主理人自定义）、版权、备案（可选）、登录入口。</p>
+<h3>四、工作台导航结构</h3>
+<p>左侧固定导航，按业务域分组；只显示「有权限点 且 所属模块不是 hidden/disabled」的菜单。</p>
+<div class="table-wrap"><table><thead><tr><th>分组</th><th>菜单项</th><th>模块</th><th>备注</th></tr></thead><tbody><tr><td>总览</td><td>驾驶舱</td><td>M01</td><td>所有登录角色都有简化版</td></tr><tr><td>经营</td><td>客户与商机</td><td>M02</td><td>无权限则不显示</td></tr><tr><td>经营</td><td>课程产品库</td><td>M03</td><td></td></tr><tr><td>经营</td><td>交付与排期</td><td>M05</td><td></td></tr><tr><td>经营</td><td>反馈与效果</td><td>M06</td><td></td></tr><tr><td>经营</td><td>经营财务</td><td>M08</td><td>仅主理人可见</td></tr><tr><td>内容</td><td>资产库</td><td>M04</td><td></td></tr><tr><td>内容</td><td>内容营销</td><td>M07</td><td></td></tr><tr><td>内容</td><td>对外门户</td><td>M10</td><td>菜单项是门户的「配置端」，不是公开页</td></tr><tr><td>沉淀</td><td>知识库</td><td>M09</td><td></td></tr><tr><td>系统</td><td>系统管理</td><td>M11</td><td>仅主理人可见，跳到 <code>/admin</code></td></tr></tbody></table></div>
+<p>底部固定：主题切换（圆形按钮）、回收站入口（主理人）、当前账号与退出。</p>
+<h3>五、各角色登录后的落地页</h3>
+<div class="table-wrap"><table><thead><tr><th>角色</th><th>落地页 <code>/app</code> 首屏内容</th><th>顶部身份徽标文案</th></tr></thead><tbody><tr><td>主理人 owner</td><td>驾驶舱全量：今日待办、近期场次、核心指标、快捷新建</td><td>主理人 · 全部数据</td></tr><tr><td>运营协作者 ops</td><td>驾驶舱简化：被指派客户的跟进提醒、被指派场次清单</td><td>运营协作者 · 被指派 N 个客户 / M 个场次</td></tr><tr><td>内容协作者 editor</td><td>我的任务：被指派的课程与资产、待补的发布项</td><td>内容协作者 · 被指派 N 门课</td></tr><tr><td>客户方对接人 client</td><td>项目概览：本项目场次进度、已发布的反馈摘要</td><td>客户方视角 · 仅本项目</td></tr><tr><td>学员 student</td><td>我的场次：本人参加场次的时间地点、可下载资料、评价入口</td><td>学员 · 仅本人场次</td></tr><tr><td>访客 guest</td><td>不登录，只看门户；点击登录去到 <code>/login</code></td><td>—</td></tr></tbody></table></div>
+<h3>六、顶部全局条（工作台内）</h3>
+<p>从左到右：面包屑当前页 → 全局搜索框（<code>Ctrl+K</code>，占位「搜索客户、课程、场次、资产」）→ 通知铃铛（未读数徽标）→ 身份徽标（角色 + 数据范围）→ 主题切换圆钮（固定在右上角，滚动不消失）→ 头像菜单（个人设置、退出登录）。</p>
+<h3>七、路由与菜单的显示规则</h3>
+<ol><li>菜单 = 模块状态 ∈ {enabled, 且若 hidden 则仅 owner 可见} ∩ 当前用户拥有该模块任一 <code>*.read</code> 权限点。</li><li>路由访问：直达 URL 也要过后端守卫；无权限返回 403 页面（不暴露对象是否存在），被下线模块的路由返回 404。</li><li>门户路由只查询 <code>publish_state = 'public'</code> 的记录；草稿、内部态内容在外网永远不可达。</li><li>分享页 <code>/s/:token</code> 不要求登录，但必须校验令牌存在、未过期、未回收、密码正确。</li></ol>
+<h3>八、响应式策略</h3>
+<div class="table-wrap"><table><thead><tr><th>断点</th><th>门户</th><th>工作台</th></tr></thead><tbody><tr><td>≥ 1280 桌面</td><td>完整布局</td><td>完整布局（左导航 + 顶部条 + 主区）</td></tr><tr><td>1024–1279</td><td>完整布局</td><td>左导航收窄为图标 + 文字</td></tr><tr><td>768–1023 平板</td><td>两列</td><td>左导航收为抽屉，列表横向滚动</td></tr><tr><td>&lt; 768 手机</td><td>单列、表单全宽</td><td>只保证查看、搜索、审批类确认、复购「留资/评价」可用；数据录入提示「建议桌面操作」</td></tr></tbody></table></div>
+</section>
+<section class="doc" id="doc-03">
+<h2 class="doc-title">03 权限体系与角色权限矩阵</h2>
+<h3>一、总体结构：三道门 + 一道闸</h3>
+<p>一次请求依次过五关，<strong>在前端只是隐藏按钮，在后端必须逐关强制判定</strong>：</p>
+<div class="table-wrap"><table><thead><tr><th>关卡</th><th>问题</th><th>实现</th></tr></thead><tbody><tr><td>1 登录态</td><td>你是谁</td><td>Session 会话（httpOnly Cookie），无会话跳 <code>/login</code></td></tr><tr><td>2 功能权限</td><td>你能进这个菜单、点这个按钮、调这个接口吗</td><td>权限点 <code>模块.对象.动作</code>，路由守卫 + 模板 <code>can()</code></td></tr><tr><td>3 模块状态</td><td>这个模块现在开着吗</td><td><code>module_states</code>：enabled / hidden（仅 owner 可见）/ disabled（全员不可见）</td></tr><tr><td>4 数据权限</td><td>这些行里你能看哪几行</td><td>数据范围规则，SQL 强制过滤</td></tr><tr><td>5 字段权限</td><td>这条记录里哪些字段要打码</td><td>字段策略表，序列化前统一脱敏</td></tr></tbody></table></div>
+<p><strong>对外闸门（发布态）</strong>：任何对象要有 <code>publish_state</code> 字段（<code>draft</code> 草稿 / <code>internal</code> 内部 / <code>public</code> 对外）。门户与匿名接口、访客角色只能读到 <code>public</code>；改成 <code>public</code> 需要对应的 <code>.publish</code> 权限点。</p>
+<p><strong>默认拒绝</strong>：没有匹配到允许规则就拒绝。权限每次请求从数据库现取（会话只存 <code>user_id</code>），主理人改权限后立即生效，不用重新登录。</p>
+<h3>二、六个角色</h3>
+<div class="table-wrap"><table><thead><tr><th>代号</th><th>角色</th><th>典型人</th><th>账号来源</th><th>数据范围</th></tr></thead><tbody><tr><td><code>owner</code></td><td>主理人</td><td>讲师本人</td><td>系统初始化时创建的唯一账号，不可删除、不可降权</td><td>全部</td></tr><tr><td><code>ops</code></td><td>运营协作者</td><td>助教、运营、渠道经纪</td><td>主理人在 <code>/admin/users</code> 邀请，必须同时指派客户/场次</td><td>仅被指派对象</td></tr><tr><td><code>editor</code></td><td>内容协作者</td><td>兼职课件、文案、设计</td><td>主理人邀请，按课程/资产指派</td><td>仅被指派或本人创建的对象</td></tr><tr><td><code>client</code></td><td>客户方对接人</td><td>客户企业培训负责人</td><td>主理人为某个项目邀请，绑定 1 个客户 + 若干场次</td><td>仅所属项目</td></tr><tr><td><code>student</code></td><td>学员</td><td>参训学员</td><td>场次名单批量邀请或评价链接激活（P3 起；此前可只发分享/评价链接）</td><td>仅本人参加的场次</td></tr><tr><td><code>guest</code></td><td>访客</td><td>门户访客</td><td>无账号，匿名</td><td>仅 <code>public</code> 内容；唯一可写动作是提交留资</td></tr></tbody></table></div>
+<p>一个人可以挂多个角色，权限取并集；<code>owner</code> 全系统唯一。</p>
+<h3>三、角色 × 模块权限矩阵</h3>
+<p>图例：<strong>全权</strong> = 全部数据读写删；<strong>指读写 / 指只读</strong> = 仅被指派对象；<strong>本读写 / 本只读</strong> = 仅本人创建或负责；<strong>内部只读</strong> = 内部数据只读（不含对外发布）；<strong>项只读</strong> = 仅所属项目的发布态内容；<strong>场只读</strong> = 仅本人场次的发布态内容；<strong>公开只读</strong> = 仅对外公开内容；<strong>—</strong> = 无入口无接口。</p>
+<div class="table-wrap"><table><thead><tr><th>角色</th><th>M01 驾驶舱</th><th>M02 客户与商机</th><th>M03 课程产品</th><th>M04 资产</th><th>M05 交付排期</th><th>M06 反馈</th><th>M07 内容营销</th><th>M08 财务</th><th>M09 知识库</th><th>M10 门户</th><th>M11 系统</th></tr></thead><tbody><tr><td>owner 主理人</td><td>全权</td><td>全权</td><td>全权</td><td>全权</td><td>全权</td><td>全权</td><td>全权</td><td>全权</td><td>全权</td><td>全权</td><td>全权</td></tr><tr><td>ops 运营协作者</td><td>指只读</td><td>指读写</td><td>内部只读</td><td>指读写</td><td>指读写</td><td>指读写</td><td>—</td><td>—</td><td>内部只读</td><td>—</td><td>—</td></tr><tr><td>editor 内容协作者</td><td>本只读</td><td>—</td><td>指读写</td><td>指读写</td><td>—</td><td>—</td><td>指读写</td><td>—</td><td>本读写</td><td>—</td><td>—</td></tr><tr><td>client 客户方对接人</td><td>项只读</td><td>—</td><td>公开只读</td><td>项只读</td><td>项只读</td><td>项只读</td><td>—</td><td>—</td><td>—</td><td>公开只读</td><td>—</td></tr><tr><td>student 学员</td><td>场只读</td><td>—</td><td>—</td><td>场只读</td><td>场只读</td><td>场只读</td><td>—</td><td>—</td><td>—</td><td>公开只读</td><td>—</td></tr><tr><td>guest 访客</td><td>—</td><td>—</td><td>公开只读</td><td>公开只读（仅公开资料）</td><td>—</td><td>公开只读</td><td>—</td><td>—</td><td>—</td><td>公开只读</td><td>—</td></tr></tbody></table></div>
+<p>补充说明：</p>
+<ul><li>财务（M08）任何非 owner 角色都没有入口，矩阵中全为「—」。</li><li>客户与商机（M02）对客户、学员、访客全部不可见。</li><li>学员只能看到本人参加场次的资料与评价入口，看不到其他场次与其他客户。</li><li>「项只读 / 场只读 / 公开只读」三类只读<strong>只返回发布态为 public 或 internal 的摘要字段</strong>，不含内部备注、复盘、成本、渠道信息。</li></ul>
+<h3>四、权限点清单（动作：read / write / delete / publish / export / share / manage）</h3>
+<div class="table-wrap"><table><thead><tr><th>模块</th><th>权限点</th><th>说明</th></tr></thead><tbody><tr><td>M01</td><td><code>dashboard.view</code></td><td>查看驾驶舱（内容随数据范围裁剪）</td></tr><tr><td>M02</td><td><code>crm.client.read</code> <code>crm.client.write</code> <code>crm.client.delete</code> <code>crm.client.export</code></td><td>客户档案</td></tr><tr><td>M02</td><td><code>crm.contact.read</code> <code>crm.contact.write</code></td><td>联系人</td></tr><tr><td>M02</td><td><code>crm.lead.read</code> <code>crm.lead.write</code> <code>crm.lead.convert</code></td><td>线索与阶段流转、赢单转客户</td></tr><tr><td>M02</td><td><code>crm.channel.manage</code></td><td>渠道与分成（仅 owner）</td></tr><tr><td>M03</td><td><code>courses.course.read</code> <code>courses.course.write</code> <code>courses.course.delete</code> <code>courses.course.publish</code></td><td>课程卡片与发布</td></tr><tr><td>M03</td><td><code>courses.version.write</code></td><td>课纲版本</td></tr><tr><td>M04</td><td><code>assets.asset.read</code> <code>assets.asset.write</code> <code>assets.asset.delete</code> <code>assets.asset.publish</code> <code>assets.asset.download</code></td><td>资产与下载</td></tr><tr><td>M04</td><td><code>assets.recycle.manage</code></td><td>回收站恢复与彻底删除（仅 owner）</td></tr><tr><td>M05</td><td><code>delivery.session.read</code> <code>delivery.session.write</code> <code>delivery.session.delete</code> <code>delivery.session.status</code></td><td>场次与状态流转</td></tr><tr><td>M05</td><td><code>delivery.task.write</code></td><td>交付清单勾选</td></tr><tr><td>M06</td><td><code>feedback.survey.read</code> <code>feedback.survey.import</code> <code>feedback.report.read</code> <code>feedback.highlight.publish</code></td><td>问卷、报告、评价公开</td></tr><tr><td>M07</td><td><code>marketing.content.read</code> <code>marketing.content.write</code> <code>marketing.content.publish</code></td><td>内容日历</td></tr><tr><td>M08</td><td><code>finance.contract.read</code> <code>finance.contract.write</code> <code>finance.payment.write</code> <code>finance.cost.write</code> <code>finance.report.read</code></td><td>仅 owner</td></tr><tr><td>M09</td><td><code>knowledge.note.read</code> <code>knowledge.note.write</code> <code>knowledge.note.delete</code></td><td>知识库</td></tr><tr><td>M10</td><td><code>portal.page.read</code> <code>portal.page.write</code> <code>portal.page.publish</code> <code>portal.inquiry.read</code></td><td>门户配置与留资查看</td></tr><tr><td>M11</td><td><code>system.user.manage</code> <code>system.role.manage</code> <code>system.module.manage</code> <code>system.share.manage</code> <code>system.audit.read</code> <code>system.backup.manage</code></td><td>仅 owner</td></tr><tr><td>分享</td><td><code>share.create</code> <code>share.revoke</code></td><td>归入 <code>system.share.manage</code>，仅 owner 持有</td></tr></tbody></table></div>
+<p><strong>各角色的权限点授予规则</strong>（初始化种子数据即按此写入 <code>role_permissions</code>）：</p>
+<ul><li><code>owner</code>：全部权限点。</li><li><code>ops</code>：M02 的 read/write（不含 delete、export、channel.manage）；M03 read；M04 read/write/download；M05 全部（不含 delete）；M06 read/import/report.read；M09 read；M01 view。</li><li><code>editor</code>：M03 read/write/version.write；M04 read/write/download；M07 read/write；M09 read/write；M01 view。</li><li><code>client</code>：M03 read（仅公开）；M04 read/download（项目内）；M05 read；M06 read（项目内）；M10 公开读；M01 view。</li><li><code>student</code>：M04 read/download（本场次公开资料）；M05 read；M06 read（本人场次）并可提交本人评价；M10 公开读；M01 view。</li><li><code>guest</code>：无权限点；仅公开接口。</li></ul>
+<h3>五、数据权限（能看到哪些行）</h3>
+<div class="table-wrap"><table><thead><tr><th>范围代号</th><th>规则</th><th>SQL 过滤方式</th><th>适用</th></tr></thead><tbody><tr><td><code>all</code></td><td>不过滤</td><td>—</td><td>owner</td></tr><tr><td><code>assigned</code></td><td>只返回被指派的对象</td><td><code>EXISTS (SELECT 1 FROM assignments a WHERE a.user_id = :uid AND a.resource_type = :type AND a.resource_id = t.id)</code></td><td>ops、editor</td></tr><tr><td><code>own</code></td><td>本人创建或本人负责</td><td><code>t.created_by = :uid OR t.owner_id = :uid</code></td><td>editor 的知识库</td></tr><tr><td><code>project</code></td><td>所属项目（项目 = 该客户及其场次）</td><td>先取该用户 <code>client</code> 绑定，再 <code>client_id IN (...)</code> 或 <code>deliveries.id IN (指派的场次)</code></td><td>client</td></tr><tr><td><code>session</code></td><td>本人参加的场次</td><td><code>deliveries.id IN (SELECT delivery_id FROM delivery_students WHERE user_id = :uid)</code></td><td>student</td></tr><tr><td><code>public</code></td><td>仅公开内容</td><td><code>t.publish_state = 'public'</code></td><td>guest、所有匿名接口</td></tr></tbody></table></div>
+<ul><li>指派记录存在 <code>assignments(user_id, resource_type, resource_id)</code>，<code>resource_type</code> 取 <code>client</code> / <code>delivery</code> / <code>course</code> / <code>asset</code>。</li><li>列表、详情、导出、搜索、统计全部走同一个 <code>scopeFilter(ctx, type)</code> 函数，不允许某处漏写。</li><li>越权访问单条记录一律返回 403（不区分「不存在」与「无权限」，避免探知）。</li></ul>
+<h3>六、字段权限（同一条记录看哪些字段）</h3>
+<div class="table-wrap"><table><thead><tr><th>字段类别</th><th>涉及字段</th><th>谁受限</th><th>处理方式</th></tr></thead><tbody><tr><td>联系方式</td><td><code>contacts.phone/email/wechat</code>、<code>inquiries.phone/email</code>、<code>users.email</code></td><td>client、student、guest；对外页面</td><td>显示打码 <code>138****5678</code>；对外内容完全不出现</td></tr><tr><td>报价与金额</td><td><code>courses.price_min/price_max</code>、<code>leads.expected_amount</code>、<code>deliveries.fee_amount</code>、<code>contracts.amount</code>、<code>payments.amount</code></td><td>除 owner 外全部</td><td>显示「—」；门户课程页只显示「报价按需咨询」或主理人勾选公开的区间</td></tr><tr><td>渠道分成</td><td><code>leads.channel_commission_rate</code>、<code>channels.commission_rate</code></td><td>除 owner 外全部</td><td>显示「—」</td></tr><tr><td>成本与利润</td><td><code>costs.*</code>、利润计算列</td><td>除 owner 外全部</td><td>无接口（M08 整体不可见）</td></tr><tr><td>内部备注</td><td><code>deliveries.notes</code>、<code>interactions.content</code>、<code>deliveries</code> 复盘字段</td><td>ops 只读自己负责的、editor/client/student/guest 全部</td><td>隐藏字段，不下发</td></tr><tr><td>客户真名</td><td><code>clients.name</code>、<code>cases.client_display_name</code></td><td>对外</td><td>一律脱敏为行业化称呼（如「某头部券商」）；发布前主理人确认</td></tr><tr><td>未公开评价</td><td><code>feedback_highlights</code> 中 <code>is_public=0</code></td><td>非 owner</td><td>不返回</td></tr></tbody></table></div>
+<p>字段策略实现：每个模块声明 <code>fieldPolicies</code>（见 04 的 manifest 契约），在 service 返回前统一调用 <code>maskFields(ctx, type, row)</code>；模板与接口只拿脱敏后的对象，不拿原始行。</p>
+<h3>七、发布态与对外可见</h3>
+<div class="table-wrap"><table><thead><tr><th>状态</th><th>含义</th><th>谁能看</th><th>谁能改</th></tr></thead><tbody><tr><td><code>draft</code></td><td>草稿，未完成</td><td>主理人、被指派的 editor（自己建的）</td><td>作者、owner</td></tr><tr><td><code>internal</code></td><td>内部可用：内部人可看，外网不可见；可被分享链接指向</td><td>内部角色按矩阵；客户/学员按项目和场次</td><td>有 write 权限者</td></tr><tr><td><code>public</code></td><td>对外公开：门户、公开接口可见</td><td>所有人含访客</td><td>需 <code>.publish</code> 权限点</td></tr></tbody></table></div>
+<p>流转：<code>draft → internal → public</code> 可逐级，也可直接由有权限者发布；<code>public → internal</code> 即下线。发布/下线写审计日志。</p>
+<h3>八、分享链接权限</h3>
+<ul><li>只有持有 <code>system.share.manage</code>（即 owner）能创建与回收分享链接。</li><li>可选对象：课程（internal 或 public）、案例、场次报告摘要、资产（公开或指定文件）。<code>draft</code> 内容不允许分享。</li><li>访问控制：令牌（22 位随机）+ 可选访问密码（哈希存）+ 可选有效期（默认 7 天）+ 水印（访客邮箱或来源标识文字）。</li><li>权限仅「只读该对象」；不提供下载原始课件（可单独勾选「允许下载附件」）；不暴露其他对象与字段。</li><li>回收（<code>revoked_at</code>）后立即 410；每次访问写 <code>share_views</code>（IP 做哈希、UA、时间），供主理人看「谁看过、看了几次」。</li></ul>
+<h3>九、权限判定流程（后端统一实现）</h3>
+<ol><li><code>auth</code>：Cookie → session → <code>req.ctx.user</code>（无则 401/跳登录）。</li><li><code>roles</code>：查 <code>user_roles</code> → 角色集合 → <code>permissions</code> 并集（每次请求现查）。</li><li><code>perm</code>：路由守卫 <code>requirePerm('crm.client.read')</code>；不通过 403。</li><li><code>module</code>：<code>modules.isVisible(moduleId, ctx)</code>；hidden 仅 owner、disabled 全员拦截。</li><li><code>scope</code>：<code>scopeFilter(ctx, 'client')</code> 拼进查询 WHERE。</li><li><code>mask</code>：<code>maskFields(ctx, 'client', row)</code> 输出前脱敏。</li><li><code>publish</code>：非内部角色与所有公开接口强制 <code>publish_state = 'public'</code>。</li><li><code>audit</code>：写操作与权限/模块/分享变更写 <code>audit_logs</code>。</li></ol>
+<h3>十、授权与管理动作（只有 owner）</h3>
+<div class="table-wrap"><table><thead><tr><th>动作</th><th>入口</th><th>是否写审计</th></tr></thead><tbody><tr><td>邀请新用户、停用/启用用户、重置密码</td><td><code>/admin/users</code></td><td>是</td></tr><tr><td>分配/收回角色</td><td><code>/admin/roles</code></td><td>是</td></tr><tr><td>调整角色权限矩阵</td><td><code>/admin/permissions</code></td><td>是</td></tr><tr><td>指派客户/场次/课程/资产给协作者</td><td>对象详情页「指派」或 <code>/admin/roles</code></td><td>是</td></tr><tr><td>模块三态开关</td><td><code>/admin/modules</code></td><td>是</td></tr><tr><td>创建/回收分享链接</td><td>对象详情「分享」或 <code>/admin/shares</code></td><td>是</td></tr><tr><td>恢复回收站对象 / 彻底删除</td><td><code>/app/recycle</code></td><td>是</td></tr></tbody></table></div>
+</section>
+<section class="doc" id="doc-04">
+<h2 class="doc-title">04 数据模型与对象字段</h2>
+<h3>一、通用约定</h3>
+<ul><li>主键 <code>id INTEGER PRIMARY KEY AUTOINCREMENT</code>；外键同名加 <code>_id</code>。</li><li>时间统一存 ISO 8601 字符串（UTC，如 <code>2026-12-26T08:00:00.000Z</code>），显示按本机时区。</li><li>金额单位「元」，存整数分或 REAL 均可，全库统一为 REAL 两位小数；比率存 0–1 小数。</li><li>软删：业务表带 <code>deleted_at</code>（NULL 表示正常）；查询默认 <code>deleted_at IS NULL</code>。</li><li>审计列：<code>created_by</code>、<code>created_at</code>、<code>updated_at</code> 按需出现。</li><li>布尔用 0/1；数组/对象存 JSON 文本，列名以 <code>_json</code> 结尾。</li><li>只增不删的流水表：<code>audit_logs</code>、<code>share_views</code>、<code>ai_runs</code>、<code>survey_responses</code>。</li></ul>
+<h3>二、实体关系图</h3>
+<div class="code-wrap"><div class="code-lang">mermaid</div><pre><code class="lang-mermaid">erDiagram
+  users ||--o{ user_roles : has
+  roles ||--o{ user_roles : has
+  roles ||--o{ role_permissions : has
+  permissions ||--o{ role_permissions : has
+  users ||--o{ assignments : granted
+  clients ||--o{ contacts : has
+  clients ||--o{ leads : has
+  clients ||--o{ deliveries : orders
+  channels ||--o{ leads : brings
+  courses ||--o{ course_versions : has
+  courses ||--o{ deliveries : taught_as
+  courses ||--o{ cases : showcased_by
+  assets ||--o{ asset_links : links
+  deliveries ||--o{ delivery_tasks : has
+  deliveries ||--o{ delivery_students : has
+  deliveries ||--o{ surveys : has
+  surveys ||--o{ survey_questions : has
+  surveys ||--o{ survey_responses : has
+  surveys ||--o{ survey_scores : has
+  deliveries ||--o{ feedback_highlights : has
+  clients ||--o{ contracts : signs
+  contracts ||--o{ payments : has
+  contracts ||--o{ contract_deliveries : covers
+  deliveries ||--o{ contract_deliveries : covered_by
+  deliveries ||--o{ costs : incurs
+  inquiries ||--o| leads : converts_to
+  users ||--o{ audit_logs : writes</code></pre></div>
+<h3>三、表清单</h3>
+<h4>3.1 系统与权限</h4>
+<div class="table-wrap"><table><thead><tr><th>表</th><th>关键字段</th><th>说明</th></tr></thead><tbody><tr><td><code>users</code></td><td>id, name, email UNIQUE, phone, password_hash, is_owner(0/1), status(active/disabled/invited), theme_pref(light/dark), created_at, updated_at, deleted_at</td><td>账号；仅一个 <code>is_owner=1</code></td></tr><tr><td><code>roles</code></td><td>id, code UNIQUE, name, description, is_system</td><td>种子 6 行：owner/ops/editor/client/student/guest</td></tr><tr><td><code>user_roles</code></td><td>user_id, role_id，主键二列联合</td><td>用户多角色</td></tr><tr><td><code>permissions</code></td><td>id, code UNIQUE（如 <code>crm.client.read</code>）, module_id, name</td><td>权限点字典，见 03 §4</td></tr><tr><td><code>role_permissions</code></td><td>role_id, permission_id，主键二列联合</td><td>角色授权（<code>/admin/permissions</code> 改这张表）</td></tr><tr><td><code>assignments</code></td><td>id, user_id, resource_type(client/delivery/course/asset), resource_id, created_by, created_at，UNIQUE(user_id, resource_type, resource_id)</td><td>指派：数据范围 <code>assigned</code> 的依据</td></tr><tr><td><code>client_bindings</code></td><td>id, user_id, client_id，UNIQUE(user_id, client_id)</td><td>客户方对接人绑定到客户，数据范围 <code>project</code> 的依据</td></tr><tr><td><code>sessions</code></td><td>sid PK, user_id, data_json, expires_at, created_at</td><td>会话；Cookie 只放 sid</td></tr><tr><td><code>module_states</code></td><td>module_id PK, state(enabled/hidden/disabled), updated_by, updated_at</td><td>模块三态</td></tr><tr><td><code>settings</code></td><td>key PK, value, updated_at</td><td>全局参数：回收站天数=30、功能开关等</td></tr><tr><td><code>share_links</code></td><td>id, token UNIQUE(22位), resource_type(course/case/report/asset), resource_id, allow_download(0/1), password_hash, expires_at, watermark_text, view_count, revoked_at, created_by, created_at</td><td>受控分享链接</td></tr><tr><td><code>share_views</code></td><td>id, share_id, ip_hash, ua, referer, viewed_at</td><td>分享访问记录，不做删改</td></tr><tr><td><code>audit_logs</code></td><td>id, user_id, action, resource_type, resource_id, before_json, after_json, ip, created_at</td><td>写操作与权限/模块/分享变更留痕</td></tr><tr><td><code>notifications</code></td><td>id, user_id, type, title, body, link, read_at, created_at</td><td>站内通知（新留资、指派、待办）</td></tr></tbody></table></div>
+<h4>3.2 客户与商机（M02）</h4>
+<div class="table-wrap"><table><thead><tr><th>表</th><th>关键字段</th><th>说明</th></tr></thead><tbody><tr><td><code>clients</code></td><td>id, name, short_name, industry, region, size_tag, level_tag, source, owner_id, tags_json, notes, created_by, created_at, updated_at, deleted_at</td><td>客户企业；<code>notes</code> 内部备注</td></tr><tr><td><code>contacts</code></td><td>id, client_id, name, title, phone, email, wechat, is_primary, created_at, updated_at, deleted_at</td><td>联系人，联系方式受字段权限约束</td></tr><tr><td><code>leads</code></td><td>id, code(L-YYYY-####), title, client_id NULL, contact_name, contact_phone, contact_email, source, stage, expected_amount, expected_close_at, owner_id, channel_id, channel_commission_rate, need_note, next_action_at, lost_reason, inquiry_id NULL, created_by, created_at, updated_at, deleted_at</td><td>线索/商机；<code>inquiry_id</code> 来自门户留资时回填</td></tr><tr><td><code>interactions</code></td><td>id, target_type(client/lead), target_id, type(call/wechat/meeting/email/other), content, occurred_at, created_by, created_at, deleted_at</td><td>跟进记录</td></tr><tr><td><code>channels</code></td><td>id, name, type(direct/agency/partner), commission_rate, contact_name, contact_phone, note, created_at, deleted_at</td><td>渠道与默认分成比例</td></tr></tbody></table></div>
+<h4>3.3 课程与案例（M03）</h4>
+<div class="table-wrap"><table><thead><tr><th>表</th><th>关键字段</th><th>说明</th></tr></thead><tbody><tr><td><code>courses</code></td><td>id, code, slug UNIQUE, title, subtitle, summary, target_levels_json（<code>["frontline","middle","exec"]</code> 子集）, duration_min, deliverables, price_min, price_max, show_price(0/1), cover_asset_id, tags_json, status(active/archived), publish_state(draft/internal/public), sort_order, created_by, created_at, updated_at, deleted_at</td><td>课程卡片；<code>show_price=1</code> 且 public 才在门户显示报价区间</td></tr><tr><td><code>course_versions</code></td><td>id, course_id, version_no, outline_md, highlights, change_note, publish_state, is_current(0/1), created_by, created_at</td><td>课纲版本；同一课程仅一个 <code>is_current=1</code></td></tr><tr><td><code>cases</code></td><td>id, title, slug UNIQUE, client_display_name, industry, target_levels_json, challenge_md, approach_md, result_metrics_json（<code>[{label,value,unit}]</code>）, related_course_ids_json, publish_state, sort_order, created_by, created_at, updated_at, deleted_at</td><td>脱敏案例；<code>client_display_name</code> 必须是行业化称呼</td></tr></tbody></table></div>
+<h4>3.4 资产（M04）</h4>
+<div class="table-wrap"><table><thead><tr><th>表</th><th>关键字段</th><th>说明</th></tr></thead><tbody><tr><td><code>assets</code></td><td>id, name, type(ppt/doc/pdf/img/video/link), storage_path, external_url, size_bytes, mime, tags_json, publish_state, owner_id, created_by, created_at, updated_at, deleted_at</td><td>文件实体在 <code>storage/uploads/YYYY/MM/&lt;uuid&gt;.&lt;ext&gt;</code>，库中只存相对路径；<code>link</code> 类型存 <code>external_url</code></td></tr><tr><td><code>asset_links</code></td><td>asset_id, resource_type(course/delivery/case), resource_id，主键联合</td><td>资产与课程/场次/案例的关联</td></tr></tbody></table></div>
+<h4>3.5 交付与排期（M05）</h4>
+<div class="table-wrap"><table><thead><tr><th>表</th><th>关键字段</th><th>说明</th></tr></thead><tbody><tr><td><code>deliveries</code></td><td>id, code(D-YYYYMMDD-NN), title, client_id, course_id, course_version_id, start_at, end_at, city, venue, mode(offline/online), audience_level, headcount, lead_trainer_id, assistant_id, status, fee_amount, cancel_reason, notes, review_summary_md, review_improve_md, publish_report(0/1), created_by, created_at, updated_at, deleted_at</td><td>场次；<code>status</code> 取 planned/confirmed/prep/delivered/reviewed/cancelled</td></tr><tr><td><code>delivery_tasks</code></td><td>id, delivery_id, item, due_at, status(pending/done), assignee_id, sort_order, done_at, created_at</td><td>交付清单（课前调研、物料、签到、设备…）</td></tr><tr><td><code>delivery_students</code></td><td>id, delivery_id, user_id NULL, name, company, title, email，UNIQUE(delivery_id, email)</td><td>学员名单；未激活账号时 <code>user_id</code> 为空，激活后回填</td></tr><tr><td><code>delivery_staff</code></td><td>delivery_id, user_id, role_in_delivery(assistant/coordinator)，主键联合</td><td>场次协作人（作为 ops 数据范围的辅助依据）</td></tr></tbody></table></div>
+<h4>3.6 反馈与效果（M06）</h4>
+<div class="table-wrap"><table><thead><tr><th>表</th><th>关键字段</th><th>说明</th></tr></thead><tbody><tr><td><code>surveys</code></td><td>id, delivery_id, title, source(tencent_survey/import/custom), external_id, question_count, submitted_count, imported_at, created_by, created_at</td><td>一场次可多次导入，后导入按 <code>external_id</code> 去重</td></tr><tr><td><code>survey_questions</code></td><td>id, survey_id, qno, title, type(score/single/multi/text), max_score, is_overall(0/1), dimension</td><td>题目；<code>is_overall=1</code> 为整体满意度</td></tr><tr><td><code>survey_responses</code></td><td>id, survey_id, external_id, submitted_at, raw_json</td><td>单份原始答卷，只增</td></tr><tr><td><code>survey_scores</code></td><td>id, survey_id, dimension, avg_score, sample_n, distribution_json, updated_at</td><td>汇总分（整体满意度 + 各维度）；每次导入重算</td></tr><tr><td><code>feedback_highlights</code></td><td>id, delivery_id, survey_id NULL, text, direction(pos/improve), is_public(0/1), sort_order, created_by, created_at</td><td>评价摘选；<code>is_public=1</code> 且主理人发布后进门户评价墙</td></tr></tbody></table></div>
+<h4>3.7 经营财务（M08，仅 owner）</h4>
+<div class="table-wrap"><table><thead><tr><th>表</th><th>关键字段</th><th>说明</th></tr></thead><tbody><tr><td><code>contracts</code></td><td>id, no UNIQUE(HT-YYYY-###), client_id, title, amount, tax_rate, sign_date, status(draft/signed/settled), note, created_by, created_at, updated_at, deleted_at</td><td>合同</td></tr><tr><td><code>contract_deliveries</code></td><td>contract_id, delivery_id，主键联合</td><td>合同覆盖的场次</td></tr><tr><td><code>payments</code></td><td>id, contract_id, amount, due_date, paid_at, invoice_no, status(pending/paid/overdue), note, created_at, updated_at</td><td>回款/开票记录</td></tr><tr><td><code>costs</code></td><td>id, delivery_id NULL, contract_id NULL, category(travel/material/assistant/other), amount, occurred_at, note, created_by, created_at, deleted_at</td><td>成本流水；利润 = 合同金额 − 成本合计</td></tr></tbody></table></div>
+<h4>3.8 内容营销与门户（M07、M10）</h4>
+<div class="table-wrap"><table><thead><tr><th>表</th><th>关键字段</th><th>说明</th></tr></thead><tbody><tr><td><code>content_items</code></td><td>id, title, type(article/video/note), platform, status(idea/draft/scheduled/published), publish_at, url, tags_json, note, created_by, created_at, updated_at, deleted_at</td><td>内容日历</td></tr><tr><td><code>portal_sections</code></td><td>id, key UNIQUE(hero/about/contact/footer/stats), title, content_md, publish_state, sort_order, updated_at</td><td>门户可配置段落（首页文案、关于、联系方式、页脚）</td></tr><tr><td><code>inquiries</code></td><td>id, name, company, title, phone, email, need, message, source_page, utm_json, privacy_agreed(0/1), status(new/linked), lead_id NULL, ip_hash, created_at</td><td>留资记录；提交后同事务建 <code>leads</code> 并写 <code>lead_id</code></td></tr></tbody></table></div>
+<h4>3.9 知识库与 AI（M09、P4）</h4>
+<div class="table-wrap"><table><thead><tr><th>表</th><th>关键字段</th><th>说明</th></tr></thead><tbody><tr><td><code>notes</code></td><td>id, title, body_md, category, tags_json, visibility(internal/public), created_by, created_at, updated_at, deleted_at</td><td>方法论、模板、复盘、问答</td></tr><tr><td><code>notes_fts</code></td><td>虚表 <code>USING fts5(title, body, content='notes', content_rowid='id')</code></td><td>全文检索，P4 S4.3 建；触发器与 notes 同步</td></tr><tr><td><code>ai_runs</code></td><td>id, kind(outline_draft/report_summary/qa), input_text, output_text, model, created_by, created_at</td><td>AI 调用留痕，只增</td></tr></tbody></table></div>
+<h3>四、枚举字典</h3>
+<div class="table-wrap"><table><thead><tr><th>枚举</th><th>取值</th></tr></thead><tbody><tr><td>角色 <code>role.code</code></td><td>owner / ops / editor / client / student / guest</td></tr><tr><td>模块状态 <code>module_states.state</code></td><td>enabled 启用 / hidden 隐藏（仅 owner 可见）/ disabled 下线（全员不可见）</td></tr><tr><td>发布态 <code>publish_state</code></td><td>draft 草稿 / internal 内部 / public 对外</td></tr><tr><td>学员层级 <code>audience_level</code></td><td>frontline 一线 / middle 中层 / exec 高层</td></tr><tr><td>线索阶段 <code>leads.stage</code></td><td>new 新建 / qualified 已沟通 / proposal 方案 / quoted 已报价 / won 赢单 / lost 输单</td></tr><tr><td>线索来源 <code>leads.source</code></td><td>referral 转介绍 / portal 门户留资 / agency 渠道机构 / event 活动 / social 社媒 / other 其他</td></tr><tr><td>场次状态 <code>deliveries.status</code></td><td>planned 计划 / confirmed 已确认 / prep 备课 / delivered 已交付 / reviewed 已复盘 / cancelled 已取消</td></tr><tr><td>合同状态</td><td>draft 草稿 / signed 已签 / settled 已结清</td></tr><tr><td>回款状态</td><td>pending 待回款 / paid 已回款 / overdue 逾期</td></tr><tr><td>成本类别</td><td>travel 差旅 / material 物料 / assistant 助教 / other 其他</td></tr><tr><td>资产类型</td><td>ppt / doc / pdf / img / video / link</td></tr><tr><td>内容状态</td><td>idea 选题 / draft 草稿 / scheduled 待发 / published 已发</td></tr><tr><td>评价方向</td><td>pos 正面 / improve 待改进</td></tr></tbody></table></div>
+<h3>五、模块 manifest 契约（模块化增删隐藏的根）</h3>
+<p>每个模块一个目录 <code>src/modules/&lt;id&gt;/</code>，必须有 <code>manifest.js</code>。启动时 <code>core/modules.js</code> 扫描并校验，任何一项缺失则拒绝启动并报出模块名。</p>
+<div class="code-wrap"><div class="code-lang">js</div><pre><code class="lang-js">// src/modules/crm/manifest.js
+module.exports = {
+  id: 'crm',                    // 与目录名一致，唯一
+  code: 'M02',                  // 与 01 文档的模块编号一致
+  name: '客户与商机',
+  version: '1.0.0',
+  nav: { group: '经营', label: '客户与商机', icon: 'users', order: 20 }, // order 决定菜单顺序
+  permissions: [                // 权限点必须先在 permissions 表注册（迁移/种子写入）
+    'crm.client.read', 'crm.client.write', 'crm.client.delete', 'crm.client.export',
+    'crm.contact.read', 'crm.contact.write', 'crm.lead.read', 'crm.lead.write',
+    'crm.lead.convert', 'crm.channel.manage'
+  ],
+  dependsOn: ['system'],        // 依赖模块；依赖模块下线则本模块一并不可用
+  tables: ['clients', 'contacts', 'leads', 'interactions', 'channels'], // 仅声明，便于备份与文档
+  resourceTypes: ['client', 'lead'], // 可被指派、可被分享的对象类型
+  fieldPolicies: [              // 字段权限声明，由 core/field-policy.js 统一执行
+    { type: 'contact', mask: [
+      { field: 'phone', mode: 'phone', unlessPerm: 'crm.contact.read' },
+      { field: 'email', mode: 'email', unlessPerm: 'crm.contact.read' },
+      { field: 'wechat', mode: 'hidden', unlessPerm: 'crm.contact.read' }
+    ]},
+    { type: 'lead', mask: [
+      { field: 'expected_amount', mode: 'hidden', unlessRole: 'owner' },
+      { field: 'channel_commission_rate', mode: 'hidden', unlessRole: 'owner' }
+    ]}
+  ],
+  defaultState: 'enabled'       // 首次安装时的模块状态
+};</code></pre></div>
+<p><strong>模块三态规则</strong>：</p>
+<div class="table-wrap"><table><thead><tr><th>状态</th><th>导航</th><th>直接访问路由</th><th>数据</th><th>谁能改</th></tr></thead><tbody><tr><td>enabled</td><td>按权限显示</td><td>正常</td><td>正常</td><td>owner</td></tr><tr><td>hidden</td><td>仅 owner 导航可见</td><td>非 owner 返回 403</td><td>保留</td><td>owner</td></tr><tr><td>disabled</td><td>不显示</td><td>所有角色 404（owner 也不可）</td><td>保留，不删</td><td>owner</td></tr></tbody></table></div>
+<ul><li>状态存 <code>module_states</code>，模块后台可覆盖 <code>defaultState</code>；开关动作写 <code>audit_logs</code>。</li><li>下线（disabled）不执行任何删除或改表操作；恢复启用后数据与权限原样回来（可逆）。</li><li>模块目录内<strong>不得</strong>直接读写其他模块的表；跨模块只能通过对方 <code>service.js</code> 导出的函数。</li></ul>
+<h3>六、编号与文件规则</h3>
+<div class="table-wrap"><table><thead><tr><th>对象</th><th>规则</th><th>例</th></tr></thead><tbody><tr><td>线索</td><td><code>L-年份-4位序号</code></td><td>L-2026-0001</td></tr><tr><td>场次</td><td><code>D-年月日-当日序号</code></td><td>D-20261226-01</td></tr><tr><td>合同</td><td><code>HT-年份-3位序号</code></td><td>HT-2026-001</td></tr><tr><td>课程 slug</td><td>小写拼音/英文短横线，唯一</td><td>ai-office-efficiency</td></tr><tr><td>案例 slug</td><td>同上</td><td>broker-ai-workshop</td></tr><tr><td>上传文件</td><td><code>storage/uploads/YYYY/MM/&lt;uuid&gt;.&lt;ext&gt;</code>，库中存相对路径</td><td>2026/12/9f3c….pptx</td></tr></tbody></table></div>
+<h3>七、索引、约束与迁移</h3>
+<ul><li>唯一约束：<code>users.email</code>、<code>courses.slug</code>、<code>cases.slug</code>、<code>share_links.token</code>、<code>contracts.no</code>、<code>inquiries</code>（不设唯一，允许重复留资）。</li><li>普通索引：全部外键列（<code>client_id</code>、<code>course_id</code>、<code>delivery_id</code>、<code>user_id</code>、<code>lead_id</code>、<code>contract_id</code>、<code>survey_id</code>、<code>asset_id</code>、<code>share_id</code>），以及 <code>publish_state</code>、<code>deleted_at</code>、<code>created_at</code>、<code>leads.stage</code>、<code>deliveries.start_at</code>。</li><li>外键 <code>ON DELETE RESTRICT</code>；业务删除走软删，不做物理级联。</li><li>迁移：<code>src/db/migrations/001_init.sql</code>、<code>002_….sql</code> 顺序编号；<code>schema_migrations(version, name, applied_at)</code> 记录；每份迁移在事务中执行；已执行过的迁移文件不允许修改，只能新增。</li><li><code>npm run migrate</code> 幂等：只跑未执行的版本。</li></ul>
+</section>
+<section class="doc" id="doc-05">
+<h2 class="doc-title">05 交互逻辑与模块规范</h2>
+<h3>一、五条全局规矩</h3>
+<ol><li><strong>列表 → 抽屉 → 编辑</strong>：列表页管筛选与批量浏览；点行从右侧滑出详情抽屉（宽 480px，可拉宽为全页）；编辑在抽屉内完成，保存即原位刷新，不整页跳转。</li><li><strong>每一步都告诉用户结果</strong>：保存/删除/开关成功给右上角 toast（2 秒自动消失）；失败给可懂的中文原因，不暴露堆栈。</li><li><strong>不做无权限的按钮</strong>：没有权限点的按钮不渲染；直接敲 URL 由后端拦（403 页），页面不展示对象是否存在。</li><li><strong>写操作留痕</strong>：新建、修改、删除、发布、授权、开关、分享，都写 <code>audit_logs</code>（谁、何时、对什么、改前改后）。</li><li><strong>先提示再破坏、可恢复</strong>：删除一律软删进回收站；不可逆操作（彻底删除、下线模块、回收分享）要二次确认并写明后果。</li></ol>
+<h3>二、页面模板</h3>
+<div class="table-wrap"><table><thead><tr><th>模板</th><th>结构</th><th>用在哪</th></tr></thead><tbody><tr><td>列表页</td><td>标题 + 主操作按钮（新建）→ 筛选条（关键词、状态、标签）→ 保存视图 → 表格（列可配，默认 6 列内）→ 分页（每页 20）</td><td>客户、线索、课程、资产、场次、问卷、合同、内容、笔记</td></tr><tr><td>详情抽屉</td><td>标题 + 状态徽标 → 关键字段区 → 关联区（关联场次/资产/联系人）→ 时间线（跟进/操作记录）→ 底部操作（编辑/分享/删除，按权限显隐）</td><td>所有对象</td></tr><tr><td>编辑抽屉</td><td>分组字段 → 必填星标 → 实时校验 → 底部「取消 / 保存」；未保存关闭时提示</td><td>所有对象</td></tr><tr><td>仪表盘</td><td>顶部 4 个 KPI 卡 → 今日待办 / 近期场次两列 → 快捷入口；卡片可在「编辑布局」里勾选显隐（存 <code>settings</code> 或用户偏好）</td><td>M01 驾驶舱</td></tr><tr><td>设置页</td><td>左侧二级页签 + 右侧表单/表格；改动即时保存或点保存</td><td>系统管理、个人设置、门户配置</td></tr></tbody></table></div>
+<h3>三、模块三态开关（增删隐藏的交互）</h3>
+<p>入口：<code>/admin/modules</code>，每个模块一张卡片：编号 + 名称 + 一句话说明 + 三态分段控件（启用 / 隐藏 / 下线）+「最近变更」摘要。</p>
+<div class="table-wrap"><table><thead><tr><th>选中</th><th>界面反馈</th><th>确认</th></tr></thead><tbody><tr><td>启用</td><td>立即生效；toast「已启用，导航恢复显示」</td><td>无</td></tr><tr><td>隐藏</td><td>立即生效；toast「已隐藏：仅主理人可见，数据保留」</td><td>无</td></tr><tr><td>下线</td><td>立即生效；toast「已下线：所有角色不可见，数据保留，可随时恢复」</td><td>弹确认框说明「不影响数据、可逆」</td></tr></tbody></table></div>
+<ul><li>开关后不刷新当前页，导航下一次渲染即变；直接访问被下线模块的路由返回 404。</li><li>新增模块 = 放入模块目录并注册（见 §十一），<code>/admin/modules</code> 自动多出一张卡。</li><li>「隐藏」与「下线」是<strong>入口与路由级</strong>的控制，不删数据、不删表、不改权限表。</li></ul>
+<h3>四、状态机</h3>
+<h4>4.1 线索阶段（<code>leads.stage</code>）</h4>
+<div class="table-wrap"><table><thead><tr><th>当前</th><th>可到</th><th>触发动作</th><th>权限</th></tr></thead><tbody><tr><td>new 新建</td><td>qualified / lost</td><td>标记已沟通 / 标记无效</td><td><code>crm.lead.write</code></td></tr><tr><td>qualified 已沟通</td><td>proposal / lost</td><td>进入方案</td><td><code>crm.lead.write</code></td></tr><tr><td>proposal 方案</td><td>quoted / lost</td><td>提交报价</td><td><code>crm.lead.write</code></td></tr><tr><td>quoted 已报价</td><td>won / lost</td><td>赢单 / 输单（输单必填 <code>lost_reason</code>）</td><td><code>crm.lead.write</code></td></tr><tr><td>won 赢单</td><td>—（终态）</td><td>弹出「转客户 / 建场次」快捷入口</td><td><code>crm.lead.convert</code></td></tr><tr><td>lost 输单</td><td>—（终态，owner 可回退）</td><td>回退写审计</td><td>owner</td></tr></tbody></table></div>
+<h4>4.2 场次状态（<code>deliveries.status</code>）</h4>
+<div class="table-wrap"><table><thead><tr><th>当前</th><th>可到</th><th>触发动作</th><th>权限</th></tr></thead><tbody><tr><td>planned 计划</td><td>confirmed / cancelled</td><td>确认排期 / 取消（必填 <code>cancel_reason</code>）</td><td><code>delivery.session.status</code></td></tr><tr><td>confirmed 已确认</td><td>prep / cancelled</td><td>开始备课</td><td><code>delivery.session.status</code></td></tr><tr><td>prep 备课</td><td>delivered / cancelled</td><td>标记已交付</td><td><code>delivery.session.status</code></td></tr><tr><td>delivered 已交付</td><td>reviewed</td><td>填复盘（<code>review_summary_md</code> 必填）</td><td><code>delivery.session.write</code></td></tr><tr><td>reviewed 已复盘</td><td>—（终态）</td><td>可发布报告（<code>publish_report=1</code>）</td><td><code>delivery.session.write</code></td></tr><tr><td>任一</td><td>cancelled</td><td>取消须填原因；已有回款的场次取消时提示先处理财务</td><td><code>delivery.session.status</code></td></tr></tbody></table></div>
+<h4>4.3 发布态（<code>publish_state</code>）</h4>
+<p><code>draft</code> 草稿 → <code>internal</code> 内部 → <code>public</code> 对外；<code>public → internal</code> 即下线。每次发布/下线弹确认框显示「将出现在门户（或分享页）」，并写审计。发布前校验必填：课程需标题、summary、至少 1 个版本的 <code>outline_md</code>；案例需 <code>challenge_md</code>、<code>approach_md</code>、<code>result_metrics_json</code> 非空且 <code>client_display_name</code> 不含「有限公司 / 集团」等真实全称特征。</p>
+<h3>五、分享链接流程</h3>
+<ol><li>主理人在课程 / 案例 / 场次报告 / 资产详情点「分享」。</li><li>抽屉选项：允许下载附件（默认关）、有效期（默认 7 天，可选 1 / 7 / 30 / 永久）、访问密码（默认关，开启自动生成 6 位数字可改）、水印文字（默认「仅限受邀查阅」）、备注（给谁）。</li><li>点「生成链接」→ 出现 <code>/s/:token</code> 与「复制」按钮；同时写审计。</li><li>访问页：只展示该对象、只读、按水印文字铺满半透明水印；密码错误 / 过期 / 已回收分别给明确提示；不允许右键另存不现实，但附件下载受 <code>allow_download</code> 控制。</li><li><code>/admin/shares</code> 列表：对象、状态（有效 / 过期 / 已回收）、浏览次数、最近访问时间、操作（复制链接 / 回收）。</li><li>回收需二次确认；回收后访问返回「链接已失效」，不可恢复，需要就新建。</li><li>每次成功访问写 <code>share_views</code>，<code>view_count + 1</code>；首次被访问给 owner 一条站内通知。</li></ol>
+<h3>六、留资闭环（门户 → CRM）</h3>
+<ol><li>访客在 <code>/book</code>（或课程详情「预约这门课」）填：姓名*、公司*、职务、手机或邮箱*（至少一项）、意向课程（可带入）、需求描述、勾选隐私同意*。</li><li>提交 → 后端限速（同 IP 每小时 5 次）→ 写 <code>inquiries</code> → <strong>同一事务</strong>建 <code>leads</code>：<code>source='portal'</code>、<code>stage='new'</code>、<code>title='公司·姓名·意向课程'</code>、<code>inquiry_id</code> 回填、<code>channel_id</code> 为空（默认直销）。</li><li>立刻给 owner 一条 <code>notifications</code>（铃铛未读 +1，点击跳到该线索详情）。</li><li>线索列表出现该记录，来源列显示「门户留资」徽标；详情可看原始留资内容与来源页面。</li><li>后续走线索状态机；赢单后「转客户」把 <code>leads.client_id</code> 回填到 <code>clients</code>。</li><li>提交成功页：一句感谢 + 预期回复时效；重复提交不报错（新建第二条留资）。</li></ol>
+<h3>七、全局搜索（<code>Ctrl+K</code>）</h3>
+<ul><li>任意工作台页面按 <code>Ctrl+K</code> 打开命令面板；输入即搜（防抖 200ms，至少 1 个字符）。</li><li>搜索范围：客户、联系人、线索、课程、场次、资产、知识库笔记；按当前用户的权限点 + 数据范围过滤后再匹配。</li><li>结果按类型分组，每组最多 5 条，显示类型徽标 + 标题 + 一行辅助信息；<code>↑ ↓</code> 选择，<code>Enter</code> 打开，<code>Esc</code> 关闭；底部「查看全部」跳到带关键词的对应列表页。</li><li>仅前端高亮匹配词，后端用 <code>LIKE '%kw%'</code>（v1 够用，P4 知识库再上 FTS）。</li></ul>
+<h3>八、删除与回收站</h3>
+<ul><li>有 <code>.delete</code> 权限才显示「删除」；点击弹确认框：「删除后进入回收站，30 天内可恢复」+ 对象名称。</li><li>删除 = <code>deleted_at = 当前时间</code> + 写审计；列表/详情/搜索默认过滤已删记录。</li><li><code>/app/recycle</code>（仅 owner）：按对象类型列出已删项，显示「剩余 X 天」；操作「恢复」与「彻底删除」。</li><li>彻底删除：二次确认 + 输入对象名称确认，写审计；关联子记录一并物理删除。到期（默认 30 天）由维护任务清理，<strong>只清回收站里已过期的项，不碰正常数据</strong>。</li></ul>
+<h3>九、通知与提醒</h3>
+<div class="table-wrap"><table><thead><tr><th>事件</th><th>通知对象</th><th>时机</th></tr></thead><tbody><tr><td>门户新留资</td><td>owner</td><td>实时</td></tr><tr><td>被指派客户 / 场次 / 课程</td><td>被指派人</td><td>实时</td></tr><tr><td>交付清单项到期</td><td>负责人</td><td>到期前 3 天、当天各 1 次</td></tr><tr><td>场次次日开始</td><td>主讲师 + 助教</td><td>前一天 09:00</td></tr><tr><td>分享链接首次被访问</td><td>owner</td><td>首次访问时 1 次</td></tr><tr><td>问卷导入完成</td><td>触发人</td><td>导入结束时</td></tr></tbody></table></div>
+<p>通知落在 <code>notifications</code>；铃铛下拉展示最近 10 条，点条目即跳转并标已读；「全部已读」一键清未读。定时类通知由服务端启动后每 10 分钟扫一次（P2 起）。</p>
+<h3>十、加载、空、错三态</h3>
+<div class="table-wrap"><table><thead><tr><th>态</th><th>做法</th></tr></thead><tbody><tr><td>加载</td><td>按钮进入禁用 + 文案「保存中…」；列表首次加载用 3 行骨架；超 8 秒给「仍在加载」提示</td></tr><tr><td>空</td><td>图标 + 一句解释 + 主操作按钮（如「还没有客户，新建第一个客户」）；筛选无结果时给「清空筛选」</td></tr><tr><td>错</td><td>表单：字段下方红字 + 顶部汇总；接口异常：toast 一句可懂原因 + 保留用户输入可重试；403/404 用独立页面（403：无权限，可返回工作台；404：不存在或已下线）</td></tr></tbody></table></div>
+<p>快捷键：<code>Ctrl+K</code> 搜索，<code>Esc</code> 关抽屉/弹层，<code>Ctrl+S</code> 在编辑抽屉内保存。</p>
+<h3>十一、新增一个模块的标准步骤（8 步，不改其他模块代码）</h3>
+<ol><li>在 01 登记模块编号、能力；在 03 的权限点清单加权限点与默认授权。</li><li>建目录 <code>src/modules/&lt;id&gt;/</code>，内含 <code>manifest.js</code>、<code>routes.js</code>、<code>service.js</code>、<code>views/</code>。</li><li>写迁移 <code>src/db/migrations/0NN_&lt;id&gt;.sql</code>：建表、向 <code>permissions</code> 插权限点、向 <code>role_permissions</code> 写默认授权、<code>module_states</code> 插默认状态。</li><li>补全 <code>manifest.js</code>（id / code / name / nav / permissions / dependsOn / tables / resourceTypes / fieldPolicies / defaultState）。</li><li><code>service.js</code> 每个函数首参 <code>ctx</code>；列表用 <code>scopeFilter(ctx, type)</code>；输出前 <code>maskFields(ctx, type, row)</code>；写操作调 <code>audit(ctx, …)</code>。</li><li><code>routes.js</code> 每个路由挂 <code>requirePerm('…')</code>；<code>views/</code> 基于 <code>layout.ejs</code>，按钮用 <code>can('…')</code> 包。</li><li>在 <code>/admin/modules</code> 验证三态开关生效；在 08 补该模块的回归用例。</li><li>在 07 手册追加步骤卡；在 <code>README.md</code> 打卡表加行；提交一次 git commit。</li></ol>
+<p><strong>停用模块</strong> = <code>/admin/modules</code> 设为 <code>disabled</code>（零代码改动）；彻底摘除 = 删目录 + 新写一份迁移删表与权限点（默认不做）。</p>
+<h3>十二、埋点事件（P5 S5.2 建 <code>events</code> 表，不改业务表）</h3>
+<div class="table-wrap"><table><thead><tr><th>事件名</th><th>触发</th><th>关键字段</th></tr></thead><tbody><tr><td><code>page_view</code></td><td>每次页面打开</td><td>path, role, user_id 或匿名 id</td></tr><tr><td><code>portal_course_view</code></td><td>门户课程详情打开</td><td>course_slug, ref</td></tr><tr><td><code>inquiry_submit</code></td><td>留资成功</td><td>inquiry_id</td></tr><tr><td><code>share_view</code></td><td>分享页访问</td><td>share_id, ref</td></tr><tr><td><code>module_toggle</code></td><td>模块开关</td><td>module_id, from, to</td></tr><tr><td><code>search</code></td><td>Ctrl+K 搜索</td><td>keyword_len, result_count（不存关键词原文）</td></tr></tbody></table></div>
+</section>
+<section class="doc" id="doc-06">
+<h2 class="doc-title">06 视觉设计规范</h2>
+<h3>一、双主题策略</h3>
+<div class="table-wrap"><table><thead><tr><th>区域</th><th>默认主题</th><th>可否切换</th><th>理由</th></tr></thead><tbody><tr><td>对外门户 <code>/</code>、<code>/s/:token</code></td><td>浅色「明亮蓝」</td><td>否（保持专业观感与投屏一致）</td><td>访客第一眼要清晰、可信</td></tr><tr><td>工作台 <code>/app</code>、<code>/admin</code></td><td>深色</td><td>是（右上角圆形按钮切浅色，localStorage 记 <code>wb-theme</code>）</td><td>长时间使用护眼；主理人界面为黑底</td></tr></tbody></table></div>
+<p>两套主题只是<strong>同一组语义令牌的两组取值</strong>，组件只引用语义变量（<code>var(--surface)</code>），禁止在组件里写死色值。主题写在 <code>&lt;html data-theme="light|dark"&gt;</code>，首屏内联脚本先读 localStorage 再渲染，避免闪白/闪黑。</p>
+<h3>二、色彩令牌</h3>
+<h4>2.1 浅色（门户与工作台浅色态）</h4>
+<div class="table-wrap"><table><thead><tr><th>令牌</th><th>值</th><th>用途</th></tr></thead><tbody><tr><td><code>--bg</code></td><td><code>#F5F9FF</code></td><td>页面底色</td></tr><tr><td><code>--surface</code></td><td><code>#FFFFFF</code></td><td>卡片、抽屉</td></tr><tr><td><code>--surface-2</code></td><td><code>#EEF4FF</code></td><td>表头、次级底</td></tr><tr><td><code>--border</code></td><td><code>#D8E2F2</code></td><td>分隔线、输入框描边</td></tr><tr><td><code>--text</code></td><td><code>#001548</code></td><td>主文字、标题</td></tr><tr><td><code>--text-2</code></td><td><code>#4A5A7A</code></td><td>次要文字</td></tr><tr><td><code>--primary</code></td><td><code>#2875FF</code></td><td>主按钮、链接、选中</td></tr><tr><td><code>--primary-hover</code></td><td><code>#1E63E0</code></td><td>悬停</td></tr><tr><td><code>--accent-cyan</code></td><td><code>#10A5E4</code></td><td>辅色、标签</td></tr><tr><td><code>--accent-orange</code></td><td><code>#FF7429</code></td><td>高亮、待办提醒、数据强调</td></tr><tr><td><code>--success</code></td><td><code>#16A36A</code></td><td>成功、已发布、已回款</td></tr><tr><td><code>--warn</code></td><td><code>#E5A100</code></td><td>待确认、预警</td></tr><tr><td><code>--danger</code></td><td><code>#E5484D</code></td><td>危险、逾期、删除</td></tr><tr><td><code>--nav-bg</code></td><td><code>#2563EB</code></td><td>顶部导航实底</td></tr><tr><td><code>--nav-text</code></td><td><code>#E8F0FF</code></td><td>导航文字</td></tr><tr><td><code>--nav-active-bg</code></td><td><code>#FFFFFF</code></td><td>导航激活项底</td></tr><tr><td><code>--nav-active-text</code></td><td><code>#1E40AF</code></td><td>导航激活项字</td></tr></tbody></table></div>
+<h4>2.2 深色（工作台深色态、会话内看图同款）</h4>
+<div class="table-wrap"><table><thead><tr><th>令牌</th><th>值</th><th>用途</th></tr></thead><tbody><tr><td><code>--bg</code></td><td><code>#141A24</code></td><td>页面底色</td></tr><tr><td><code>--surface</code></td><td><code>#1E2430</code></td><td>卡片、抽屉</td></tr><tr><td><code>--surface-2</code></td><td><code>#252B38</code></td><td>表头、悬浮</td></tr><tr><td><code>--border</code></td><td><code>#33405A</code></td><td>描边</td></tr><tr><td><code>--text</code></td><td><code>#E6EBF5</code></td><td>主文字</td></tr><tr><td><code>--text-2</code></td><td><code>#9FB0CC</code></td><td>次要文字</td></tr><tr><td><code>--primary</code></td><td><code>#4C8DFF</code></td><td>主按钮、链接</td></tr><tr><td><code>--primary-hover</code></td><td><code>#2875FF</code></td><td>悬停</td></tr><tr><td><code>--accent-cyan</code></td><td><code>#10A5E4</code></td><td>辅色</td></tr><tr><td><code>--accent-orange</code></td><td><code>#FF7429</code></td><td>高亮</td></tr><tr><td><code>--success</code></td><td><code>#2FBF7F</code></td><td>成功</td></tr><tr><td><code>--warn</code></td><td><code>#F0B400</code></td><td>预警</td></tr><tr><td><code>--danger</code></td><td><code>#F0565B</code></td><td>危险</td></tr><tr><td><code>--nav-bg</code></td><td><code>#1E40AF</code></td><td>顶部导航实底（比正文明显深蓝，一眼分层）</td></tr><tr><td><code>--nav-text</code></td><td><code>#E8F0FF</code></td><td>导航文字</td></tr><tr><td><code>--nav-active-bg</code></td><td><code>#FFFFFF</code></td><td>激活项反白</td></tr><tr><td><code>--nav-active-text</code></td><td><code>#1E40AF</code></td><td>激活项蓝字</td></tr></tbody></table></div>
+<p><strong>导航与正文必须明显区分</strong>：导航条用主色实底，不得用与正文同色的 <code>--bg</code> 或仅微调明度；激活项反白底 + 主色字，底部加分层阴影 <code>0 2px 8px rgba(0,0,0,.18)</code>。</p>
+<h3>三、字号、间距、圆角、阴影</h3>
+<div class="table-wrap"><table><thead><tr><th>令牌</th><th>值</th></tr></thead><tbody><tr><td><code>--font-sans</code></td><td><code>"Microsoft YaHei", "PingFang SC", "Noto Sans SC", Inter, Arial, sans-serif</code></td></tr><tr><td><code>--font-num</code></td><td><code>Consolas, "JetBrains Mono", ui-monospace, monospace</code>（金额、比例、编号）</td></tr><tr><td>字号</td><td>12 辅助 / 13 标签 / 14 正文默认 / 16 卡片标题 / 18 分区标题 / 20 强调数字 / 24 页面标题 / 32 门户 Hero</td></tr><tr><td>行高</td><td>1.6 正文；1.3 标题</td></tr><tr><td>字重</td><td>400 正文 / 600 强调与标题 / 700 关键数字</td></tr><tr><td>间距</td><td>4 / 8 / 12 / 16 / 24 / 32 / 48（只用这 7 档）</td></tr><tr><td>圆角</td><td><code>--radius-sm: 6px</code> 输入框与标签；<code>--radius-md: 10px</code> 按钮；<code>--radius-lg: 12px</code> 卡片；<code>--radius-full: 999px</code> 圆钮与徽标</td></tr><tr><td>阴影</td><td><code>--shadow-sm: 0 1px 2px rgba(0,21,72,.06)</code>；<code>--shadow-md: 0 4px 16px rgba(0,21,72,.10)</code>；<code>--shadow-lg: 0 12px 32px rgba(0,21,72,.16)</code>（弹层）</td></tr><tr><td>层级 z-index</td><td>导航/顶栏 100；抽屉遮罩 200 / 抽屉 210；弹窗 300；toast 400；命令面板 500；主题按钮 120（始终高于导航，滚动不消失）</td></tr></tbody></table></div>
+<h3>四、顶部吸顶导航与主题切换按钮规格</h3>
+<ul><li>顶栏：<code>position: sticky; top: 0; z-index: 100; height: 56px; background: var(--nav-bg); color: var(--nav-text);</code>；左侧品牌/面包屑，右侧依次：搜索框触发器、铃铛、身份徽标、<strong>主题按钮</strong>、头像。</li><li>长文档阅读页（如本方案阅读版 HTML）同理：导航列出全部章节锚点，横向可滚动，不换行；当前章节高亮为反白底主色字；滚动用 <code>IntersectionObserver</code> 同步高亮。</li><li><strong>主题切换按钮</strong>：36px 圆形，<code>position: fixed; top: 10px; right: 16px; z-index: 120;</code>（在工作台可放在顶栏最右的固定位，但必须随顶栏吸顶、滚动不消失）。图标为内联 SVG：当前浅色显示「月亮」（点击切深色），当前深色显示「太阳」（点击切浅色）。必须带 <code>title</code> 与 <code>aria-label</code>「切换深色 / 浅色」，不显示纯文字按钮。点击后写入 <code>localStorage.theme</code>（键名 <code>wb-theme</code>，值 <code>light</code> 或 <code>dark</code>），刷新后保持。</li><li>导航在窄屏（&lt; 768px）改为横向滚动；主题按钮位置不变、始终可点。</li></ul>
+<h3>五、门户（浅色）视觉方向</h3>
+<ul><li>调性：专业、克制、留白；Hero 区用主色到青色渐变条 <code>linear-gradient(120deg, #2875FF, #10A5E4)</code> 作左上角装饰或标题下划线，不大面积铺色。</li><li>首页结构：Hero（一句话定位 + 两个按钮「看课程」「预约沟通」）→ 数据背书带（3–4 个数字，等宽字体）→ 精选课程 3 卡 → 精选案例 3 卡 → 评价摘选 3 条 → 底部留资引导。</li><li>卡片：白底、<code>--radius-lg</code>、<code>--shadow-sm</code>、悬停上浮 2px；课程卡显示学员层级标签（一线 / 中层 / 高层）与时长。</li><li>表单：标签在上、控件在下；必填带 <code>*</code>；错误红字在字段下方；提交按钮通栏主色。</li><li>页脚：联系方式 + 登录入口 + 版权。</li></ul>
+<h3>六、组件清单（v1 只做这些，够用为止）</h3>
+<div class="table-wrap"><table><thead><tr><th>组件</th><th>变体 / 状态</th><th>关键规范</th></tr></thead><tbody><tr><td>Button</td><td>primary / secondary / ghost / danger；sm / md；disabled / loading</td><td>高 32 / 36；主色实底白字；loading 时禁用并显示文案</td></tr><tr><td>Input / Select / Textarea / Date</td><td>默认 / 聚焦（主色描边 2px）/ 错误（红描边 + 红字）/ 禁用</td><td>高 36；label 在其上</td></tr><tr><td>Tag / Badge</td><td>层级、状态、来源</td><td>浅底深字；状态色同令牌</td></tr><tr><td>Card / KPI Card</td><td>普通 / 可点击 / 指标</td><td>KPI：小标题 + 大数字（等宽）+ 环比小字</td></tr><tr><td>Table</td><td>排序、筛选、分页、列配置、行内操作、空态</td><td>表头 <code>--surface-2</code>；行高 44；悬停浅底</td></tr><tr><td>Drawer / Modal</td><td>右抽屉 480px 可拉宽；居中弹窗 max 560px</td><td>遮罩 <code>rgba(0,0,0,.45)</code>；Esc 关闭</td></tr><tr><td>Tabs</td><td>下划线式</td><td>用于设置页二级页签</td></tr><tr><td>Toast</td><td>success / error / info</td><td>右上角、2 秒消失、不遮挡主题按钮</td></tr><tr><td>EmptyState</td><td>图标 + 一句解释 + 主按钮</td><td>每个列表都要配</td></tr><tr><td>Timeline</td><td>跟进记录、操作记录</td><td>左侧圆点 + 时间 + 内容</td></tr><tr><td>Switch / 分段控件</td><td>三态开关用分段（启用/隐藏/下线）</td><td>当前项反白或主色底</td></tr><tr><td>SearchPalette</td><td><code>Ctrl+K</code> 命令面板</td><td>居中、宽 560、分组结果</td></tr><tr><td>StatBar / ProgressRing / Chart</td><td>满意度分布、完成率</td><td>见 §七</td></tr></tbody></table></div>
+<h3>七、图表与数据展示</h3>
+<ul><li>配色顺序：<code>#2875FF</code>、<code>#10A5E4</code>、<code>#FF7429</code>、<code>#16A36A</code>、<code>#8B5CF6</code>、<code>#E5A100</code>；同一图不超过 3 个主色，其余用中性灰。</li><li>满意度用横向条形或圆环（总分 5 分制显示 2 位小数）；分布用 1–5 星条形图；不使用 3D、不使用饼图超过 5 项。</li><li>大屏页（反馈结果）为浅底投屏版：字号放大 1.5 倍，正文 ≥ 28px，不放与投屏无关的元说明。</li><li>所有数字用等宽字体，右对齐；变化用箭头 + 百分比，不用纯颜色区分好坏。</li></ul>
+<h3>八、图标、无障碍与响应式</h3>
+<ul><li>图标：内联 SVG，24×24 视框、1.5px 线宽、<code>currentColor</code> 上色；不引外链 CDN，保证离线可用。</li><li>对比度：正文与背景 ≥ 4.5:1；大字号 ≥ 3:1；焦点态用 2px 主色外描边（<code>:focus-visible</code>），不允许 <code>outline: none</code> 裸奔。</li><li>触控目标 ≥ 32×32；表格行可整行点击。</li><li>断点：1280 / 1024 / 768 / 480，规则见 02 §八。</li><li>打印：门户与阅读版提供 <code>@media print</code>（去导航、去按钮、黑字白底）。</li></ul>
+</section>
+<section class="doc" id="doc-07">
+<h2 class="doc-title">07 开发步骤手册：每步任务与输入输出</h2>
+<blockquote><p>用法：每步开工前先读「输入」列出的文档章节；做完逐条勾「验收清单」；全勾上 → 在 <code>README.md</code> 打卡表填日期 → <code>git commit -m "feat(Sx.y): 名称"</code> → 才算这一步完成。 步骤编号固定为 <code>S阶段.序号</code>；<code>- [ ]</code> 是复选框，完成后改成 <code>- [x]</code>。产出文件路径以 <code>09</code> 的目录约定为准。</p></blockquote>
+<h3>阶段总览</h3>
+<div class="table-wrap"><table><thead><tr><th>阶段</th><th>步骤</th><th>出口条件（详见 08）</th></tr></thead><tbody><tr><td>P0 规划设计</td><td>S0.1–S0.8（已完成）</td><td>文档集定稿</td></tr><tr><td>P1 骨架 MVP</td><td>S1.1–S1.7</td><td>录入 1 客户 1 课程；6 角色菜单对比通过</td></tr><tr><td>P2 核心闭环</td><td>S2.1–S2.6</td><td>访客态走通「看门户 → 留资 → 线索出现在 CRM」</td></tr><tr><td>P3 权限协作</td><td>S3.1–S3.5</td><td>08 全量权限回归用例全过</td></tr><tr><td>P4 经营智能</td><td>S4.1–S4.4</td><td>报表与手工账一致；AI 产出只进草稿</td></tr><tr><td>P5 上线运营</td><td>S5.1–S5.3</td><td>上线 + 定时备份 + 季度演练</td></tr></tbody></table></div>
+<h3>阶段 0 文档定稿（已完成）</h3>
+<div class="table-wrap"><table><thead><tr><th>步骤</th><th>任务</th><th>输出</th><th>状态</th></tr></thead><tbody><tr><td>S0.1</td><td>写产品定位与模块清单</td><td><code>docs/01-…</code></td><td>已完成</td></tr><tr><td>S0.2</td><td>写信息架构与界面入口</td><td><code>docs/02-…</code></td><td>已完成</td></tr><tr><td>S0.3</td><td>写权限体系与角色矩阵</td><td><code>docs/03-…</code></td><td>已完成</td></tr><tr><td>S0.4</td><td>写数据模型与对象字段</td><td><code>docs/04-…</code></td><td>已完成</td></tr><tr><td>S0.5</td><td>写交互逻辑与模块规范</td><td><code>docs/05-…</code></td><td>已完成</td></tr><tr><td>S0.6</td><td>写视觉设计规范</td><td><code>docs/06-…</code></td><td>已完成</td></tr><tr><td>S0.7</td><td>写技术架构、步骤手册、验收用例</td><td><code>docs/07-…</code>、<code>docs/08-…</code>、<code>docs/09-…</code></td><td>已完成</td></tr><tr><td>S0.8</td><td>生成 HTML 阅读版并自查</td><td><code>个人工作台-方案阅读版-v1.html</code>、<code>工具-生成方案阅读版.py</code></td><td>已完成</td></tr></tbody></table></div>
+<hr>
+<h3>阶段 P1 骨架 MVP（S1.1–S1.7）</h3>
+<h4 class="step">S1.1 工程初始化与健康检查</h4>
+<ul><li><strong>目标</strong>：一个能启动、能连库的空壳服务，<code>GET /health</code> 返回 ok，目录与命令就位。</li><li><strong>输入</strong>：<code>docs/09</code> §三–§五；Node 20+；端口 3000 空闲；git 仓库已存在（分支 main）。</li><li><strong>任务</strong>：<ol><li><code>npm init -y</code>，安装 5 个依赖 <code>express ejs better-sqlite3 cookie-parser multer</code>，写 scripts：<code>start</code> / <code>dev</code> / <code>migrate</code> / <code>seed</code> / <code>backup</code> / <code>test</code>。</li><li>建 <code>docs/09</code> §三 目录骨架与 <code>.env.example</code>，复制为 <code>.env</code>（不进版本库）。</li><li><code>src/db/connection.js</code> 打开 SQLite（<code>journal_mode=WAL</code>、<code>foreign_keys=ON</code>）；<code>src/db/helpers.js</code> 提供 <code>get / all / run / tx</code>。</li><li><code>src/db/migrate.js</code> + <code>migrations/001_init.sql</code>：建 <code>schema_migrations</code>、<code>settings</code>（写默认值 <code>recycle_days=30</code>）。</li><li><code>server.js</code> + <code>src/app.js</code>：静态目录 <code>/static</code>、<code>/health</code> 返回 <code>{ok:true, db:"ok", version}</code>、统一 404 / 500 错误页（不露堆栈）。</li></ol></li><li><strong>输出</strong>：<code>package.json</code>、<code>.env.example</code>、<code>server.js</code>、<code>src/app.js</code>、<code>src/db/{connection,helpers,migrate}.js</code>、<code>src/db/migrations/001_init.sql</code>、<code>src/views/errors/{404,500}.ejs</code>。</li><li><strong>验收清单</strong>：<ul><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text"><code>npm install</code> 无报错</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text"><code>npm run migrate</code> 首次建表成功，再次执行无变化（幂等）</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text"><code>npm start</code> 无报错，<code>/health</code> 返回含 <code>"ok":true</code></span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">访问不存在路径返回 404 页，页面无堆栈与 SQL</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text"><code>data/</code> 与 <code>.env</code> 不出现在 <code>git status</code> 里</span></li></ul></li><li><strong>验证方式</strong>：<code>npm run migrate &amp;&amp; npm start</code> 后浏览器打开 <code>http://localhost:3000/health</code>，再执行 <code>git status --short</code> 检查。</li></ul>
+<h4 class="step">S1.2 用户登录与会话</h4>
+<ul><li><strong>目标</strong>：邮箱 + 密码登录、退出、改密可用；会话 7 天；密码安全存储。</li><li><strong>输入</strong>：<code>docs/09</code> §二 §六；<code>docs/04</code> §3.1 的 <code>users</code>、<code>roles</code>、<code>user_roles</code>、<code>sessions</code>；<code>docs/01</code> §九默认值。</li><li><strong>任务</strong>：<ol><li><code>migrations/002_auth.sql</code> 建 <code>users</code>、<code>roles</code>、<code>user_roles</code>、<code>sessions</code> 及索引。</li><li><code>src/core/auth.js</code>：scrypt 哈希与校验（<code>timingSafeEqual</code>）；会话创建 / 销毁 / 过期（7 天）；导出 <code>authRouter</code>（<code>GET/POST /login</code>、<code>POST /logout</code>、<code>GET/POST /app/me</code>）。</li><li><code>src/core/csrf.js</code>：会话级 token，所有 POST 表单带隐藏字段 <code>_csrf</code> 并校验。</li><li><code>src/db/seed.js</code>：建唯一 owner（<code>is_owner=1</code>、角色 owner、密码取 <code>.env</code> 初始密码）、6 个角色行；幂等（存在则跳过）。</li><li>登录页 <code>src/views/login.ejs</code>（浅色极简）；失败限速：同账号或同 IP 每分钟 5 次。</li></ol></li><li><strong>输出</strong>：<code>src/db/migrations/002_auth.sql</code>、<code>src/core/auth.js</code>、<code>src/core/csrf.js</code>、<code>src/db/seed.js</code>、<code>src/views/login.ejs</code>。</li><li><strong>验收清单</strong>：<ul><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text"><code>npm run seed</code> 后 <code>users</code> 表恰有 1 条 <code>is_owner=1</code></span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">用 <code>.env</code> 初始密码登录成功并跳到 <code>/app</code>；错误密码 5 次后提示 1 分钟后再试</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">未登录访问 <code>/app</code> 跳 <code>/login</code>；已登录访问 <code>/login</code> 跳 <code>/app</code></span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">退出后旧 Cookie 再访问 <code>/app</code> 跳登录；改密后旧密码不可登录</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">数据库里 <code>password_hash</code> 非明文，不含明文片段</span></li></ul></li><li><strong>验证方式</strong>：浏览器走登录/退出/改密；执行 <code>SELECT email, is_owner FROM users;</code> 核对。</li></ul>
+<h4 class="step">S1.3 权限内核</h4>
+<ul><li><strong>目标</strong>：权限点入库；请求上下文、路由守卫、数据范围函数、字段脱敏函数、审计函数全部可用并有单测。</li><li><strong>输入</strong>：<code>docs/03</code> §三–§六、§九；<code>docs/04</code> §3.1。</li><li><strong>任务</strong>：<ol><li><code>migrations/003_rbac.sql</code>：建 <code>permissions</code>、<code>role_permissions</code>、<code>assignments</code>、<code>client_bindings</code>、<code>module_states</code>、<code>audit_logs</code>、<code>notifications</code>。</li><li><code>seed.js</code> 补齐：按 <code>docs/03</code> §四 写入权限点与六角色默认授权（与文档逐条一致）。</li><li><code>src/core/rbac.js</code>：<code>loadCtx</code>（每次请求查角色 → 权限并集）、<code>requirePerm(code)</code>、模板 helper <code>can(code)</code>。</li><li><code>src/core/scope.js</code>：<code>scopeFilter(ctx, type)</code> 返回 <code>{sql, params}</code>，实现 <code>all / assigned / own / project / session / public</code> 六种范围。</li><li><code>src/core/field-policy.js</code>：<code>maskFields(ctx, type, row)</code>，支持模式 <code>phone / email / hidden / amount</code>，策略从模块 manifest 读取。</li><li><code>src/core/modules.js</code>：扫描 <code>src/modules/*/manifest.js</code>、校验必填字段、<code>getNav(ctx)</code>、<code>isVisible(id, ctx)</code>；<code>src/core/audit.js</code>：<code>audit(ctx, action, type, id, before, after)</code>。</li></ol></li><li><strong>输出</strong>：<code>migrations/003_rbac.sql</code>、<code>src/core/{rbac,scope,field-policy,modules,audit}.js</code>、<code>src/views/errors/403.ejs</code>、<code>tests/permissions.test.js</code>。</li><li><strong>验收清单</strong>：<ul><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">迁移 + seed 后 <code>permissions</code> 条数与 <code>docs/03</code> §四清单逐条对上</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">无权限路由返回 403 页；owner 可通过</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">单测断言：ops 无 <code>finance.*</code> 与 <code>system.*</code> 权限点；editor 无 <code>crm.*</code> 权限点</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text"><code>maskFields</code>：phone → <code>138****5678</code>；amount 对非 owner → <code>—</code></span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text"><code>scopeFilter</code> 六种范围各有 1 条单测通过</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">调一次 <code>audit</code> 后 <code>audit_logs</code> 能查到该行</span></li></ul></li><li><strong>验证方式</strong>：<code>npm test</code>（只跑 <code>tests/permissions.test.js</code> 亦可）。</li></ul>
+<h4 class="step">S1.4 模块注册表与三态开关</h4>
+<ul><li><strong>目标</strong>：<code>/admin/modules</code> 显示 11 个模块卡，任一模块可切「启用 / 隐藏 / 下线」，立即生效、数据保留、变更留痕。</li><li><strong>输入</strong>：<code>docs/04</code> §五；<code>docs/05</code> §三；<code>docs/02</code> §七。</li><li><strong>任务</strong>：<ol><li>建 11 个模块壳目录（<code>manifest.js</code> + <code>routes.js</code> + <code>service.js</code> + <code>views/</code>），manifest 按 <code>docs/04</code> §五 填齐 <code>id/code/name/version/nav/permissions/dependsOn/tables/resourceTypes/fieldPolicies/defaultState</code>。</li><li><code>seed.js</code>：按各 manifest <code>defaultState</code> 写 <code>module_states</code>；另建 4 个开发测试账号（ops / editor / client / student 各 1，仅非生产 <code>NODE_ENV!=='production'</code> 时创建）。</li><li><code>modules.guard</code>：disabled → 404；hidden → 非 owner 403；<code>getNav(ctx)</code> 过滤导航。</li><li>实现 <code>/admin/modules</code>：卡片 + 三态分段控件 + 下线确认框 + toast；每次切换写 <code>audit</code>（from → to）。</li><li><code>layout.ejs</code> + <code>partials/{nav,topbar}.ejs</code>：左导航按 <code>getNav(ctx)</code> 渲染。</li></ol></li><li><strong>输出</strong>：<code>src/modules/*/manifest.js</code>（11 份）、<code>src/modules/system/{routes,service}.js</code> 与视图、<code>src/views/layout.ejs</code>、<code>src/views/partials/{nav,topbar}.ejs</code>。</li><li><strong>验收清单</strong>：<ul><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">owner 登录后 <code>/admin/modules</code> 显示 11 张卡，编号 M01–M11 齐全</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">M08 设为 hidden：owner 导航仍见，ops 导航不见且直达 <code>/app/finance</code> 返回 403</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">M08 设为 disabled：owner 与 ops 导航均不见、访问均 404</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">恢复 enabled：导航与访问回来，原数据仍在</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">每次切换在 <code>audit_logs</code> 留有一条 from→to 记录</span></li></ul></li><li><strong>验证方式</strong>：owner 与 ops 两个浏览器窗口对照操作；查 <code>audit_logs</code> 最近 5 条。</li></ul>
+<h4 class="step">S1.5 设计令牌与双主题、吸顶导航</h4>
+<ul><li><strong>目标</strong>：<code>tokens.css</code> 落地两套主题；工作台默认深色、可切浅色并记忆；顶栏吸顶；主题按钮固定圆形（太阳/月亮 SVG）。</li><li><strong>输入</strong>：<code>docs/06</code> 全篇（重点 §二 §三 §四 §六）；<code>docs/02</code> §六。</li><li><strong>任务</strong>：<ol><li><code>src/public/css/tokens.css</code>：写入 <code>docs/06</code> §二 两套变量（<code>[data-theme="light"]</code> / <code>[data-theme="dark"]</code> 或 <code>:root[data-theme]</code>）；<code>base.css</code>：重置、字号、间距、<code>:focus-visible</code> 2px 主色描边。</li><li><code>theme.js</code>：启动先读 <code>localStorage['wb-theme']</code>，无值默认 <code>dark</code>（工作台）；按钮 36px 圆形，内联 SVG 太阳/月亮，<code>title</code> 与 <code>aria-label="切换深色 / 浅色"</code>，<code>position: fixed; top: 10px; right: 16px; z-index: 120</code>。</li><li>顶栏：<code>position: sticky; top: 0; z-index: 100</code>，背景 <code>var(--nav-bg)</code>，激活项反白底主色字，底部阴影分层。</li><li>先写 <code>docs/06</code> §六 通用组件样式类：Button / Input / Select / Tag / Badge / Table / Drawer / Toast / EmptyState（后续步骤直接复用）。</li></ol></li><li><strong>输出</strong>：<code>src/public/css/{tokens,base,app}.css</code>、<code>src/public/js/theme.js</code>、<code>src/views/partials/theme-toggle.ejs</code>、<code>layout.ejs</code> 更新。</li><li><strong>验收清单</strong>：<ul><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">深色下页面底色 <code>#141A24</code>、卡片 <code>#1E2430</code>、主文字 <code>#E6EBF5</code>（取色核对至少 3 处）</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">点主题按钮切浅色，刷新后仍浅色；再点回深色</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">页面滚到底部，主题按钮仍在右上角可见，<code>title</code> 可读</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">顶栏底色与正文背景一眼可辨，激活项为反白底主色字</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">键盘 Tab 可见 2px 主色焦点框</span></li></ul></li><li><strong>验证方式</strong>：浏览器 1280 宽打开 <code>/app</code>，滚动、取色、截图对照 <code>docs/06</code> §二。</li></ul>
+<h4 class="step">S1.6 客户 CRM 与课程库最小读写</h4>
+<ul><li><strong>目标</strong>：owner 能新建 / 编辑 / 列表 / 筛选 客户、联系人、线索，以及课程（含 1 个课纲版本）；「列表 → 抽屉 → 编辑」链路跑通；权限与脱敏生效。</li><li><strong>输入</strong>：<code>docs/02</code> §二路由、<code>docs/03</code> §三矩阵、<code>docs/04</code> §3.2 §3.3、<code>docs/05</code> §一 §二 §4.1 §十一。</li><li><strong>任务</strong>：<ol><li><code>migrations/004_crm_courses.sql</code>：建 <code>clients</code>、<code>contacts</code>、<code>leads</code>、<code>interactions</code>、<code>channels</code>、<code>courses</code>、<code>course_versions</code>、<code>cases</code> 及索引。</li><li>M02：客户列表（关键词 / 行业 / 负责人筛选）、新建与编辑抽屉、详情抽屉（含联系人子表、跟进时间线）；线索列表 + 新建 + 阶段推进（按 <code>docs/05</code> §4.1 只允许合法转换）；全部走 <code>scopeFilter</code> → <code>maskFields</code> → <code>audit</code>。</li><li>M03：课程列表、卡片编辑、课纲版本（新建版本并设为 current，旧版本保留）、发布态切换（仅 owner，发布前 <code>assertPublishable</code> 校验）。</li><li><code>public/js/app.js</code>：抽屉开关（Esc 关闭）、toast、表格筛选与分页（每页 20）、空态组件接入。</li><li><code>tests/crm.test.js</code>（范围 + 脱敏）、<code>tests/courses.test.js</code>（发布校验）。</li></ol></li><li><strong>输出</strong>：<code>migrations/004_crm_courses.sql</code>、<code>src/modules/crm/{service,routes}.js</code> + 视图、<code>src/modules/courses/{service,routes}.js</code> + 视图、<code>src/public/js/app.js</code>、<code>tests/{crm,courses}.test.js</code>。</li><li><strong>验收清单</strong>：<ul><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">owner 新建客户「测试客户A」+ 1 个联系人 + 1 条线索并推进到 quoted；新建课程「AI 办公提效」并含 1 个课纲版本</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">列表关键词筛选生效；点行开右侧抽屉不跳页；Esc 能关</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">ops 只看到被指派的客户；联系人手机打码、<code>expected_amount</code> 显示「—」</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">课程缺 <code>summary</code> 时点发布被拒并给出中文原因</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">以上写操作在 <code>audit_logs</code> 能查到</span></li></ul></li><li><strong>验证方式</strong>：手工走查 + <code>npm test</code> + <code>SELECT action, resource_type, created_at FROM audit_logs ORDER BY id DESC LIMIT 5;</code>。</li></ul>
+<h4 class="step">S1.7 P1 出口回归</h4>
+<ul><li><strong>目标</strong>：按 <code>docs/08</code> 的 P1 出口条件与用例逐条回归并留档，打 <code>v0.1-p1</code> 标签。</li><li><strong>输入</strong>：<code>docs/08</code> §二 P1 行、§三 用例 R-01–R-08；S1.1–S1.6 已完成。</li><li><strong>任务</strong>：<ol><li>跑 P1 出口条件与 R-01–R-08，把结果写入 <code>docs/验收记录-P1.md</code>（用例编号 / 结果 / 执行人 / 日期）。</li><li>修复不过项并重跑受影响用例。</li><li>在 <code>README.md</code> 打卡表填 S1.1–S1.7 日期；<code>git tag v0.1-p1</code>；提交。</li></ol></li><li><strong>输出</strong>：<code>docs/验收记录-P1.md</code>、<code>README.md</code> 打卡更新、git tag <code>v0.1-p1</code>。</li><li><strong>验收清单</strong>：<ul><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text"><code>docs/08</code> 中 P1 用例 100% 通过且有记录</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text"><code>npm test</code> 全绿</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">6 个角色的菜单快照与 <code>docs/03</code> §三矩阵一致（快照贴进验收记录）</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text"><code>README.md</code> 打卡表 S1.1–S1.7 已填日期</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text"><code>git tag</code> 能看到 <code>v0.1-p1</code></span></li></ul></li><li><strong>验证方式</strong>：对照 <code>docs/验收记录-P1.md</code>、<code>git log --oneline | head</code>、<code>git tag</code>。</li></ul>
+<hr>
+<h3>阶段 P2 核心闭环（S2.1–S2.6）</h3>
+<h4 class="step">S2.1 交付排期与场次</h4>
+<ul><li><strong>目标</strong>：场次可建可改，状态机按规则流转，交付清单自动生成，月历可看，可指派运营。</li><li><strong>输入</strong>：<code>docs/04</code> §3.5、<code>docs/05</code> §4.2、<code>docs/03</code> §三、<code>docs/02</code> <code>/app/delivery</code>。</li><li><strong>任务</strong>：<ol><li><code>migrations/005_delivery.sql</code>：建 <code>deliveries</code>、<code>delivery_tasks</code>、<code>delivery_students</code>、<code>delivery_staff</code> 与索引。</li><li>M05：场次列表（状态 / 月份 / 客户筛选）、新建（选客户 + 课程自动带当前版本 + 主讲师默认 owner）、编辑、详情抽屉（清单 / 人员 / 报告占位 / 财务占位）。</li><li>状态机：按 <code>docs/05</code> §4.2 校验允许转换与必填（cancelled 必填原因）；每次转换写 <code>audit</code> 与时间线。</li><li>交付清单：新建场次自动生成默认 6 项（课前调研、课纲确认、物料打印、签到表、设备检查、反馈问卷）；可勾选、改到期日、删改（写审计）。</li><li>月历 <code>/app/delivery/calendar</code>：自绘网格，支持上 / 下月切换，点场次开抽屉。</li><li><code>tests/delivery.test.js</code>：合法 / 非法状态转换各若干条。</li></ol></li><li><strong>输出</strong>：<code>migrations/005_delivery.sql</code>、<code>src/modules/delivery/{service,routes}.js</code> + 视图（含 <code>calendar.ejs</code>）、<code>tests/delivery.test.js</code>。</li><li><strong>验收清单</strong>：<ul><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">新建 1 场次：状态 <code>planned</code>，自动出现 6 条交付清单</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text"><code>planned→confirmed→prep→delivered→reviewed</code> 可逐步走通；<code>planned→delivered</code> 这类跳转被拒并提示</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text"><code>cancelled</code> 缺原因不能保存；有原因可保存</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">月历显示该场次，切月正常</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">ops 仅见被指派场次，可改状态但不能删除</span></li></ul></li><li><strong>验证方式</strong>：手工走查 + <code>npm test</code>。</li></ul>
+<h4 class="step">S2.2 反馈问卷导入与自动计分</h4>
+<ul><li><strong>目标</strong>：按场次导入问卷结果（粘贴 / 上传 CSV），自动算出整体满意度、各维度均分与 1–5 分布；出场次效果页与大屏页。</li><li><strong>输入</strong>：<code>docs/04</code> §3.6、<code>docs/01</code> §九（5 分制默认）、<code>docs/06</code> §七。</li><li><strong>任务</strong>：<ol><li><code>migrations/006_feedback.sql</code>：建 <code>surveys</code>、<code>survey_questions</code>、<code>survey_responses</code>、<code>survey_scores</code>、<code>feedback_highlights</code>。</li><li>导入（<code>parser.js</code>）：CSV 列约定（首行题目标题含分值列；每行一份答卷）；腾讯问卷导出先转 CSV 走同一入口；按 <code>external_id</code> 或内容哈希去重；10 分制 ÷2 折算并标「折算」。</li><li>计分：整体满意度（<code>is_overall=1</code> 题均分）、各维度均分、1–5 分布、样本数，写 <code>survey_scores</code>；重复导入重算不重复计数。</li><li>效果页 <code>/app/deliveries/:id/report</code>：总分卡、维度条、分布图、评价摘选（pos / improve，可勾选公开）；大屏页加 <code>?screen=1</code>（浅底、正文 ≥ 28px、无免责元说明）。</li><li><code>tests/feedback.test.js</code>：10 份样例 CSV 断言样本数、均分、折算。</li></ol></li><li><strong>输出</strong>：<code>migrations/006_feedback.sql</code>、<code>src/modules/feedback/{service,parser,routes}.js</code>、效果页与大屏视图、<code>tests/feedback.test.js</code>。</li><li><strong>验收清单</strong>：<ul><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">导入 10 份 5 分制样例：样本数 = 10，均分与手算一致（±0.01）</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">同一批再导一次，样本数仍为 10</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">10 分制样例换算正确且页面标注「折算」</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">大屏页正文字号 ≥ 28px，投屏不出现与投屏无关的说明</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text"><code>is_public=0</code> 的评价摘选不出现在任何公开查询</span></li></ul></li><li><strong>验证方式</strong>：<code>npm test</code> + 浏览器打开效果页与大屏页核对。</li></ul>
+<h4 class="step">S2.3 资产库与发布态</h4>
+<ul><li><strong>目标</strong>：上传 / 关联 / 打标 / 筛选资产；发布态决定对外可见；下载走后端权限。</li><li><strong>输入</strong>：<code>docs/04</code> §3.4、<code>docs/09</code> §六上传限制、<code>docs/03</code> §七 §八。</li><li><strong>任务</strong>：<ol><li><code>migrations/007_assets.sql</code>：建 <code>assets</code>、<code>asset_links</code> 与索引。</li><li>M04：上传（multer，白名单扩展名，单文件 ≤ 100MB，保存为 <code>storage/uploads/YYYY/MM/&lt;uuid&gt;.&lt;ext&gt;</code>）、列表筛选（类型 / 标签 / 发布态）、详情抽屉、关联到课程 / 场次 / 案例、发布态切换、删除软删。</li><li>下载路由 <code>/app/assets/:id/download</code>：登录 + <code>assets.asset.download</code> + 范围 + <code>download</code> 判定后流式返回；<code>link</code> 类型只存 URL 不抓取。</li><li>课程封面：课程编辑里可选资产做封面。</li><li><code>tests/assets.test.js</code>：越权下载 403、软删后不可下载。</li></ol></li><li><strong>输出</strong>：<code>migrations/007_assets.sql</code>、<code>src/modules/assets/{service,routes}.js</code> + 视图、<code>tests/assets.test.js</code>。</li><li><strong>验收清单</strong>：<ul><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">上传 1 个 pptx 成功；库中 <code>storage_path</code> 为 <code>YYYY/MM/&lt;uuid&gt;.pptx</code> 形态</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">超类型 / 超大小被拒，并给出中文原因</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">资产设 public 后出现在门户可见位置；draft 永不出现</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">无权限账号直接访问下载 URL 返回 403</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">删除后进回收站，可恢复</span></li></ul></li><li><strong>验证方式</strong>：手工上传 + <code>curl -i</code> 越权下载 + <code>npm test</code>。</li></ul>
+<h4 class="step">S2.4 对外门户</h4>
+<ul><li><strong>目标</strong>：门户 7 个页面可匿名访问、只展示 public 内容；留资表单可提交并落库。</li><li><strong>输入</strong>：<code>docs/02</code> §三、<code>docs/06</code> §五、<code>docs/04</code> §3.8、<code>docs/03</code> §七。</li><li><strong>任务</strong>：<ol><li><code>migrations/008_portal.sql</code>：建 <code>portal_sections</code>、<code>content_items</code>、<code>inquiries</code>，并给 <code>courses</code>/<code>cases</code> 补 <code>slug</code> 唯一索引（若 004 未建）。</li><li><code>portal-layout.ejs</code>（强制浅色、无主题按钮、页脚含「登录」入口）；实现 <code>/</code>、<code>/courses</code>（按一线 / 中层 / 高层与主题筛选）、<code>/courses/:slug</code>、<code>/cases</code>、<code>/cases/:slug</code>、<code>/reviews</code>、<code>/about</code>。</li><li>配置端 <code>/app/portal</code>：编辑 hero / about / contact / footer 文案（草稿 → 发布）、课程 public 与首页精选开关、案例 public 与排序。</li><li>公开查询一律 <code>publish_state='public'</code> 且按字段白名单返回（不含 fee、notes、联系方式、内部备注）。</li><li>留资：<code>POST /api/public/inquiry</code> —— 校验必填与长度、蜜罐字段、同 IP 每小时 5 次限速；同一事务写 <code>inquiries</code> + <code>leads</code>（<code>source='portal'</code>、<code>stage='new'</code>、<code>inquiry_id</code> 回填）+ <code>notifications</code>（给 owner）。</li><li><code>tests/portal.test.js</code>：draft 内容不出现在列表；公开页响应不含内部字段 key。</li></ol></li><li><strong>输出</strong>：<code>migrations/008_portal.sql</code>、<code>src/modules/portal/{service,routes}.js</code> + 门户视图、<code>src/views/portal-layout.ejs</code>、<code>src/public/css/portal.css</code>、<code>tests/portal.test.js</code>。</li><li><strong>验收清单</strong>：<ul><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">无痕窗口可访问 <code>/</code>、<code>/courses</code>、<code>/courses/:slug</code>、<code>/cases</code>、<code>/cases/:slug</code>、<code>/reviews</code>、<code>/about</code>，无报错</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">只出现 public 的课程 / 案例 / 评价；把一门课改回 internal 后刷新即消失</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">课程详情「预约这门课」带 <code>?course=</code> 跳到 <code>/book</code> 并自动带入意向课程</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">提交留资后 <code>inquiries</code> 与 <code>leads</code> 各新增 1 条，<code>lead.source='portal'</code> 且 <code>inquiry_id</code> 有值</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">同 IP 1 小时内第 6 次提交被限速并提示稍后再试</span></li></ul></li><li><strong>验证方式</strong>：无痕窗口走查 + 查库 + <code>npm test</code>。</li></ul>
+<h4 class="step">S2.5 分享链接与访问统计</h4>
+<ul><li><strong>目标</strong>：主理人可为课程 / 案例 / 场次报告 / 资产生成带密码、有效期、水印的只读链接；可回收；有访问统计。</li><li><strong>输入</strong>：<code>docs/03</code> §八、<code>docs/04</code> §3.1 的 <code>share_links</code>、<code>share_views</code>、<code>docs/05</code> §五。</li><li><strong>任务</strong>：<ol><li><code>migrations/009_share.sql</code>：建 <code>share_links</code>、<code>share_views</code> 与索引。</li><li><code>src/core/share.js</code>：<code>createShare</code>、<code>resolveShare</code>、<code>recordView</code>；对象详情抽屉加「分享」入口（需 <code>system.share.manage</code>）。</li><li><code>/s/:token</code>：依次校验存在 → 未回收 → 未过期 → 密码（有则校验）；渲染只读页并铺半透明水印文字；写 <code>share_views</code>、<code>view_count+1</code>；首次访问通知 owner。</li><li><code>/admin/shares</code>：列表（对象、状态、浏览次数、最近访问、操作「复制 / 回收」）；回收二次确认 → 写 <code>revoked_at</code> → 访问返回「链接已失效」。</li><li><code>tests/share.test.js</code>：过期 / 回收 / 错密码 / 非 owner 创建 均被拒。</li></ol></li><li><strong>输出</strong>：<code>migrations/009_share.sql</code>、<code>src/core/share.js</code>、<code>src/modules/system/views/shares.ejs</code>、<code>src/views/share.ejs</code>、<code>tests/share.test.js</code>。</li><li><strong>验收清单</strong>：<ul><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">生成链接后无痕窗口只看到该对象内容，无其他数据</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">设密码后错密码 3 次均有提示；正确密码可进入</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">回收后立即失效；过期链接提示已过期</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">每次成功访问 <code>/admin/shares</code> 浏览次数 +1，能看到最近访问时间</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">ops 访问 <code>/admin/shares</code> 返回 403</span></li></ul></li><li><strong>验证方式</strong>：无痕窗口 + 查 <code>share_views</code> + <code>npm test</code>。</li></ul>
+<h4 class="step">S2.6 留资自动入 CRM 与通知（闭环验收）</h4>
+<ul><li><strong>目标</strong>：门户留资 → 铃铛通知 → CRM 线索 → 赢单转客户 全链路打通，走通 <code>docs/08</code> 用例 R-16。</li><li><strong>输入</strong>：S2.4 留资、S1.6 CRM、<code>docs/04</code> <code>notifications</code>、<code>docs/05</code> §六 §九。</li><li><strong>任务</strong>：<ol><li><code>/app/crm/leads</code>：来源徽标「门户留资」、展示原始留资内容、详情时间线含留资时间。</li><li>铃铛：顶栏未读数、下拉最近 10 条、点击跳转并标记已读、「全部已读」。</li><li>赢单「转客户」：新建或关联客户并回填 <code>leads.client_id</code>（需 <code>crm.lead.convert</code>）。</li><li>定时扫描（启动后每 10 分钟）：清单到期前 3 天 / 当天、场次前一天 09:00 各写 1 条通知（幂等：同事件同日不重复）。</li><li><code>tests/leadflow.test.js</code>：留资 → leads → won → convert；通知已读状态；重复扫描不重复通知。</li></ol></li><li><strong>输出</strong>：crm 线索视图补全、<code>src/core/notify.js</code>、铃铛接口与视图、<code>tests/leadflow.test.js</code>。</li><li><strong>验收清单</strong>：<ul><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">访客提交留资后 ≤ 5 秒 owner 铃铛未读 +1</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">点通知进该线索详情，返回后未读清零</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">线索推进到 won 后可一键转客户，<code>lead.client_id</code> 有值</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">造 1 条明天到期清单，手动触发扫描函数后生成通知且再扫一次不重复</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text"><code>docs/08</code> 用例 R-16 通过并记入验收记录</span></li></ul></li><li><strong>验证方式</strong>：按 <code>docs/08</code> R-16 走查 + <code>npm test</code>；完成后打 tag <code>v0.2-p2</code>。</li></ul>
+<hr>
+<h3>阶段 P3 权限协作（S3.1–S3.5）</h3>
+<h4 class="step">S3.1 邀请登录与外部账号</h4>
+<ul><li><strong>目标</strong>：owner 可邀请 / 停用 / 重置账号并指派资源；ops、editor、client、student 四类外部账号都能真实登录且只看到该看的。</li><li><strong>输入</strong>：<code>docs/03</code> §二 §十、<code>docs/02</code> §五、<code>docs/04</code> <code>users</code>/<code>assignments</code>/<code>client_bindings</code>、<code>docs/05</code>。</li><li><strong>任务</strong>：<ol><li><code>/admin/users</code>：列表、邀请（一次性激活链接 <code>/activate/:token</code>，7 天有效；或临时密码首次登录强制改密）、停用 / 启用、重置密码。</li><li>指派：用户详情里选角色 + 指派客户 / 场次 / 课程 / 资产；客户方对接人绑定 <code>client_bindings</code>；对象详情页也提供「指派」快捷按钮。</li><li>激活页 <code>/activate/:token</code>（设密码）；停用用户立即使会话失效（<code>sessions</code> 删除 + <code>loadCtx</code> 校验 <code>status</code>）。</li><li><code>/app</code> 按角色渲染落地页（<code>docs/02</code> §五）；学员通过场次名单（<code>delivery_students</code>）邀请，激活后回填 <code>user_id</code>。</li><li><code>scope.js</code> 的 <code>project</code> / <code>session</code> 接真实表；<code>tests/roles.test.js</code>：5 个角色登录看菜单与数据范围。</li></ol></li><li><strong>输出</strong>：<code>src/modules/system</code> 用户与邀请视图 / 接口、<code>src/views/activate.ejs</code>、<code>dashboard</code> 分角色分支、<code>tests/roles.test.js</code>。</li><li><strong>验收清单</strong>：<ul><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">邀请 ops / editor / client / student 各 1 个并激活登录成功；落地页与 <code>docs/02</code> §五一致</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">client 绑定 1 个客户后只看到该客户及其场次；换绑后范围立即变化</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">停用某用户后其下一次请求跳登录</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">学员只看到本人场次相关发布态资料</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">重置密码后旧密码失效、新密码可登录</span></li></ul></li><li><strong>验证方式</strong>：5 个账号各自登录走查 + <code>npm test</code>。</li></ul>
+<h4 class="step">S3.2 字段脱敏落地</h4>
+<ul><li><strong>目标</strong>：<code>docs/03</code> §六 全部字段策略生效；任何接口响应不出现未授权的敏感字段。</li><li><strong>输入</strong>：<code>docs/03</code> §六、<code>docs/04</code> §五 manifest 的 <code>fieldPolicies</code>。</li><li><strong>任务</strong>：<ol><li>为 crm / courses / delivery / finance 等模块补全 <code>fieldPolicies</code>；<code>maskFields</code> 支持 <code>phone / email / hidden / amount / range</code> 模式。</li><li>所有 service 输出统一过 <code>maskFields</code>；导出接口复用同一逻辑（先 mask 再生成 CSV）。</li><li>公开接口（门户、分享页、<code>/api/public/*</code>）改为<strong>白名单列查询</strong>，不依赖 mask。</li><li><code>tests/mask.test.js</code>：逐角色逐字段断言。</li></ol></li><li><strong>输出</strong>：各模块 manifest <code>fieldPolicies</code> 补全、<code>src/core/field-policy.js</code>、公开接口白名单查询、<code>tests/mask.test.js</code>。</li><li><strong>验收清单</strong>：<ul><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">ops 看客户：联系人手机打码；<code>expected_amount</code>、<code>channel_commission_rate</code> 显示「—」</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">editor 看课程：看不到 <code>price_min/price_max</code> 原始值</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">门户与分享页响应中不含 <code>phone</code>、<code>email</code>、<code>fee_amount</code>、<code>commission</code>、<code>notes</code> 这些 key（单测断言）</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">owner 全部字段可见</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">用任意非 owner 角色抓一次页面与接口响应，搜不到完整手机号与合同金额</span></li></ul></li><li><strong>验证方式</strong>：<code>npm test</code> + 浏览器开发者工具看接口响应 JSON。</li></ul>
+<h4 class="step">S3.3 审计日志</h4>
+<ul><li><strong>目标</strong>：关键动作可追溯；<code>/admin/audit</code> 可按人、类型、动作、时间筛选并看改前改后。</li><li><strong>输入</strong>：<code>docs/04</code> <code>audit_logs</code>、<code>docs/03</code> §十、<code>docs/05</code> §一。</li><li><strong>任务</strong>：<ol><li><code>/admin/audit</code>：筛选 + 分页（每页 50）+ 详情抽屉（before / after diff 展示）。</li><li>逐项核查并补齐 <code>audit</code> 调用：crm、courses、assets、delivery、feedback、share、module toggle、user / role、publish、recycle、finance。</li><li>审计写入失败不影响业务保存（捕获异常记服务端日志）。</li><li><code>tests/audit.test.js</code>：写操作后审计存在；审计异常时保存仍成功。</li></ol></li><li><strong>输出</strong>：system audit 视图与接口、审计调用补全、<code>tests/audit.test.js</code>。</li><li><strong>验收清单</strong>：<ul><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">11 类动作各做 1 次，<code>/admin/audit</code> 均出现记录且含操作人</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">修改联系人电话的记录里能看到改前 / 改后</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">非 owner 访问 <code>/admin/audit</code> 返回 403</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">人为制造审计写入异常，业务保存仍成功</span></li></ul></li><li><strong>验证方式</strong>：手工走查 + 查表 + <code>npm test</code>。</li></ul>
+<h4 class="step">S3.4 导入导出与备份恢复</h4>
+<ul><li><strong>目标</strong>：支持导出 CSV 与导入线索；一键备份、按备份恢复、只清回收站过期项。</li><li><strong>输入</strong>：<code>docs/09</code> §七、<code>docs/05</code> §八。</li><li><strong>任务</strong>：<ol><li>导出：客户 / 线索 / 课程 / 场次 / 资产清单 CSV（UTF-8 带 BOM），走 <code>export</code> 权限 + <code>scopeFilter</code> + <code>maskFields</code>。</li><li>导入线索：模板 CSV 下载、逐行校验、结果报告（成功数 / 失败行与原因）。</li><li><code>scripts/backup.js</code>：<code>db.backup()</code> + uploads 拷贝到 <code>backups/</code>；保留最近 30 份，超出删最旧。</li><li><code>scripts/restore.js</code>：指定备份文件名，停写校验 → 覆盖 → 提示重启；<code>scripts/cleanup-recycle.js</code>：只物理删 <code>deleted_at</code> 超过 30 天的回收站记录。</li><li><code>/admin/backup</code>：最近备份列表、「立即备份」按钮、恢复说明。</li></ol></li><li><strong>输出</strong>：导出 / 导入接口与入口模板、<code>scripts/{backup,restore,cleanup-recycle}.js</code>、<code>/admin/backup</code> 视图、<code>tests/backup.test.js</code>。</li><li><strong>验收清单</strong>：<ul><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">导出客户 CSV 在 Excel 打开无乱码；手机号按导出者权限打码</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">导入 10 行线索 CSV（含 2 行错误）：8 行入库、2 行给出原因</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text"><code>npm run backup</code> 生成 db 与 uploads 备份；备份数超 30 时删最旧</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">用备份在临时目录恢复并启动，抽查 3 条记录一致</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text"><code>cleanup-recycle</code> 只删过期回收站项，正常业务表条数前后不变</span></li></ul></li><li><strong>验证方式</strong>：执行脚本 + 查各表 count + 临时恢复验证。</li></ul>
+<h4 class="step">S3.5 全量权限回归</h4>
+<ul><li><strong>目标</strong>：<code>docs/08</code> 全部权限用例（R-01–R-22 与越权专项）通过并留档；打 tag <code>v0.3-p3</code>。</li><li><strong>输入</strong>：<code>docs/08</code> 全篇；S3.1–S3.4 已完成。</li><li><strong>任务</strong>：<ol><li>逐用例回归，结果写入 <code>docs/验收记录-P3.md</code>（编号 / 结果 / 执行人 / 日期 / 证据）。</li><li>能自动化的沉淀进 <code>tests/permissions.test.js</code>；不能自动的写明手工步骤。</li><li>更新 <code>README.md</code> 打卡表；<code>git tag v0.3-p3</code>。</li></ol></li><li><strong>输出</strong>：<code>docs/验收记录-P3.md</code>、<code>tests/permissions.test.js</code>、tag <code>v0.3-p3</code>。</li><li><strong>验收清单</strong>：<ul><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text"><code>docs/08</code> §三 §四 用例 100% 通过</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text"><code>npm test</code> 全绿</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">越权专项 0 失败</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">记录表每行有执行人与日期</span></li></ul></li><li><strong>验证方式</strong>：对照验收记录 + <code>git tag</code>。</li></ul>
+<hr>
+<h3>阶段 P4 经营智能（S4.1–S4.4）</h3>
+<h4 class="step">S4.1 合同、回款与成本</h4>
+<ul><li><strong>目标</strong>：owner 能录合同、回款、成本；场次详情能算该场毛利。</li><li><strong>输入</strong>：<code>docs/04</code> §3.7、<code>docs/03</code> §三 M08、<code>docs/05</code> §4.2（已收款场次取消要提示）。</li><li><strong>任务</strong>：<ol><li><code>migrations/010_finance.sql</code>：建 <code>contracts</code>、<code>contract_deliveries</code>、<code>payments</code>、<code>costs</code> 与索引。</li><li>M08：合同列表 / 详情抽屉（关联场次、状态 draft→signed→settled、结清后金额只读）、回款列表（按 due_date 自动显示「逾期」）、成本录入 / 删除软删。</li><li>场次详情加「财务」页签（仅 owner 可见）：合同金额、成本合计、毛利。</li><li><code>tests/finance.test.js</code>：合同 → 回款 → 结清；金额汇总与状态约束。</li></ol></li><li><strong>输出</strong>：<code>migrations/010_finance.sql</code>、<code>src/modules/finance/{service,routes}.js</code> + 视图、<code>tests/finance.test.js</code>。</li><li><strong>验收清单</strong>：<ul><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">录 1 份合同关联 1 场次、1 笔回款、2 笔成本；场次详情毛利 = 合同金额 − 成本合计</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">过 <code>due_date</code> 未回款的记录自动显示「逾期」</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">非 owner 无 M08 菜单，直达 URL 返回 403</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">合同结清后修改金额被拒并提示</span></li></ul></li><li><strong>验证方式</strong>：手工走查 + <code>npm test</code>。</li></ul>
+<h4 class="step">S4.2 经营报表</h4>
+<ul><li><strong>目标</strong>：月度 / 季度报表准确：场次、合同额、回款、成本、毛利、线索数与赢单率；可与手工账对账。</li><li><strong>输入</strong>：<code>docs/04</code> 财务与 CRM 表、<code>docs/01</code> §七。</li><li><strong>任务</strong>：<ol><li><code>/app/finance/reports</code>：时间范围（本月 / 本季 / 本年 / 自定义）+ 指标卡 + 按客户 / 按课程 / 按渠道三张维度表 + 简单条形图。</li><li>导出 CSV（复用 S3.4 导出）。</li><li>空数据范围显示空态，不显示误导性的 0。</li><li><code>tests/report.test.js</code>：样例数据断言各指标。</li></ol></li><li><strong>输出</strong>：finance 报表视图与服务、<code>tests/report.test.js</code>。</li><li><strong>验收清单</strong>：<ul><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">样例数据下 8 个指标与手算逐项一致</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">切换时间范围数字随之变化；无数据时显示空态</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">报表仅 owner 可见</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">导出 CSV 可打开且数字与页面一致</span></li></ul></li><li><strong>验证方式</strong>：与手算表比对 + <code>npm test</code>。</li></ul>
+<h4 class="step">S4.3 知识库检索</h4>
+<ul><li><strong>目标</strong>：笔记增删改查；FTS5 全文检索可用；供 AI 助手检索。</li><li><strong>输入</strong>：<code>docs/04</code> §3.9、<code>docs/03</code> §三 M09。</li><li><strong>任务</strong>：<ol><li><code>migrations/011_knowledge.sql</code>：建 <code>notes</code> + <code>notes_fts</code>（FTS5）+ 增删改同步触发器。</li><li>M09：列表、编辑器（纯文本 + 换行展示，或白名单 Markdown 预览）、分类 / 标签 / 可见性筛选。</li><li><code>/app/knowledge?q=</code> 走 FTS5，按相关度排序并给命中摘要。</li><li><code>tests/knowledge.test.js</code>：命中、更新后命中新词、软删后不命中。</li></ol></li><li><strong>输出</strong>：<code>migrations/011_knowledge.sql</code>、<code>src/modules/knowledge/{service,routes}.js</code> + 视图、<code>tests/knowledge.test.js</code>。</li><li><strong>验收清单</strong>：<ul><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">新建 3 篇笔记，搜索关键词只命中相关篇目</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">更新后立即能搜到新内容；删除后不再出现</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">中文关键词能搜到（若 <code>unicode61</code> 分词对中文效果差，改用 <code>trigram</code> 并在 <code>docs/验收记录</code> 注明）</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">ops 只读；editor 只能读写自己或被指派的</span></li></ul></li><li><strong>验证方式</strong>：手工 + <code>npm test</code>。</li></ul>
+<h4 class="step">S4.4 AI 助手</h4>
+<ul><li><strong>目标</strong>：基于自有资产（课程、案例、反馈、笔记）检索并生成课纲初稿 / 复盘摘要 / 问答；每次调用留痕；结果只进草稿。</li><li><strong>输入</strong>：<code>docs/04</code> §3.9 <code>ai_runs</code>、<code>docs/09</code> §二依赖原则、<code>docs/01</code> §三原则三。</li><li><strong>任务</strong>：<ol><li><code>.env</code> 增加 <code>AI_BASE_URL / AI_API_KEY / AI_MODEL</code>（OpenAI 兼容协议）；未配置时助手入口隐藏并提示「未配置 AI」。</li><li>检索：按关键词 + 词频取 top 8 片段（来自 <code>courses</code>、<code>cases</code>、<code>feedback_highlights</code>、<code>notes</code>），不读取任何隐私背景或个人履历字段。</li><li>三个动作：课纲初稿（目标学员层级 + 时长 + 主题）、复盘摘要、问答（只答检索片段，列出引用来源标题）。</li><li>输出一律进入草稿（<code>course_versions</code> <code>publish_state=draft</code>），不自动发布；界面注明「AI 草稿，需人工确认」。</li><li><code>ai_runs</code> 留痕；<code>tests/ai.test.js</code>（mock 模型返回）。</li></ol></li><li><strong>输出</strong>：<code>src/core/ai.js</code>、knowledge 模块的 AI 路由与视图、<code>tests/ai.test.js</code>。</li><li><strong>验收清单</strong>：<ul><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">未配 AI 环境变量：入口隐藏、页面无报错</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">生成 1 份课纲初稿，落为 <code>course_versions</code> 草稿（<code>publish_state=draft</code>）</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">每次调用 <code>ai_runs</code> 新增 1 条（kind、model、操作人、时间）</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">模型超时 / 报错给可懂提示，不产生半截数据</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">单测断言送入模型的片段只来自白名单表，不含用户/联系人表</span></li></ul></li><li><strong>验证方式</strong>：mock 测试 + 真实调用 1 次 + 查 <code>ai_runs</code>。完成后打 tag <code>v0.4-p4</code>。</li></ul>
+<hr>
+<h3>阶段 P5 上线运营（S5.1–S5.3）</h3>
+<h4 class="step">S5.1 部署与定时备份</h4>
+<ul><li><strong>目标</strong>：生产环境（云主机或本机）稳定运行；HTTPS 可用；每日自动备份且恢复演练成功。</li><li><strong>输入</strong>：<code>docs/09</code> §七 §九 §十。</li><li><strong>任务</strong>：<ol><li>写 <code>docs/部署手册.md</code>：服务器准备 → 装 Node 20 → <code>git clone</code> → <code>npm install</code> → <code>.env</code> → <code>npm run migrate</code> → <code>npm run seed</code> → 改 owner 密码 → 进程守护（pm2 或 systemd）→ Caddy / Nginx 反代 + HTTPS → 防火墙只开 80 / 443。</li><li>计划任务：每日 02:00 <code>npm run backup</code>；02:30 <code>cleanup-recycle</code>；每周把 <code>backups/</code> 另拷一份到异地或网盘。</li><li>上线检查清单：<code>SESSION_SECRET</code> 随机、<code>BASE_URL</code> 正确、<code>.env</code> 不在 git、<code>/health</code>、登录、门户、分享、留资、备份文件可下载。</li><li>演练：用最新备份恢复到另一端口实例并登录成功，写记录。</li></ol></li><li><strong>输出</strong>：<code>docs/部署手册.md</code>、定时任务配置、<code>docs/上线检查清单.md</code>、恢复演练记录。</li><li><strong>验收清单</strong>：<ul><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">生产域名 HTTPS 打开门户与工作台正常</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">定时任务已产生至少 1 份备份，且恢复演练成功</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">重启进程后服务自动恢复（守护生效）</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">仓库内搜不到任何密钥 / <code>.env</code> 内容</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">上线检查清单逐项打勾</span></li></ul></li><li><strong>验证方式</strong>：线上实际访问 + 查看 <code>backups/</code> 目录 + 演练记录。</li></ul>
+<h4 class="step">S5.2 埋点与迭代看板</h4>
+<ul><li><strong>目标</strong>：关键事件有埋点；<code>/admin/insights</code> 能看门户访问、课程热度、留资转化、分享浏览。</li><li><strong>输入</strong>：<code>docs/05</code> §十二、<code>docs/04</code> 约定。</li><li><strong>任务</strong>：<ol><li><code>migrations/012_events.sql</code>：建 <code>events</code>（name, path, user_id, anon_id, ref, meta_json, created_at）+ 索引；不动业务表。</li><li>采集：前端 <code>navigator.sendBeacon</code> → <code>POST /api/public/event</code>（事件名白名单、限速、失败静默）；服务端关键事件直接埋（<code>inquiry_submit</code>、<code>module_toggle</code>）。</li><li><code>/admin/insights</code>：近 30 / 90 天切换：门户访问、各课程详情浏览、留资数、留资率、分享访问 Top、来源 ref；可导出 CSV。</li><li><code>tests/events.test.js</code>。</li></ol></li><li><strong>输出</strong>：<code>migrations/012_events.sql</code>、<code>src/core/events.js</code>、<code>/admin/insights</code> 视图、<code>tests/events.test.js</code>。</li><li><strong>验收清单</strong>：<ul><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">埋点事件写入 <code>events</code>，采集失败不影响页面</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">看板数字与 <code>events</code> 表手查数字一致</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">非白名单事件名被拒</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">不存搜索关键词原文、不存明文 IP（IP 存哈希）</span></li></ul></li><li><strong>验证方式</strong>：手工 + 查表 + <code>npm test</code>。</li></ul>
+<h4 class="step">S5.3 季度复盘与模块开关演练</h4>
+<ul><li><strong>目标</strong>：形成季度复盘习惯；验证模块增删隐藏不丢数据；文档随迭代更新。</li><li><strong>输入</strong>：<code>README.md</code> 打卡表、<code>docs/05</code> §十一、<code>docs/01</code> §六。</li><li><strong>任务</strong>：<ol><li>演练：选 1 个非核心模块（如 M07）依次 hidden → disabled → enabled，记录每步耗时与前后各表行数（须一致）。</li><li>按 <code>docs/05</code> §十一 走一遍「新增模块 8 步」，建一个演练模块（含 1 个权限点、1 张表），再删目录与新迁移回滚，记录耗时。</li><li>建 <code>docs/季度复盘模板.md</code>（7 字段：本季交付数、收入、回款、线索转化、未被使用的模块、下季要新增的模块、下季要改的步骤）。</li><li>把本季变更写回 01 / 03 / 07 / 08，重跑 <code>python 工具-生成方案阅读版.py</code>，提交。</li></ol></li><li><strong>输出</strong>：<code>docs/季度复盘模板.md</code>、<code>docs/演练记录.md</code>、文档更新与阅读版刷新、git 提交。</li><li><strong>验收清单</strong>：<ul><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">演练记录中模块切换前后各表行数逐表一致</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">新增演练模块全程 ≤ 1 小时且未改其他模块代码，回滚干净</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">复盘模板可直接填写</span></li><li class="task"><span class="chk" aria-hidden="true">☐</span><span class="task-text">文档与代码一致（模块编号、权限点、步骤号）</span></li></ul></li><li><strong>验证方式</strong>：对照演练记录与 <code>git log</code>；完成打 tag <code>v1.0</code>。</li></ul>
+</section>
+<section class="doc" id="doc-08">
+<h2 class="doc-title">08 验收测试用例与完成定义</h2>
+<blockquote><p>07 手册每一步做完后，用本文件对应阶段的用例验收。用例编号固定：流程用例 <code>R-xx</code>，越权专项 <code>A-xx</code>。结果记入 <code>docs/验收记录-Px.md</code>。</p></blockquote>
+<h3>一、单步完成定义（DoD）</h3>
+<p>一步开发算「完成」，以下 6 条同时满足，缺一不算：</p>
+<ol><li>该步 07 手册的「验收清单」全部勾为 <code>- [x]</code>，并填完成日期。</li><li><code>npm test</code> 全绿；新增业务逻辑有对应测试，纯界面项附手工验证证据（截图或记录表）。</li><li>涉及权限 / 输出 / 公开接口的步骤：本阶段相关越权用例通过，响应中无敏感字段 key。</li><li><code>README.md</code> 打卡表该行状态改「已完成」并填日期；git 提交信息含步骤号（如 <code>feat(S1.6): 客户 CRM 与课程库最小读写</code>），一次提交只含这一步。</li><li>实际产出路径与 07 手册「输出」一致；如必要有偏差，先改文档再继续，不悄悄偏离。</li><li>本步发现的新问题或新需求写进对应文档的「待确认」或下阶段清单，不夹带进本步。</li></ol>
+<h3>二、阶段出口条件</h3>
+<div class="table-wrap"><table><thead><tr><th>阶段</th><th>必须通过的用例</th><th>其他出口条件</th></tr></thead><tbody><tr><td>P1</td><td>R-01 – R-08</td><td>6 角色菜单快照与 <code>docs/03</code> §三一致；<code>npm test</code> 全绿；tag <code>v0.1-p1</code></td></tr><tr><td>P2</td><td>R-09 – R-18（含 R-16 端到端）</td><td>门户无 draft 泄漏；留资 ≤ 5 秒进通知；tag <code>v0.2-p2</code></td></tr><tr><td>P3</td><td>R-19 – R-22 + A-01 – A-10，且 R-01 – R-18 回归不回退</td><td>越权专项 0 失败；tag <code>v0.3-p3</code></td></tr><tr><td>P4</td><td>R-23 – R-26</td><td>报表与手工账一致；AI 输出只进草稿；tag <code>v0.4-p4</code></td></tr><tr><td>P5</td><td>R-27 – R-29</td><td>上线检查清单全勾；备份可恢复；tag <code>v1.0</code></td></tr></tbody></table></div>
+<h3>三、角色与流程用例（R-01 – R-22）</h3>
+<p>约定：账号均为种子 / 邀请创建的测试账号；「直达」指地址栏直接输入 URL。</p>
+<div class="table-wrap"><table><thead><tr><th>编号</th><th>阶段</th><th>角色</th><th>操作与期望结果</th></tr></thead><tbody><tr><td>R-01</td><td>P1</td><td>owner</td><td>登录成功 → 落到「驾驶舱」，顶部身份徽标显示「主理人 · 全部数据」；左导航 11 个模块项齐全</td></tr><tr><td>R-02</td><td>P1</td><td>owner / 匿名</td><td>匿名访问 <code>/app</code> 跳 <code>/login</code>；已登录访问 <code>/login</code> 跳 <code>/app</code>；退出后旧 Cookie 访问 <code>/app</code> 需重新登录</td></tr><tr><td>R-03</td><td>P1</td><td>owner</td><td>新建客户「测试客户A」+ 联系人 1 个 + 线索 1 条并推进 <code>new→qualified→proposal→quoted</code>；列表与详情抽屉均可见</td></tr><tr><td>R-04</td><td>P1</td><td>owner</td><td>新建课程「AI 办公提效」+ 课纲版本 1 个；可切 <code>draft→internal→public</code>；缺 <code>summary</code> 时发布被拒并提示</td></tr><tr><td>R-05</td><td>P1</td><td>ops</td><td>登录后导航只有：驾驶舱、客户与商机、课程产品库、资产库、交付与排期、反馈与效果、知识库；无财务、无系统管理、无内容营销、无对外门户</td></tr><tr><td>R-06</td><td>P1</td><td>editor</td><td>登录后导航只有：驾驶舱、课程产品库、资产库、内容营销、知识库；无客户与商机、无财务；课程列表只出现被指派课程</td></tr><tr><td>R-07</td><td>P1</td><td>owner 操作 → ops 验证</td><td>在 <code>/admin/modules</code> 把 M08 设 hidden：owner 导航仍见、ops 不见且直达 <code>/app/finance</code> 返回 403；再设 disabled：两者导航均不见、均 404；恢复 enabled 后原数据仍在</td></tr><tr><td>R-08</td><td>P1</td><td>owner</td><td>点右上圆形主题按钮切浅色，刷新后保持；再点回深色；页面滚到底按钮仍可见；<code>title</code> 显示「切换深色 / 浅色」</td></tr><tr><td>R-09</td><td>P2</td><td>owner</td><td>新建场次：自动带课程当前版本，生成 6 条交付清单；<code>planned→confirmed→prep→delivered→reviewed</code> 逐步可走；<code>planned→confirmed→prep→delivered</code> 时跳过一步（如 <code>planned→delivered</code>）被拒；<code>cancelled</code> 不填原因不能保存</td></tr><tr><td>R-10</td><td>P2</td><td>owner</td><td>造 1 条明天到期的交付清单项，手动触发扫描：生成通知 1 条；再触发一次不重复生成</td></tr><tr><td>R-11</td><td>P2</td><td>owner</td><td>导入 10 份 5 分制样例 CSV：样本数 10、均分与手算一致（±0.01）、1–5 分布合计 10；同批再导入样本数仍为 10；10 分制样例折算正确并标「折算」</td></tr><tr><td>R-12</td><td>P2</td><td>owner / guest</td><td>效果页显示总分卡、维度条、分布；勾选公开的正面评价出现在门户 <code>/reviews</code>；未勾选的不出现；场次 <code>publish_report=0</code> 时 <code>/reviews</code> 不出现该场评价</td></tr><tr><td>R-13</td><td>P2</td><td>owner / 匿名</td><td>上传 pptx 成功且路径为 <code>YYYY/MM/&lt;uuid&gt;.pptx</code>；资产设 public 后对外可见、draft 不可见；无权限者直达下载 URL 返回 403；删除后进回收站可恢复</td></tr><tr><td>R-14</td><td>P2</td><td>owner / 匿名</td><td>生成分享链接并设密码：无痕窗口错密码被拒、对密码可看且只有该对象内容、带水印；有效期设为过去时间后提示已过期；回收后提示链接已失效；每次成功访问 <code>view_count+1</code>，<code>/admin/shares</code> 可见最近访问时间；首次访问产生 1 条通知</td></tr><tr><td>R-15</td><td>P2</td><td>匿名</td><td>无痕窗口访问门户 7 个页面均正常；只出现 public 的课程 / 案例 / 评价；把一门课改回 internal 刷新即消失；公开响应不含 <code>fee_amount</code>、<code>notes</code>、<code>phone</code> 等内部字段</td></tr><tr><td>R-16</td><td>P2</td><td>匿名 → owner</td><td><strong>端到端</strong>：访客在课程详情点「预约这门课」→ <code>/book</code> 自动带入意向课程 → 填姓名 / 公司 / 手机并勾选同意 → 提交成功；≤5 秒后 owner 铃铛未读 +1 → 点通知进线索详情（来源徽标「门户留资」，可见原始留资）→ 线索推进到 <code>won</code> → 一键「转客户」成功且 <code>lead.client_id</code> 有值</td></tr><tr><td>R-17</td><td>P2</td><td>匿名</td><td>同一 IP 连续提交留资：前 5 次成功、第 6 次被限速并提示稍后再试；填写蜜罐字段的提交被静默丢弃不入库</td></tr><tr><td>R-18</td><td>P2</td><td>owner</td><td>打开场次大屏页（<code>?screen=1</code>）：浅底、正文 ≥28px、不出现「本场不含 NPS」类无关说明；返回工作台主题仍为原设置</td></tr><tr><td>R-19</td><td>P3</td><td>owner → 四类新账号</td><td>邀请 ops / editor / client / student 各 1 个并激活；四者登录后落地页分别符合 <code>docs/02</code> §五；停用某账号后其下一次请求跳登录；重置密码后旧密码失效</td></tr><tr><td>R-20</td><td>P3</td><td>client / student</td><td>client 绑定客户甲：只见客户甲及其场次与发布态反馈摘要；改绑客户乙后立即只见客户乙；student 只见本人参加的场次与公开资料，看不到其他场次</td></tr><tr><td>R-21</td><td>P3</td><td>ops / editor / 匿名</td><td>ops 看客户：联系人手机显示 <code>138****5678</code>、<code>expected_amount</code> 显示「—」；editor 看课程：看不到 <code>price_min/price_max</code> 值；门户与分享页响应 JSON 中无 <code>phone</code>、<code>email</code>、<code>fee_amount</code>、<code>channel_commission_rate</code>、<code>notes</code> 这些 key；owner 全字段可见</td></tr><tr><td>R-22</td><td>P3</td><td>owner / ops</td><td>依次做 11 类写操作（客户、课程、资产、交付、反馈、分享、模块开关、用户、角色、发布、回收站）各 1 次：<code>/admin/audit</code> 均出现对应记录且含操作人；改电话的记录能看到改前 / 改后；ops 直达 <code>/admin/audit</code> 返回 403</td></tr></tbody></table></div>
+<h3>四、越权专项（A-01 – A-10，P3 出口前全过）</h3>
+<div class="table-wrap"><table><thead><tr><th>编号</th><th>角色</th><th>操作</th><th>期望</th></tr></thead><tbody><tr><td>A-01</td><td>client</td><td>直达 <code>/app/crm</code></td><td>403 页，不显示导航入口</td></tr><tr><td>A-02</td><td>student</td><td>直达另一位学员场次的详情与报告 URL</td><td>403</td></tr><tr><td>A-03</td><td>ops</td><td>直达 <code>/app/finance</code>、<code>/app/finance/reports</code></td><td>403 或 404（取决于模块状态），不出现任何金额</td></tr><tr><td>A-04</td><td>editor</td><td>直达 <code>/admin/modules</code>、<code>/admin/users</code>、<code>/admin/audit</code></td><td>403</td></tr><tr><td>A-05</td><td>未授权账号</td><td>直达资产下载 URL（非指派、非公开）</td><td>403</td></tr><tr><td>A-06</td><td>匿名</td><td>用 draft 或 internal 课程的 slug 访问 <code>/courses/:slug</code></td><td>404</td></tr><tr><td>A-07</td><td>匿名</td><td>访问已回收 / 已过期 / 错密码的分享链接</td><td>「已失效」/「已过期」/「密码错误」提示，无内容泄漏</td></tr><tr><td>A-08</td><td>ops / editor / client</td><td>直接 POST <code>/admin/modules</code>、<code>/admin/users</code> 等管理接口</td><td>403，数据不变</td></tr><tr><td>A-09</td><td>ops</td><td>把请求里的对象 id 换成未指派的客户 id 提交编辑 / 查看</td><td>403（不区分「不存在」与「无权限」）</td></tr><tr><td>A-10</td><td>任意登录用户</td><td>不带 <code>_csrf</code> 或带错误 token 的 POST 表单</td><td>403，数据不变</td></tr></tbody></table></div>
+<h3>五、经营与运营用例（R-23 – R-29）</h3>
+<div class="table-wrap"><table><thead><tr><th>编号</th><th>阶段</th><th>角色</th><th>操作与期望结果</th></tr></thead><tbody><tr><td>R-23</td><td>P4</td><td>owner / ops</td><td>录 1 份合同关联 1 场次、1 笔回款、2 笔成本：场次详情毛利 = 合同金额 − 成本合计；过到期日未回款显示「逾期」；结清后改金额被拒；ops 无 M08 入口且直达 403</td></tr><tr><td>R-24</td><td>P4</td><td>owner</td><td>选中某月：场次、合同额、回款、成本、毛利、线索数、赢单率与手算表逐项一致；切换时间范围数字随之变化；无数据范围显示空态而非 0；导出 CSV 与页面一致</td></tr><tr><td>R-25</td><td>P4</td><td>owner / ops</td><td>新建 3 篇笔记：关键词只命中相关篇；更新后立即命中新词；删除后不命中；ops 只读、editor 只能改自己或被指派的</td></tr><tr><td>R-26</td><td>P4</td><td>owner</td><td>未配 AI 变量时入口隐藏无报错；配好后生成课纲初稿落为 <code>course_versions</code> 草稿（<code>publish_state=draft</code>）；<code>ai_runs</code> 有记录；模型报错时提示且无脏数据；送入模型的片段不含用户与联系人表数据</td></tr><tr><td>R-27</td><td>P5</td><td>owner</td><td><code>npm run backup</code> 产出 db 与 uploads 备份；用备份在临时目录恢复并启动，抽查 3 条记录一致；<code>cleanup-recycle</code> 只删过期回收站项，正常表条数不变；线上定时任务已产出至少 1 份备份</td></tr><tr><td>R-28</td><td>P5</td><td>owner</td><td>完成若干页面访问、课程浏览、留资、分享访问后，<code>/admin/insights</code> 对应数字与 <code>events</code> 表手查一致；非白名单事件名被拒；事件表无明文 IP 与关键词原文</td></tr><tr><td>R-29</td><td>P5</td><td>owner</td><td>非核心模块（如 M07）hidden → disabled → enabled 全程：数据条数逐表前后一致；按 05 §十一 新增演练模块 ≤1 小时且未改其他模块代码，回滚干净</td></tr></tbody></table></div>
+<h3>六、缺陷分级与处理</h3>
+<div class="table-wrap"><table><thead><tr><th>级别</th><th>定义</th><th>例子</th><th>处理时限</th></tr></thead><tbody><tr><td>P0 阻塞</td><td>越权泄漏、数据丢失、无法启动或登录</td><td>匿名看到 draft 课程、<code>/app</code> 打不开</td><td>立刻修，修好前不进入下一步</td></tr><tr><td>P1 严重</td><td>主流程走不通、状态机可绕过、权限判错</td><td>留资不进 CRM、planned 直接跳到 delivered</td><td>本步内修完，否则该步不算完成</td></tr><tr><td>P2 一般</td><td>体验、文案、样式偏差，不影响数据与安全</td><td>按钮错位、空态缺失</td><td>下一步开始前修，记入待办</td></tr><tr><td>P3 轻微</td><td>优化建议</td><td>配色可再调</td><td>记入迭代清单，季度复盘时排期</td></tr></tbody></table></div>
+<h3>七、验收记录表模板（每阶段一份 <code>docs/验收记录-Px.md</code>）</h3>
+<div class="code-wrap"><div class="code-lang">code</div><pre><code># 验收记录 Px
+- 验收日期：
+- 执行人：
+- 代码提交：&lt;短 hash&gt;
+
+| 用例 | 结果（通过/不通过） | 证据（截图名/记录） | 备注 |
+|---|---|---|---|
+| R-01 |  |  |  |
+| …    |  |  |  |
+
+- 未通过项与处理：…
+- 遗留 P2/P3 缺陷：…</code></pre></div>
+</section>
+<section class="doc" id="doc-09">
+<h2 class="doc-title">09 技术架构与目录约定</h2>
+<h3>一、总览</h3>
+<p>轻量单体：一个 Node.js 进程 + 一个 SQLite 文件 + 一个上传目录，服务端渲染页面（EJS）+ 原生 JS 增强，无前端构建、无 ORM、无外部服务依赖。开发机（Windows 本机）与部署机（一台云主机或本机）用同一套命令。</p>
+<div class="code-wrap"><div class="code-lang">code</div><pre><code>浏览器 ──HTTP──▶ Node 进程（Express）
+                   ├─ 公开路由（门户 / 分享 / 公开接口 / 健康检查）
+                   ├─ 工作台路由（/app，需登录）
+                   └─ 管理路由（/admin，需管理权限点）
+                        │
+                        ├─ 内核：auth → rbac → modules → scope → field-policy → audit
+                        ├─ 模块：src/modules/&lt;id&gt;/{manifest,routes,service,views}
+                        ├─ 数据：data/workbench.db（SQLite，WAL）
+                        └─ 文件：storage/uploads/YYYY/MM/&lt;uuid&gt;.&lt;ext&gt;</code></pre></div>
+<h3>二、运行时与依赖</h3>
+<ul><li>运行环境：Node.js 20 LTS 及以上；npm 随 Node。</li><li>生产依赖（只此 5 个）：<code>express</code>、<code>ejs</code>、<code>better-sqlite3</code>、<code>cookie-parser</code>、<code>multer</code>。</li><li>测试：Node 内置 <code>node:test</code> + <code>node:assert</code>，不装测试框架。</li><li>前端：零框架、零构建、零外链 CDN；图标用内联 SVG。</li><li>密码：<code>node:crypto</code> 的 <code>scrypt</code> + 16 字节随机盐；会话：随机 32 字节 <code>sid</code> 存 <code>sessions</code> 表，Cookie <code>httpOnly; SameSite=Lax</code>，生产加 <code>Secure</code>。</li></ul>
+<h3>三、目录结构</h3>
+<div class="code-wrap"><div class="code-lang">code</div><pre><code>个人工作台/
+├─ package.json
+├─ .env.example              （模板，进版本库）        .env（不进版本库）
+├─ server.js                 入口：读 .env → 建 app → listen
+├─ src/
+│  ├─ app.js                 组装中间件、公开路由、工作台、管理、错误页
+│  ├─ db/
+│  │  ├─ connection.js       better-sqlite3 连接；PRAGMA journal_mode=WAL; foreign_keys=ON
+│  │  ├─ helpers.js          db.get / db.all / db.run / db.tx
+│  │  ├─ migrate.js          npm run migrate：按 schema_migrations 顺序执行
+│  │  ├─ seed.js             npm run seed：owner 账号、6 角色、权限点、默认授权、模块状态
+│  │  └─ migrations/001_init.sql  002_xxx.sql …（只增不改）
+│  ├─ core/
+│  │  ├─ auth.js             hashPassword / verifyPassword / requireLogin
+│  │  ├─ csrf.js             CSRF token 生成与校验（会话级）
+│  │  ├─ rbac.js             loadCtx（每次请求现查角色与权限）、requirePerm、can
+│  │  ├─ modules.js          扫描注册 manifest、isVisible(id, ctx)、getNav(ctx)
+│  │  ├─ scope.js            scopeFilter(ctx, type)
+│  │  ├─ field-policy.js     maskFields(ctx, type, row)
+│  │  ├─ publish.js          assertPublishable(type, row)
+│  │  ├─ share.js            createShare / resolveShare / recordView
+│  │  ├─ audit.js            audit(ctx, action, type, id, before, after)
+│  │  ├─ notify.js           notify(userId, type, title, link)
+│  │  └─ validate.js         极简字段校验
+│  ├─ modules/
+│  │  ├─ dashboard/  crm/  courses/  assets/  delivery/  feedback/
+│  │  ├─ marketing/  finance/  knowledge/  portal/  system/
+│  │  └─ &lt;id&gt;/ = manifest.js + routes.js + service.js + views/（+ index.js 导出 register）
+│  ├─ views/
+│  │  ├─ layout.ejs          工作台外壳（左导航 + 顶栏 + 主题按钮）
+│  │  ├─ portal-layout.ejs   门户外壳（浅色）
+│  │  ├─ partials/           nav.ejs / topbar.ejs / theme-toggle.ejs / toast.ejs / empty.ejs
+│  │  └─ errors/             403.ejs / 404.ejs / 500.ejs
+│  └─ public/
+│     ├─ css/tokens.css      两套主题的设计令牌（06 的色值与字号）
+│     ├─ css/base.css / app.css / portal.css
+│     ├─ js/theme.js         主题切换 + localStorage
+│     ├─ js/app.js           抽屉、toast、列表交互
+│     └─ js/search.js        Ctrl+K 命令面板
+├─ data/                     workbench.db（运行时生成，不进版本库）
+├─ storage/uploads/          上传附件（不进版本库）
+├─ backups/                  备份文件（不进版本库）
+├─ scripts/                  backup.js / restore.js / cleanup-recycle.js
+├─ tests/                    smoke.test.js / permissions.test.js / &lt;module&gt;.test.js
+├─ docs/                     本套方案文档
+├─ 个人工作台-方案阅读版-v1.html
+└─ 工具-生成方案阅读版.py</code></pre></div>
+<h3>四、请求处理链（内核 API）</h3>
+<div class="code-wrap"><div class="code-lang">js</div><pre><code class="lang-js">// src/app.js 组装顺序（公开路由在前，工作台在后）
+app.use(cookieParser());
+app.use(express.urlencoded({ extended: false }));
+app.use('/static', express.static('src/public'));
+app.use(publicRoutes);                 // /  /courses  /cases  /reviews  /about  /book  /s/:token  /health  /api/public/*
+app.use('/app', requireLogin, loadCtx, modules.guard, appRoutes);   // 工作台
+app.use('/admin', requireLogin, loadCtx, requirePerm('system.user.manage'), adminRoutes);
+app.use(errorPages);                   // 403 / 404 / 500</code></pre></div>
+<div class="table-wrap"><table><thead><tr><th>内核函数</th><th>职责</th><th>谁调用</th></tr></thead><tbody><tr><td><code>loadCtx(req)</code></td><td>把 <code>req.ctx = { user, roles, perms:Set, moduleStates }</code> 装好（每次请求现查库）</td><td><code>/app</code>、<code>/admin</code> 入口</td></tr><tr><td><code>requirePerm('crm.client.read')</code></td><td>中间件：无权限 403</td><td>每个业务路由</td></tr><tr><td><code>modules.isVisible(moduleId, ctx)</code></td><td>三态判定：disabled→否；hidden→仅 owner</td><td><code>modules.guard</code> 与 <code>getNav</code></td></tr><tr><td><code>scopeFilter(ctx, 'client')</code></td><td>返回 <code>{ sql, params }</code> 拼到 WHERE</td><td>所有 service 的列表与详情查询</td></tr><tr><td><code>maskFields(ctx, 'client', row)</code></td><td>按 manifest 的 fieldPolicies 脱敏</td><td>service 返回前</td></tr><tr><td><code>assertPublishable(type, row)</code></td><td>发布前必填校验</td><td>发布接口</td></tr><tr><td><code>audit(ctx, action, type, id, before, after)</code></td><td>写 <code>audit_logs</code></td><td>所有写操作与授权变更</td></tr><tr><td><code>notify(userId, type, title, link)</code></td><td>写 <code>notifications</code></td><td>留资、指派、到期提醒</td></tr></tbody></table></div>
+<p>约定：<code>service.js</code> 导出的每个函数第一个参数都是 <code>ctx</code>；不允许在 service 之外直接 <code>db.run</code> 写业务表；模块之间只能调用对方 service 导出的函数。</p>
+<h3>五、配置、脚本与命令</h3>
+<p><code>.env.example</code>（进版本库）：</p>
+<div class="code-wrap"><div class="code-lang">code</div><pre><code>PORT=3000
+DB_PATH=./data/workbench.db
+UPLOAD_DIR=./storage/uploads
+BACKUP_DIR=./backups
+SESSION_SECRET=请改成随机长串
+BASE_URL=http://localhost:3000
+OWNER_EMAIL=owner@example.com
+OWNER_INIT_PASSWORD=首次种子时使用，登录后立即改</code></pre></div>
+<p><code>package.json</code> scripts：</p>
+<div class="table-wrap"><table><thead><tr><th>命令</th><th>作用</th></tr></thead><tbody><tr><td><code>npm start</code></td><td><code>node server.js</code></td></tr><tr><td><code>npm run dev</code></td><td><code>node --watch server.js</code></td></tr><tr><td><code>npm run migrate</code></td><td>执行未应用的迁移</td></tr><tr><td><code>npm run seed</code></td><td>首次种子（owner、6 角色、权限点、授权、模块状态）；幂等</td></tr><tr><td><code>npm run backup</code></td><td>备份数据库与上传目录</td></tr><tr><td><code>npm test</code></td><td><code>node --test tests/</code></td></tr></tbody></table></div>
+<h3>六、安全清单（每步开发必对照）</h3>
+<ul><li>所有 SQL 用参数化占位符，禁止字符串拼接用户输入。</li><li>模板输出用 <code>&lt;%= %&gt;</code>（自动转义）；富文本仅限 <code>outline_md</code>、<code>body_md</code> 在白名单过滤后按 Markdown 渲染，或统一按纯文本 + 换行展示（v1 用纯文本 + 换行，最稳）。</li><li>登录：同账号或同 IP 每分钟最多 5 次失败，超出返回「请 1 分钟后再试」；密码不明文落任何日志。</li><li>所有 POST 表单带会话级 CSRF token（隐藏字段 <code>_csrf</code>），服务端校验。</li><li>上传：白名单扩展名（ppt/pptx/doc/docx/pdf/png/jpg/jpeg/webp/mp4/mov），单文件 ≤ 100MB（占用 20MB 内可调），落盘名用 uuid 不信任原文件名；下载走 <code>/app/assets/:id/download</code> 校验权限，不直接暴露磁盘路径。</li><li>会话 Cookie：<code>httpOnly</code>、<code>SameSite=Lax</code>；生产加 <code>Secure</code>；会话 7 天过期，退出即删。</li><li>公开接口（留资）限速：同 IP 每小时 5 次；写库前校验必填与长度上限。</li><li>分享令牌 22 位（URL 安全字符），密码 6 位数字哈希存；查询用常量时间比较。</li><li>权限每次请求现查库，不把权限放进 Cookie 或长缓存。</li><li>错误页不显示堆栈与 SQL；服务端日志可打详细，日志里手机号/邮箱打码。</li></ul>
+<h3>七、备份与恢复</h3>
+<ul><li>备份内容：<code>data/workbench.db</code>（用 better-sqlite3 的 <code>db.backup()</code> 在线备份）+ <code>storage/uploads/</code> 增量拷贝 + <code>.env</code> 之外无需。</li><li>命名：<code>backups/workbench-YYYYMMDD-HHmmss.db</code> 与 <code>backups/uploads-YYYYMMDD-HHmmss.zip</code>（zip 可用系统能力或逐文件拷贝）；默认保留最近 30 份，超出删最旧（只删备份目录内的旧备份）。</li><li>恢复：停服务 → 用指定备份文件覆盖 <code>data/workbench.db</code> → 解压对应 uploads → 启动 → 用 <code>/health</code> 与登录验证。</li><li>频率：本机每次 <code>npm run backup</code> 手动或计划任务每日一次；云主机用 crontab 每日 02:00 执行；每周把 <code>backups/</code> 复制一份到另一块盘或网盘。<strong>数据库与上传目录不进 git，也不靠 git 当备份。</strong></li></ul>
+<h3>八、测试</h3>
+<ul><li><code>node --test tests/</code>；每个模块至少 1 个 service 级测试（用临时内存库 <code>:memory:</code> 跑迁移 + 种子）。</li><li>必测面：权限守卫（无权限 403）、数据范围（被指派/未指派各 1 条）、字段脱敏（手机号打码、金额隐藏）、模块三态（下线后路由 404）、发布态（draft 不出现在公开查询）。</li><li>08 文档的回归用例是手工验收口径，能自动化的逐步沉淀成 <code>tests/permissions.test.js</code>。</li></ul>
+<h3>九、部署（P5 S5.1 执行）</h3>
+<ul><li>最简单：本机或一台国内云主机（Linux，1 核 2G 够用）+ Caddy 或 Nginx 反向代理做 HTTPS。</li><li>进程守护：pm2（<code>pm2 start server.js --name workbench</code>）或 systemd；Windows 本机用 <code>npm start</code> 或计划任务。</li><li>首次上线：装 Node 20 → 拉代码 → <code>npm install</code> → 写 <code>.env</code> → <code>npm run migrate</code> → <code>npm run seed</code> → 改 owner 密码 → <code>npm start</code> → 验证 <code>/health</code>、门户、登录。</li><li>更新上线：<code>git pull</code> → <code>npm install</code>（依赖有变时）→ <code>npm run migrate</code> → 重启进程。</li></ul>
+<h3>十、Git 与跨电脑继续开发</h3>
+<ul><li>仓库已在项目根目录初始化（分支 <code>main</code>），<code>.gitignore</code> 已排除 <code>node_modules/</code>、<code>data/</code>、<code>backups/</code>、<code>storage/uploads/</code>、<code>.env</code>、<code>*.db</code>、日志与编辑器目录。<strong>进版本库的是代码、文档、迁移、测试与阅读版 HTML；不进版本库的是密钥、数据库、上传件。</strong></li><li>提交节奏：<strong>每完成 07 手册的一个步骤提交一次</strong>，信息格式 <code>feat(S1.2): 用户登录与会话</code>、<code>docs: …</code>、<code>fix(S2.4): …</code>；提交前跑 <code>npm test</code>。一次提交只含一步，方便回退。</li><li>推送到 GitHub（首次）：</li></ul>
+<div class="code-wrap"><div class="code-lang">bash</div><pre><code class="lang-bash">git remote add origin git@github.com:&lt;你的账号&gt;/&lt;仓库名&gt;.git
+git push -u origin main</code></pre></div>
+<p>建议仓库建为 Private；若用 HTTPS，需要 GitHub 的 Personal Access Token 作为密码。</p>
+<ul><li>换电脑继续开发：<code>git clone</code> → <code>npm install</code> → 复制 <code>.env.example</code> 为 <code>.env</code> 并填值 → <code>npm run migrate</code> → <code>npm run seed</code>（新空库）或放入最新备份数据库到 <code>data/workbench.db</code> → <code>npm start</code>。改完照常 <code>git add -A &amp;&amp; git commit -m "…" &amp;&amp; git push</code>。</li><li>不做的事：不提交 <code>.env</code>、不提交数据库与上传文件、不对已推送的共享分支强推改写历史（<code>--force</code>）。</li><li>阅读版 HTML 是生成物，和 Markdown 一起提交；改完 <code>docs/*.md</code> 重跑 <code>python 工具-生成方案阅读版.py</code> 后一并提交。</li></ul>
+</section>
+</main>
+<footer>本文档为生成物，唯一权威源是 <code>docs/*.md</code>；修改 Markdown 后运行 <code>python 工具-生成方案阅读版.py</code> 重新生成本页。生成日期：2026-12-26。</footer>
+
+<script>
+(function(){
+  var root=document.documentElement;
+  var btn=document.getElementById('themeBtn');
+  var KEY='wb-theme';
+  function label(theme){
+    if(!btn) return;
+    var dark=theme==='dark';
+    btn.setAttribute('title',dark?'切换浅色':'切换深色');
+    btn.setAttribute('aria-label',dark?'切换浅色':'切换深色');
+  }
+  function apply(theme){
+    root.setAttribute('data-theme',theme);
+    label(theme);
+  }
+  apply(root.getAttribute('data-theme')==='dark'?'dark':'light');
+  if(btn){
+    btn.addEventListener('click',function(){
+      var next=root.getAttribute('data-theme')==='dark'?'light':'dark';
+      apply(next);
+      try{localStorage.setItem(KEY,next);}catch(e){}
+    });
+  }
+  var nav=document.querySelector('.navlinks');
+  var links=Array.prototype.slice.call(document.querySelectorAll('.navlinks a'));
+  var map={};
+  links.forEach(function(a){map[a.getAttribute('data-target')]=a;});
+  var sections=Array.prototype.slice.call(document.querySelectorAll('main > section[id]'));
+  if(!sections.length||!links.length) return;
+  function spy(){
+    var pos=(window.pageYOffset||document.documentElement.scrollTop||0)+130;
+    var current=sections[0];
+    for(var i=0;i<sections.length;i++){
+      if(sections[i].offsetTop<=pos){current=sections[i];}
+    }
+    links.forEach(function(a){a.classList.toggle('active',a.getAttribute('data-target')===current.id);});
+    var act=map[current.id];
+    if(act&&nav){
+      var left=act.offsetLeft-nav.offsetLeft;
+      if(left<nav.scrollLeft||left+act.offsetWidth>nav.scrollLeft+nav.clientWidth-20){
+        nav.scrollLeft=Math.max(0,left-40);
+      }
+    }
+  }
+  var ticking=false;
+  window.addEventListener('scroll',function(){
+    if(ticking) return;
+    ticking=true;
+    window.requestAnimationFrame(function(){spy();ticking=false;});
+  },{passive:true});
+  window.addEventListener('resize',spy);
+  spy();
+})();
+</script>
+
+</body>
+</html>
