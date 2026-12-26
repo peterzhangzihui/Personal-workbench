@@ -98,4 +98,10 @@ router.post('/crm/leads/:id/stage', gate('crm'), verifyCsrf, requirePerm('crm.le
   return flash(res, '/app/crm/leads', r.msg);
 });
 
+router.post('/crm/leads/:id/convert', gate('crm'), verifyCsrf, requirePerm('crm.lead.convert'), (req, res) => {
+  const r = svc.convertLead(req.ctx, Number(req.params.id), req.body || {}, req.ip);
+  if (!r.ok) return fail(res, r, '/app/crm/leads');
+  return flash(res, '/app/crm/leads', r.msg);
+});
+
 module.exports = router;

@@ -34,3 +34,6 @@
 <% if (typeof err !== 'undefined' && err) { %>
   <div id="toast" class="toast toast-err" role="alert"><%= err %></div>
 <% } %>
+<% if (typeof openDetail !== 'undefined' && openDetail) { %>
+  <script>window.__openDetail = <%- JSON.stringify(openDetail).replace(/</g, '\\u003c') %>;</script>
+<% } %>

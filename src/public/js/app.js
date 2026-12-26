@@ -294,4 +294,12 @@
       }, 3200);
     }
   });
+
+  if (window.__openDetail) {
+    try {
+      openDrawer(window.__openDetail);
+    } catch (err) {
+      /* ignore */
+    }
+  }
 })();

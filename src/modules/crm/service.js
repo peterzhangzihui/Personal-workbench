@@ -27,6 +27,13 @@ const STAGE_ACTION_LABELS = {
   lost: '标记输单',
 };
 
+const LEAD_AUDIT_LABELS = {
+  'lead.create': '创建线索',
+  'lead.update': '编辑线索',
+  'lead.stage.change': '阶段变更',
+  'lead.convert': '转客户',
+};
+
 function S(v, max) {
   if (v === undefined || v === null) return '';
   const s = String(v).trim();
@@ -237,20 +244,33 @@ function leadsPage(ctx, opts) {
   const total = db.get(`SELECT COUNT(*) AS n FROM leads l WHERE ${wsql}`, ...params).n;
   const offset = (page - 1) * PAGE_SIZE;
   const leads = db.all(
-    `SELECT l.*, c.name AS client_name, u.name AS owner_name FROM leads l
-     LEFT JOIN clients c ON c.id = l.client_id LEFT JOIN users u ON u.id = l.owner_id
+    `SELECT l.*, c.name AS client_name, u.name AS owner_name,
+            i.name AS inq_name, i.company AS inq_company, i.title AS inq_title, i.phone AS inq_phone,
+            i.email AS inq_email, i.need AS inq_need, i.message AS inq_message,
+            i.source_page AS inq_source_page, i.privacy_agreed AS inq_privacy, i.created_at AS inq_created_at
+     FROM leads l
+     LEFT JOIN clients c ON c.id = l.client_id
+     LEFT JOIN users u ON u.id = l.owner_id
+     LEFT JOIN inquiries i ON i.id = l.inquiry_id
      WHERE ${wsql} ORDER BY l.id DESC LIMIT ? OFFSET ?`,
     ...params,
     PAGE_SIZE,
     offset
   );
   const canWrite = ctx.perms.has('crm.lead.write');
+  const canConvert = ctx.perms.has('crm.lead.convert');
   const isOwner = ctx.isOwner;
   const rows = leads.map((raw) => {
     const l = fp.maskLead(ctx, raw);
     const inter = db.all(
       "SELECT * FROM interactions WHERE target_type = 'lead' AND target_id = ? AND deleted_at IS NULL ORDER BY occurred_at DESC, id DESC LIMIT 8",
       l.id
+    );
+    const leadAudits = db.all(
+      `SELECT a.action, a.before_json, a.after_json, a.created_at, u.name AS user_name
+       FROM audit_logs a LEFT JOIN users u ON u.id = a.user_id
+       WHERE a.resource_type = 'lead' AND a.resource_id = ? ORDER BY a.id DESC LIMIT 12`,
+      String(l.id)
     );
     const nextStages = canWrite ? STAGE_NEXT[l.stage] || [] : [];
     const detail = {
@@ -259,7 +279,7 @@ function leadsPage(ctx, opts) {
       fields: [
         ['编号', l.code || '—'],
         ['客户', l.client_name || '（未关联客户）'],
-        ['来源', ui.statusText(l.source)],
+        ['来源', l.source === 'portal' ? '门户留资' : ui.statusText(l.source)],
         ['阶段', ui.statusText(l.stage)],
         ['联系人', l.contact_name || '—'],
         ['联系电话', l.contact_phone || '—'],
@@ -270,15 +290,51 @@ function leadsPage(ctx, opts) {
         ['需求说明', l.need_note || '—'],
         ['输单原因', l.lost_reason || '—'],
       ],
-      sections: [
-        {
-          title: '跟进记录',
-          lines: inter.length
-            ? inter.map((x) => `${ui.fmtDate(x.occurred_at || x.created_at)} · ${ui.statusText(x.type)} · ${x.content}`)
-            : ['暂无跟进记录'],
-        },
-      ],
+      sections: [],
     };
+    if (raw.inquiry_id && raw.inq_name) {
+      detail.sections.push({
+        title: '原始留资（门户表单）',
+        lines: [
+          '提交时间：' + ui.fmtDateTime(raw.inq_created_at),
+          '姓名：' + (raw.inq_name || '—') + ' · 公司：' + (raw.inq_company || '—') + (raw.inq_title ? ' · 职务：' + raw.inq_title : ''),
+          '手机：' + (raw.inq_phone || '—') + ' · 邮箱：' + (raw.inq_email || '—'),
+          '意向课程：' + (raw.inq_need || '—'),
+          '需求描述：' + (raw.inq_message || '—'),
+          '来源页面：' + (raw.inq_source_page || '/book') + ' · 隐私保护说明：' + (Number(raw.inq_privacy) === 1 ? '已勾选同意' : '未勾选'),
+        ],
+      });
+    }
+    detail.sections.push({
+      title: '跟进记录',
+      lines: inter.length
+        ? inter.map((x) => `${ui.fmtDate(x.occurred_at || x.created_at)} · ${ui.statusText(x.type)} · ${x.content}`)
+        : ['暂无跟进记录'],
+    });
+    const timeline = [];
+    if (raw.inq_created_at) timeline.push({ at: raw.inq_created_at, text: '门户留资提交（来源页面 ' + (raw.inq_source_page || '/book') + '）' });
+    timeline.push({ at: l.created_at, text: '线索创建（' + (l.code || '线索') + '，来源：' + (l.source === 'portal' ? '门户留资' : ui.statusText(l.source)) + '）' });
+    for (const a of leadAudits) {
+      let label = LEAD_AUDIT_LABELS[a.action] || a.action;
+      try {
+        const before = JSON.parse(a.before_json || '{}');
+        const after = JSON.parse(a.after_json || '{}');
+        if (a.action === 'lead.stage.change') {
+          label = '阶段从「' + (ui.statusText(before.stage) || before.stage || '—') + '」变更为「' + (ui.statusText(after.stage) || after.stage || '—') + '」';
+        } else if (a.action === 'lead.convert') {
+          label = '转客户（' + (after.mode === 'existing' ? '关联已有客户' : '新建客户') + (after.client_name ? '「' + after.client_name + '」' : '') + '）';
+        }
+      } catch (_e) {
+        /* 忽略脏 JSON */
+      }
+      timeline.push({ at: a.created_at, text: (a.user_name || '系统') + ' · ' + label });
+    }
+    for (const x of inter) timeline.push({ at: x.occurred_at || x.created_at, text: '跟进（' + ui.statusText(x.type) + '）：' + x.content });
+    timeline.sort((a, b) => String(b.at || '').localeCompare(String(a.at || '')));
+    detail.sections.push({
+      title: '时间线',
+      lines: timeline.map((t) => ui.fmtDateTime(t.at) + ' · ' + t.text),
+    });
     if (canWrite) {
       const actions = [];
       for (const target of nextStages) {
@@ -316,12 +372,37 @@ function leadsPage(ctx, opts) {
         ]);
       }
     }
+    if (canConvert && l.stage === 'won' && !l.client_id) {
+      const defaultClientName = S(raw.inq_company || l.client_name || l.contact_name || l.title, 100);
+      detail.actions = (detail.actions || []).concat([
+        {
+          label: '转客户',
+          action: '/app/crm/leads/' + l.id + '/convert',
+          hidden: { mode: 'new', client_name: defaultClientName, industry: '' },
+          cls: 'btn-primary',
+          confirm: '将新建客户「' + defaultClientName + '」并回填到这条线索的关联客户，确认转客户？',
+        },
+      ]);
+      if (!detail.forms) detail.forms = [];
+      detail.forms.push({
+        title: '转客户（新建客户档案 / 关联已有客户）',
+        action: '/app/crm/leads/' + l.id + '/convert',
+        submit: '确认转客户',
+        open: false,
+        fields: [
+          { name: 'mode', label: '转客户方式', type: 'select', value: 'new', options: [opt('new', '新建客户档案'), opt('existing', '关联已有客户')] },
+          { name: 'client_name', label: '新客户名称（新建时必填）', type: 'text', value: defaultClientName, placeholder: '客户全称或脱敏称呼' },
+          { name: 'industry', label: '行业（新建时选填）', type: 'text', value: '' },
+          { name: 'client_id', label: '已有客户（关联已有时必选）', type: 'select', value: '', options: clientOptionList(ctx, true) },
+        ],
+      });
+    }
     return {
       id: 'lead-' + l.id,
       cells: [
         l.title,
         l.client_name || '—',
-        ui.statusText(l.source),
+        l.source === 'portal' ? { text: '门户留资', kind: 'info' } : ui.statusText(l.source),
         ui.badge(l.stage),
         l.expected_amount === null ? '—' : ui.fmtMoney(l.expected_amount),
         ui.fmtDate(l.next_action_at),
@@ -330,6 +411,8 @@ function leadsPage(ctx, opts) {
       detail,
     };
   });
+  const openParam = S(opts && opts.open);
+  const openHit = /^lead-\d+$/.test(openParam) ? rows.find((r) => r.id === openParam) || null : null;
 
   const query = { q, stage };
   return {
@@ -338,6 +421,7 @@ function leadsPage(ctx, opts) {
     headerIcon: 'users',
     subtitle: '线索阶段：新建 → 已沟通 → 方案 → 已报价 → 赢单 / 输单（只允许合法推进）',
     breadcrumb: [{ label: '客户与商机', href: '/app/crm' }, { label: '线索' }],
+    openDetail: openHit ? openHit.detail : null,
     tabs: [
       { label: '客户', href: '/app/crm', active: false },
       { label: '线索', href: '/app/crm/leads', active: true },
@@ -861,6 +945,63 @@ function advanceLead(ctx, id, body, ip) {
   return { ok: true, id, msg: '线索已从「' + ui.statusText(lead.stage) + '」推进到「' + ui.statusText(target) + '」' };
 }
 
+/** 赢单后转客户：新建客户档案或关联已有客户，回填 leads.client_id（需 crm.lead.convert） */
+function convertLead(ctx, id, body, ip) {
+  if (!ctx.perms.has('crm.lead.convert')) {
+    return { ok: false, code: 403, msg: '当前账号没有把线索转为客户的权限' };
+  }
+  const lead = findLead(ctx, id);
+  if (!lead) return { ok: false, code: 403, msg: '线索不存在或无权操作' };
+  if (lead.stage !== 'won') {
+    return { ok: false, code: 400, msg: '只有「赢单」的线索才能转客户，当前阶段：' + ui.statusText(lead.stage) };
+  }
+  if (lead.client_id) {
+    return { ok: false, code: 400, msg: '该线索已经关联客户，无需重复转客户' };
+  }
+  const b = body || {};
+  const mode = S(b.mode) === 'existing' ? 'existing' : 'new';
+  const now = new Date().toISOString();
+
+  if (mode === 'existing') {
+    const cid = intOrNull(b.client_id);
+    const client = cid ? findClient(ctx, cid) : null;
+    if (!client) return { ok: false, code: 400, msg: '请选择要关联的已有客户' };
+    db.run('UPDATE leads SET client_id = ?, updated_at = ? WHERE id = ?', client.id, now, lead.id);
+    audit(ctx, 'lead.convert', 'lead', lead.id, { client_id: null, stage: lead.stage }, { mode: 'existing', client_id: client.id, client_name: client.name }, ip);
+    return { ok: true, id: lead.id, clientId: client.id, msg: '已转客户：关联到已有客户「' + client.name + '」，并回填线索的关联客户' };
+  }
+
+  const name = S(b.client_name, 100);
+  if (!name) return { ok: false, code: 400, msg: '请填写新客户名称' };
+  const dup = db.get('SELECT id, name FROM clients WHERE deleted_at IS NULL AND name = ? LIMIT 1', name);
+  if (dup) {
+    return { ok: false, code: 400, msg: '已有同名客户「' + dup.name + '」，请改用「关联已有客户」' };
+  }
+  const industry = S(b.industry, 60) || null;
+  const ownerId = lead.owner_id || ctx.user.id;
+  const source = CLIENT_SOURCES.includes(lead.source) ? lead.source : 'direct';
+  let clientId = null;
+  db.tx(() => {
+    const res = db.run(
+      `INSERT INTO clients(name, industry, source, owner_id, tags_json, notes, created_by, updated_at)
+       VALUES (?,?,?,?,?,?,?,?)`,
+      name,
+      industry,
+      source,
+      ownerId,
+      tagsFromInput(b.tags),
+      S(b.notes, 1000) || null,
+      ctx.user.id,
+      now
+    );
+    clientId = Number(res.lastInsertRowid);
+    db.run('UPDATE leads SET client_id = ?, updated_at = ? WHERE id = ?', clientId, now, lead.id);
+    audit(ctx, 'client.create', 'client', clientId, null, { name, industry, source, owner_id: ownerId, from_lead_id: lead.id }, ip);
+    audit(ctx, 'lead.convert', 'lead', lead.id, { client_id: null, stage: lead.stage }, { mode: 'new', client_id: clientId, client_name: name }, ip);
+  });
+  return { ok: true, id: lead.id, clientId, msg: '已转客户：新建客户「' + name + '」，并回填线索的关联客户' };
+}
+
 module.exports = {
   PAGE_SIZE,
   STAGE_NEXT,
@@ -874,6 +1015,7 @@ module.exports = {
   createLead,
   updateLead,
   advanceLead,
+  convertLead,
   findClient,
   findLead,
 };
