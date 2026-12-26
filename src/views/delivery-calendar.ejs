@@ -1,0 +1,62 @@
+<div class="page">
+  <header class="page-head">
+    <div>
+      <div class="page-kicker">
+        <span class="page-code"><%= moduleCode %></span>
+        <span class="page-ic"><%- icons[headerIcon] || icons.calendar %></span>
+        <span>模块</span>
+      </div>
+      <h1><%= title %></h1>
+      <% if (subtitle) { %><p class="page-sub"><%= subtitle %></p><% } %>
+    </div>
+    <div class="page-actions">
+      <% if (primary && primary.create) { %>
+        <button class="btn btn-primary" type="button" data-detail="<%= JSON.stringify(primary.create) %>"><%= primary.label %></button>
+      <% } %>
+    </div>
+  </header>
+
+  <% if (tabs && tabs.length) { %>
+    <nav class="tabs" aria-label="模块视图">
+      <% tabs.forEach(function (t) { %>
+        <a class="tab <%= t.active ? 'active' : '' %>" href="<%= t.href %>"><%= t.label %></a>
+      <% }) %>
+    </nav>
+  <% } %>
+
+  <div class="cal-top">
+    <div class="cal-nav">
+      <a class="btn btn-ghost btn-sm" href="<%= prevHref %>" aria-label="上个月">← 上个月</a>
+      <h2 class="cal-month"><%= monthLabel %></h2>
+      <a class="btn btn-ghost btn-sm" href="<%= nextHref %>" aria-label="下个月">下个月 →</a>
+      <a class="btn btn-ghost btn-sm" href="<%= todayHref %>">回到本月</a>
+    </div>
+    <div class="cal-legend" aria-label="状态图例">
+      <span class="cal-dot k-muted"></span>计划
+      <span class="cal-dot k-info"></span>确认 / 备课 / 已交付
+      <span class="cal-dot k-ok"></span>已复盘
+      <span class="cal-dot k-warn"></span>已取消
+    </div>
+  </div>
+
+  <div class="cal card">
+    <div class="cal-grid cal-weekhead" aria-hidden="true">
+      <% weekDays.forEach(function (w) { %><div class="cal-wd"><%= w %></div><% }) %>
+    </div>
+    <div class="cal-grid cal-body">
+      <% weeks.forEach(function (days) { %>
+        <% days.forEach(function (day) { %>
+          <div class="cal-cell <%= day.inMonth ? '' : 'out' %> <%= day.isToday ? 'today' : '' %>" data-date="<%= day.date %>">
+            <div class="cal-day"><%= day.day %></div>
+            <% day.deliveries.forEach(function (item) { %>
+              <button type="button" class="cal-item k-<%= item.kind %>" data-detail="<%= JSON.stringify(item.detail) %>" title="<%= item.title %> · <%= item.statusText %>">
+                <span class="cal-time"><%= item.time %></span>
+                <span class="cal-title"><%= item.title %></span>
+              </button>
+            <% }) %>
+          </div>
+        <% }) %>
+      <% }) %>
+    </div>
+  </div>
+</div>

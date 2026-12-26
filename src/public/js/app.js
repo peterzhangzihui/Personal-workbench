@@ -233,6 +233,8 @@
   document.addEventListener('click', function (e) {
     var trigger = e.target.closest ? e.target.closest('[data-detail]') : null;
     if (trigger && !root.contains(trigger)) {
+      var inner = e.target.closest ? e.target.closest('a[href], button, input, select, textarea, label') : null;
+      if (inner && inner !== trigger && !inner.hasAttribute('data-detail')) return;
       var raw = trigger.getAttribute('data-detail');
       if (raw) {
         try {
