@@ -99,7 +99,7 @@ git push origin b0-preview
 # 以后每批打的新标签：git push origin <标签名>（或一次推全部标签：git push --tags）
 ```
 
-  3. 首次推送会弹 Git Credential Manager 登录框（浏览器登录 GitHub，或用 GitHub Personal Access Token 当密码）。推送后 GitHub 页面应看到 2 个提交与 `b0-preview` 标签。
+  3. 首次推送会弹 Git Credential Manager 登录框（浏览器登录 GitHub，或用 GitHub Personal Access Token 当密码）。推送后 GitHub 页面应看到完整提交记录与 `b0-preview` 标签。
   4. 给助理下指令即可代做：「把远程设为 <仓库地址> 并推送 main 和 b0-preview」；助理只做 `git remote add` / `git push`，改代码仍走「提交」「打标签」指令。
 
 - 进版本库：文档、代码、迁移、测试、阅读版 HTML；**不进版本库**：`.env`、`data/*.db`、`storage/uploads/`、`backups/`、`node_modules/`（见 `.gitignore`）。数据库换机靠备份文件（`docs/09` §七 §十）。
