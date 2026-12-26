@@ -54,13 +54,24 @@ ROLES = [
     ("guest 访客", "仅对外公开内容", "门户只读；唯一可写动作是提交留资"),
 ]
 
-PHASES = [
-    ("P1", "骨架 MVP", "S1.1–S1.7", "录入 1 客户 1 课程；6 角色菜单对比通过", "v0.1-p1"),
-    ("P2", "核心闭环", "S2.1–S2.6", "访客态走通「看门户 → 留资 → 线索出现在 CRM」", "v0.2-p2"),
-    ("P3", "权限协作", "S3.1–S3.5", "08 全量权限回归用例全过（越权 0 失败）", "v0.3-p3"),
-    ("P4", "经营智能", "S4.1–S4.4", "报表与手工账一致；AI 产出只进草稿", "v0.4-p4"),
-    ("P5", "上线运营", "S5.1–S5.3", "上线 + 定时备份 + 季度模块开关演练", "v1.0"),
+BATCHES = [
+    ("B0", "先看整体：可运行骨架 + 演示数据", "S1.1 → S1.2 → S1.5 → S1.3 → S1.4 → S1.8", "本机打开服务，点遍 11 个模块的列表与抽屉、主题切换、模块三态、门户只读页", "b0-preview"),
+    ("B1", "核心数据真读写", "S1.6 → S1.7", "演示数据变成可编辑的真实数据；owner 与 ops 的菜单、数据范围不同", "v0.1-p1"),
+    ("B2", "交付与反馈", "S2.1 → S2.2 → S2.3", "场次、交付清单、状态流转、问卷出分、资产上传", "b2"),
+    ("B3", "门户与获客闭环", "S2.4 → S2.5 → S2.6", "看门户 → 留资 → 铃铛 → CRM 线索 → 转客户", "v0.2-p2"),
+    ("B4", "权限与协作", "S3.1 → S3.5", "6 个角色各自登录看差异；审计与越权用例全过", "v0.3-p3"),
+    ("B5", "经营与智能", "S4.1 → S4.4", "合同毛利、经营报表、知识库检索、AI 课纲草稿", "v0.4-p4"),
+    ("B6", "上线与运营", "S5.1 → S5.3", "线上地址、每日备份、埋点看板、季度演练", "v1.0"),
 ]
+
+
+def batch_of(sid: str) -> str:
+    major, minor = sid[1:].split(".")
+    if major == "1":
+        return "B0" if minor in ("1", "2", "3", "4", "5", "8") else "B1"
+    if major == "2":
+        return "B2" if minor in ("1", "2", "3") else "B3"
+    return {"3": "B4", "4": "B5", "5": "B6"}.get(major, "—")
 
 ENTRANCES = [
     ("/", "对外门户", "匿名只读", "课程、案例、评价、预约留资"),
@@ -273,7 +284,7 @@ def build_overview(steps: list[tuple[str, str]]) -> str:
         '<span class="pill">个人工作台 · 产品方案 v1</span>'
         "<h1>个人工作台</h1>"
         '<p class="hero-sub">一套系统，对内是 AI 培训讲师的一人公司经营中枢，对外是按权限裁剪的能力展示与获客窗口。</p>'
-        f'<p class="hero-meta">更新 {UPDATED} · 文档 10 册 · 开发步骤 {len(steps)} 步（P1–P5） · 当前状态：文档定稿，待开发</p>'
+        f'<p class="hero-meta">更新 {UPDATED} · 文档 10 册 · 开发步骤 {len(steps)} 步（批次 B0–B6） · 当前状态：B0 待开始（先看整体）· 每批做完停下等审核</p>'
         '<div class="hero-kpis">'
         '<div class="kpi"><b>11</b><span>功能模块</span></div>'
         '<div class="kpi"><b>6</b><span>角色 · 三层权限</span></div>'
@@ -314,34 +325,34 @@ def build_overview(steps: list[tuple[str, str]]) -> str:
         parts.append(f"<tr><td><strong>{esc(role)}</strong></td><td>{esc(scope)}</td><td>{esc(desc)}</td></tr>")
     parts.append("</tbody></table></div>")
 
-    parts.append('<h2 class="ov-h">阶段路线</h2><div class="flow">')
-    for code, name, steps_range, exit_cond, tag in PHASES:
+    parts.append('<h2 class="ov-h">批次路线 · 每批做完停下等审核</h2><div class="flow">')
+    for code, name, steps_range, exit_cond, tag in BATCHES:
         parts.append(
             f'<div class="flow-item"><span class="flow-badge">{esc(code)}</span>'
             f'<div class="flow-body"><div class="flow-title">{esc(name)} '
             f'<span class="flow-steps">{esc(steps_range)}</span></div>'
-            f"<div class=\"flow-exit\">出口：{esc(exit_cond)}</div></div>"
+            f"<div class=\"flow-exit\">本轮看什么：{esc(exit_cond)}</div></div>"
             f'<span class="flow-tag">{esc(tag)}</span></div>'
         )
     parts.append("</div>")
 
     total = len(steps)
+    order = {code: i for i, (code, *_rest) in enumerate(BATCHES)}
+    ordered = sorted(steps, key=lambda it: (order.get(batch_of(it[0]), 99), it[0]))
     parts.append(f'<h2 class="ov-h">开发进度打卡 <span class="ov-count">已完成 0 / {total}</span></h2>')
     parts.append(
-        '<p class="ov-note">每完成一步，把 07 手册该步验收清单勾选并在 <code>README.md</code> 打卡表填日期；此处进度随文档同步。</p>'
-        '<div class="table-wrap"><table class="progress"><thead><tr><th>阶段</th><th>步骤</th><th>名称</th><th>状态</th></tr></thead><tbody>'
+        '<p class="ov-note">按批次执行（B0 先行，每批做完停下等审核）。每完成一步，把 07 手册该步验收清单勾选并在 <code>README.md</code> 打卡表填日期；此处进度随文档同步。</p>'
+        '<div class="table-wrap"><table class="progress"><thead><tr><th>批次</th><th>步骤</th><th>名称</th><th>状态</th></tr></thead><tbody>'
     )
-    phase_names = {"1": "P1 骨架 MVP", "2": "P2 核心闭环", "3": "P3 权限协作", "4": "P4 经营智能", "5": "P5 上线运营"}
-    last_phase = None
-    for sid, sname in steps:
-        ph = sid[1]
-        label = phase_names.get(ph, "P" + ph)
+    last_batch = None
+    for sid, sname in ordered:
+        b = batch_of(sid)
         parts.append(
-            f"<tr><td>{esc(label) if label != last_phase else ''}</td>"
+            f"<tr><td>{esc(b) if b != last_batch else ''}</td>"
             f'<td><code>{esc(sid)}</code></td><td>{esc(sname)}</td>'
             '<td><span class="status">未开始</span></td></tr>'
         )
-        last_phase = label
+        last_batch = b
     parts.append("</tbody></table></div></section>")
     return "\n".join(parts)
 
