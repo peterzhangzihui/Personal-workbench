@@ -55,7 +55,7 @@ const STATUS_LABELS = {
   draft: '草稿', internal: '内部', public: '对外公开',
   active: '在用', archived: '归档',
   planned: '计划', confirmed: '已确认', prep: '备课中', delivered: '已交付', reviewed: '已复盘', cancelled: '已取消',
-  new: '新建', qualified: '已沟通', proposal: '方案', quoted: '已报价', won: '赢单', lost: '输单',
+  new: '新建', qualified: '已沟通', proposal: '方案', quoted: '已报价', won: '赢单', lost: '输单', linked: '已转线索',
   pending: '待处理', done: '已完成', paid: '已回款', overdue: '逾期', settled: '已结清', signed: '已签',
   idea: '选题', scheduled: '待发', published: '已发',
   ppt: 'PPT', doc: '文档', pdf: 'PDF', img: '图片', video: '视频', link: '链接',
