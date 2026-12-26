@@ -126,6 +126,16 @@ function splitStats(sec) {
 router.get('/', (req, res) => {
   const hero = section('hero');
   const about = section('about');
+  const publicAssets = require('../assets/service')
+    .listPublicAssets()
+    .slice(0, 12)
+    .map((a) => ({
+      id: a.id,
+      name: a.name,
+      typeLabel: ui.statusText(a.type),
+      size: a.type === 'link' ? '' : ui.fmtBytes(a.size_bytes),
+      tags: ui.parseJson(a.tags_json, []),
+    }));
   renderPortal(res, 'portal/home', {
     title: hero ? hero.title : '企业 AI 实战培训',
     pageTitle: '首页',
@@ -135,6 +145,7 @@ router.get('/', (req, res) => {
     courses: publicCourses().slice(0, 3).map(courseCard),
     cases: publicCases().slice(0, 3).map(caseCard),
     highlights: publicHighlights().slice(0, 3),
+    publicAssets,
   });
 });
 

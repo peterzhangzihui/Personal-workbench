@@ -1,0 +1,62 @@
+<div class="page">
+  <header class="page-head">
+    <div>
+      <div class="page-kicker">
+        <span class="page-code"><%= moduleCode %></span>
+        <span class="page-ic"><%- icons[headerIcon] || icons.folder %></span>
+        <span>资产库</span>
+      </div>
+      <h1><%= title %></h1>
+      <p class="page-sub"><%= subtitle %></p>
+    </div>
+    <div class="page-actions">
+      <a class="btn btn-ghost" href="/app/assets">← 返回资产库</a>
+    </div>
+  </header>
+
+  <div class="upload-grid">
+    <section class="card upload-card">
+      <h2 class="upload-h">上传文件</h2>
+      <p class="upload-note">支持类型：<%= allowedText %>。单文件不超过 <%= maxMb %>MB；上传后保存为「草稿（draft）」，不会对外可见。</p>
+      <form method="post" action="/app/assets/upload" enctype="multipart/form-data">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <input type="hidden" name="mode" value="file">
+        <div class="field">
+          <label for="up-file">选择文件（必填）</label>
+          <input id="up-file" type="file" name="file" required>
+        </div>
+        <div class="field">
+          <label for="up-name">资产名称（留空用原文件名）</label>
+          <input id="up-name" type="text" name="name" maxlength="160" placeholder="如：AI 办公提效实战-课件-v4.pptx">
+        </div>
+        <div class="field">
+          <label for="up-tags">标签（可选）</label>
+          <input id="up-tags" type="text" name="tags" placeholder="多个标签用顿号或逗号分隔，如：课件、一线">
+        </div>
+        <button class="btn btn-primary" type="submit">上传文件</button>
+      </form>
+    </section>
+
+    <section class="card upload-card">
+      <h2 class="upload-h">添加外链资产</h2>
+      <p class="upload-note">只记录 URL，不抓取外链内容；适合在线文档、腾讯文档、视频链接等。</p>
+      <form method="post" action="/app/assets/upload">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <input type="hidden" name="mode" value="link">
+        <div class="field">
+          <label for="lnk-name">资产名称（必填）</label>
+          <input id="lnk-name" type="text" name="name" required maxlength="160" placeholder="如：高管 AI 战略工作坊-介绍链接">
+        </div>
+        <div class="field">
+          <label for="lnk-url">外链地址（必填，http/https 开头）</label>
+          <input id="lnk-url" type="text" name="external_url" required maxlength="500" placeholder="https://…">
+        </div>
+        <div class="field">
+          <label for="lnk-tags">标签（可选）</label>
+          <input id="lnk-tags" type="text" name="tags" placeholder="多个标签用顿号或逗号分隔">
+        </div>
+        <button class="btn btn-primary" type="submit">添加外链</button>
+      </form>
+    </section>
+  </div>
+</div>

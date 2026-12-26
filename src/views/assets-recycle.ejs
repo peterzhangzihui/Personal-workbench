@@ -1,0 +1,64 @@
+<div class="page">
+  <header class="page-head">
+    <div>
+      <div class="page-kicker">
+        <span class="page-code"><%= moduleCode %></span>
+        <span class="page-ic"><%- icons[headerIcon] || icons.folder %></span>
+        <span>资产库</span>
+      </div>
+      <h1><%= title %></h1>
+      <p class="page-sub"><%= subtitle %></p>
+    </div>
+  </header>
+
+  <nav class="tabs" aria-label="资产库视图">
+    <% tabs.forEach(function (t) { %>
+      <a class="tab <%= t.active ? 'active' : '' %>" href="<%= t.href %>"><%= t.label %></a>
+    <% }) %>
+  </nav>
+
+  <% if (!rows.length) { %>
+    <div class="empty">
+      <h3>回收站是空的</h3>
+      <p>在资产库里删除的资产会先进入这里，保留 <%= days %> 天，可随时恢复。</p>
+    </div>
+  <% } else { %>
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th scope="col">名称</th>
+            <th scope="col">类型</th>
+            <th scope="col">大小</th>
+            <th scope="col">删除时间</th>
+            <th scope="col">剩余天数</th>
+            <th scope="col">操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% rows.forEach(function (r) { %>
+            <tr class="rc-row">
+              <td><%= r.name %></td>
+              <td><%= r.typeText %></td>
+              <td><%= r.sizeText %></td>
+              <td><%= r.deletedText %></td>
+              <td>剩余 <%= r.left %> 天</td>
+              <td>
+                <form method="post" action="/app/assets/recycle/<%= r.id %>/restore" class="inline-form">
+                  <input type="hidden" name="_csrf" value="<%= csrf %>">
+                  <button class="btn btn-primary btn-sm" type="submit">恢复</button>
+                </form>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</div>
+<% if (typeof toast !== 'undefined' && toast) { %>
+  <div id="toast" class="toast" role="status"><%= toast %></div>
+<% } %>
+<% if (typeof err !== 'undefined' && err) { %>
+  <div id="toast" class="toast toast-err" role="alert"><%= err %></div>
+<% } %>

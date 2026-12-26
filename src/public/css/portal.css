@@ -198,3 +198,9 @@ a.po-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
   .po-links { margin-left: 0; }
   .po-article { padding: 20px 18px; }
 }
+
+/* ---------- 门户 · 公开资料 ---------- */
+.po-asset-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.po-asset { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow-sm); }
+.po-asset b { font-size: 14px; font-weight: 600; line-height: 1.5; word-break: break-word; }
+.po-asset span { font-size: 12px; color: var(--text-2); }

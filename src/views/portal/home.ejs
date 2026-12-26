@@ -73,6 +73,23 @@
   </div>
 </section>
 
+<% if (typeof publicAssets !== 'undefined' && publicAssets.length) { %>
+  <section class="po-sec">
+    <div class="po-sec-head">
+      <h2>公开资料</h2>
+    </div>
+    <p class="po-lead">可以公开分享的课件与资料；下载需登录工作台并具备下载权限。</p>
+    <div class="po-asset-grid">
+      <% publicAssets.forEach(function (a) { %>
+        <div class="po-asset">
+          <b><%= a.name %></b>
+          <span><%= a.typeLabel %><%= a.size ? ' · ' + a.size : '' %><%= a.tags.length ? ' · ' + a.tags.join(' / ') : '' %></span>
+        </div>
+      <% }) %>
+    </div>
+  </section>
+<% } %>
+
 <% if (about) { %>
   <section class="po-sec">
     <div class="po-sec-head">

@@ -69,6 +69,20 @@ function levelsChecks(valueJson) {
   return LEVEL_CODES.map((c) => ({ value: c, label: ui.levelLabel(c), checked: picked.includes(c) }));
 }
 
+function assetCoverOptions(ctx, selectedId) {
+  const sc = scopeFilter(ctx, 'asset', 'a');
+  const list = db.all(
+    `SELECT a.id, a.name, a.type FROM assets a WHERE a.deleted_at IS NULL AND ${sc.sql} ORDER BY a.id DESC`,
+    ...sc.params
+  );
+  const opts = [opt('', '不设置封面')].concat(list.map((a) => opt(a.id, a.name + '（' + ui.statusText(a.type) + '）')));
+  if (selectedId && !list.some((a) => a.id === selectedId)) {
+    const row = db.get('SELECT id, name, type FROM assets WHERE id = ? AND deleted_at IS NULL', selectedId);
+    if (row) opts.push(opt(row.id, row.name + '（' + ui.statusText(row.type) + '）'));
+  }
+  return opts;
+}
+
 function courseFields(ctx, k) {
   const x = k || {};
   const fields = [
@@ -80,6 +94,7 @@ function courseFields(ctx, k) {
     { name: 'duration_min', label: '时长（分钟）', type: 'number', value: x.duration_min === null || x.duration_min === undefined ? '' : String(x.duration_min), min: 0 },
     { name: 'deliverables', label: '交付物', type: 'text', value: x.deliverables || '' },
     { name: 'tags', label: '标签', type: 'text', value: ui.parseJson(x.tags_json, []).join('、'), placeholder: '多个标签用顿号或逗号分隔' },
+    { name: 'cover_asset_id', label: '课程封面资产', type: 'select', value: x.cover_asset_id ? String(x.cover_asset_id) : '', options: assetCoverOptions(ctx, x.cover_asset_id), hint: '从资产库选一个资产做封面（可选）' },
   ];
   if (ctx.isOwner) {
     fields.push(
@@ -176,6 +191,7 @@ function coursesPage(ctx, opts) {
     const versions = db.all('SELECT * FROM course_versions WHERE course_id = ? ORDER BY id DESC', k.id);
     const current = versions.find((v) => v.is_current === 1) || versions[0] || null;
     const tags = ui.parseJson(k.tags_json, []);
+    const cover = k.cover_asset_id ? db.get('SELECT name FROM assets WHERE id = ?', k.cover_asset_id) : null;
     const hasPublic = versions.some((v) => v.publish_state === 'public');
     const detail = {
       title: k.title,
@@ -191,6 +207,7 @@ function coursesPage(ctx, opts) {
         ['课纲版本数', String(versions.length)],
         ['有对外公开的课纲', hasPublic ? '是' : '否'],
         ['标签', tags.join('、') || '—'],
+        ['封面资产', cover ? cover.name : '—'],
       ],
       sections: [
         { title: '课程简介', lines: [k.summary || '暂无简介（发布到门户前必填）'] },
@@ -254,6 +271,7 @@ function coursesPage(ctx, opts) {
               { name: 'duration_min', label: '时长（分钟）', type: 'number', value: '', min: 0 },
               { name: 'deliverables', label: '交付物', type: 'text', value: '' },
               { name: 'tags', label: '标签', type: 'text', value: '' },
+              { name: 'cover_asset_id', label: '课程封面资产', type: 'select', value: '', options: assetCoverOptions(ctx, null), hint: '从资产库选一个资产做封面（可选）' },
             ].concat(
               ctx.isOwner
                 ? [
@@ -308,6 +326,7 @@ function pickCourse(row) {
     price_max: row.price_max,
     show_price: row.show_price,
     tags_json: row.tags_json,
+    cover_asset_id: row.cover_asset_id,
     publish_state: row.publish_state,
   };
 }
@@ -345,6 +364,22 @@ function applyCourseInput(ctx, body, existing) {
     deliverables: S(body.deliverables, 500) || null,
     tags_json: tagsFromInput(body.tags),
   };
+  let coverAssetId = existing ? existing.cover_asset_id : null;
+  if (body.cover_asset_id !== undefined) {
+    const raw = S(body.cover_asset_id);
+    if (!raw) {
+      coverAssetId = null;
+    } else {
+      const aid = Number(raw);
+      const asc = scopeFilter(ctx, 'asset', 'a');
+      const asset =
+        /^\d+$/.test(raw) &&
+        db.get(`SELECT a.id FROM assets a WHERE a.id = ? AND a.deleted_at IS NULL AND ${asc.sql}`, aid, ...asc.params);
+      if (!asset) return { ok: false, msg: '所选封面资产不存在或无权使用' };
+      coverAssetId = aid;
+    }
+  }
+  next.cover_asset_id = coverAssetId;
   if (ctx.isOwner) {
     next.price_min = numOrNull(body.price_min);
     next.price_max = numOrNull(body.price_max);
@@ -358,17 +393,19 @@ function applyCourseInput(ctx, body, existing) {
     next.price_max = null;
     next.show_price = 0;
   }
-  return next;
+  return { ok: true, data: next };
 }
 
 function createCourse(ctx, body, ip) {
-  const next = applyCourseInput(ctx, body || {}, null);
+  const applied = applyCourseInput(ctx, body || {}, null);
+  if (!applied.ok) return applied;
+  const next = applied.data;
   if (!next.title) return { ok: false, msg: '请填写课程标题' };
   const slug = uniqueSlug(next.title, body && body.slug);
   const now = new Date().toISOString();
   const res = db.run(
-    `INSERT INTO courses(code, slug, title, subtitle, summary, target_levels_json, duration_min, deliverables, price_min, price_max, show_price, tags_json, status, publish_state, created_by, updated_at)
-     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+    `INSERT INTO courses(code, slug, title, subtitle, summary, target_levels_json, duration_min, deliverables, price_min, price_max, show_price, cover_asset_id, tags_json, status, publish_state, created_by, updated_at)
+     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
     next.code,
     slug,
     next.title,
@@ -380,6 +417,7 @@ function createCourse(ctx, body, ip) {
     next.price_min,
     next.price_max,
     next.show_price,
+    next.cover_asset_id,
     next.tags_json,
     'active',
     'draft',
@@ -395,10 +433,12 @@ function createCourse(ctx, body, ip) {
 function updateCourse(ctx, id, body, ip) {
   const before = findCourse(ctx, id);
   if (!before) return { ok: false, code: 403, msg: '课程不存在或无权修改' };
-  const next = applyCourseInput(ctx, body || {}, before);
+  const applied = applyCourseInput(ctx, body || {}, before);
+  if (!applied.ok) return applied;
+  const next = applied.data;
   if (!next.title) return { ok: false, msg: '请填写课程标题' };
   db.run(
-    `UPDATE courses SET code=?, title=?, subtitle=?, summary=?, target_levels_json=?, duration_min=?, deliverables=?, price_min=?, price_max=?, show_price=?, tags_json=?, updated_at=? WHERE id=?`,
+    `UPDATE courses SET code=?, title=?, subtitle=?, summary=?, target_levels_json=?, duration_min=?, deliverables=?, price_min=?, price_max=?, show_price=?, cover_asset_id=?, tags_json=?, updated_at=? WHERE id=?`,
     next.code,
     next.title,
     next.subtitle,
@@ -409,6 +449,7 @@ function updateCourse(ctx, id, body, ip) {
     next.price_min,
     next.price_max,
     next.show_price,
+    next.cover_asset_id,
     next.tags_json,
     new Date().toISOString(),
     id
