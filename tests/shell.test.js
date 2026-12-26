@@ -117,8 +117,8 @@ test('owner 登录后 11 个模块与系统管理均 200 且有演示数据、�
     assert.ok(html.includes('id="theme-fab"'), path + ' 应有主题切换按钮');
     assert.ok(html.includes('drawer-root'), path + ' 应有详情抽屉容器');
     if (path !== '/admin/modules') {
-      if (['/app/crm', '/app/crm/leads', '/app/courses'].includes(path)) {
-        assert.ok(html.includes('filter-bar'), path + ' 应有筛选条（B1 已接入读写）');
+      if (['/app/crm', '/app/crm/leads', '/app/courses', '/app/assets', '/app/delivery', '/app/feedback'].includes(path)) {
+        assert.ok(html.includes('filter-bar'), path + ' 应有筛选条（B1/B2 已接入读写）');
         assert.ok(html.includes('data-detail="'), path + ' 应有可点击的新建/详情触发器');
       } else {
         assert.ok(html.includes('title="下一批接入"'), path + ' 应有禁用态写按钮（尚未接入的模块）');
