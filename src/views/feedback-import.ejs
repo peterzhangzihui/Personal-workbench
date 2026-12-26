@@ -1,0 +1,60 @@
+<div class="page">
+  <header class="page-head">
+    <div>
+      <div class="page-kicker">
+        <span class="page-code"><%= moduleCode %></span>
+        <span class="page-ic"><%- icons[headerIcon] || icons.chart %></span>
+        <span>模块</span>
+      </div>
+      <h1><%= title %></h1>
+      <p class="page-sub"><%= subtitle %></p>
+    </div>
+    <div class="page-actions">
+      <a class="btn btn-ghost" href="/app/feedback">← 返回问卷列表</a>
+    </div>
+  </header>
+
+  <div class="me-grid import-grid">
+    <section class="card me-body">
+      <form class="me-form" method="post" action="/app/feedback/import" enctype="multipart/form-data">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <div class="field">
+          <label for="imp-delivery">导入到哪一场次</label>
+          <select id="imp-delivery" name="delivery_id" class="df-input" required>
+            <% deliveries.forEach(function (o) { %>
+              <option value="<%= o.value %>"><%= o.label %></option>
+            <% }) %>
+          </select>
+        </div>
+        <div class="field">
+          <label for="imp-title">问卷标题（留空用「场次名称 · 课后反馈」）</label>
+          <input id="imp-title" type="text" name="title" placeholder="同一场次同名问卷重复导入会自动去重并重算">
+        </div>
+        <div class="field">
+          <label for="imp-text">方式一：粘贴 CSV 内容</label>
+          <textarea id="imp-text" name="csv_text" class="df-input" rows="10" placeholder="第一行是表头，例如：外部ID,提交时间,整体满意度[5],讲师授课[5]"></textarea>
+        </div>
+        <div class="field">
+          <label for="imp-file">方式二：上传 CSV 文件（≤ 5MB，腾讯问卷导出请先转 CSV）</label>
+          <input id="imp-file" type="file" name="csv_file" accept=".csv,text/csv">
+          <div class="df-hint">如果同时填了粘贴内容和文件，优先使用上传的文件。</div>
+        </div>
+        <button class="btn btn-primary" type="submit">开始导入并自动计分</button>
+      </form>
+    </section>
+
+    <aside class="card me-body import-help">
+      <h2 class="import-h">CSV 怎么填</h2>
+      <ul class="import-list">
+        <li>首行是表头，每行是一份答卷；逗号分隔，带引号的单元格可包含逗号。</li>
+        <li>评分类列名写成 <code>题目[满分]</code> 或 <code>题目/满分</code>，如 <code>整体满意度[5]</code>、<code>讲师授课[10]</code>。</li>
+        <li>5 分制直接计分；10 分制自动 <b>÷2 折算</b> 成 5 分制，报告页会标注「折算」。</li>
+        <li>标题含「整体满意度 / 整体」的题作为总分题；没有则用第一道评分题。</li>
+        <li>可选列：<code>external_id</code>（或 答卷id）、<code>提交时间</code>、<code>评价</code>（自由文本留言）。</li>
+        <li>重复导入：有 <code>external_id</code> 按它去重，没有则按整行内容哈希去重；重复行跳过，样本不重复计数。</li>
+      </ul>
+      <h2 class="import-h">样例（可直接复制）</h2>
+      <pre class="csv-sample"><%= sampleCsv %></pre>
+    </aside>
+  </div>
+</div>

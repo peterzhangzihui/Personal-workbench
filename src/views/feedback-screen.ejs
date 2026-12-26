@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %></title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", Inter, Arial, sans-serif;
+      background: #F5F9FF;
+      color: #001548;
+      font-size: 28px;
+      line-height: 1.5;
+    }
+    .scr { max-width: 1560px; margin: 0 auto; padding: 40px 56px 56px; }
+    .scr-head h1 { font-size: 44px; line-height: 1.3; margin: 0; font-weight: 800; letter-spacing: -.01em; }
+    .scr-sub { font-size: 28px; color: #4A5A7A; margin-top: 10px; }
+    .scr-hero { display: grid; grid-template-columns: 460px 1fr; gap: 36px; margin-top: 36px; align-items: stretch; }
+    .scr-score {
+      background: #FFFFFF; border: 1px solid #D8E2F2; border-radius: 20px;
+      padding: 32px 34px; box-shadow: 0 6px 24px rgba(0, 21, 72, .08);
+      display: flex; flex-direction: column; justify-content: center;
+    }
+    .scr-score-label { font-size: 28px; font-weight: 700; color: #4A5A7A; }
+    .scr-score-num { font-family: Consolas, "JetBrains Mono", monospace; font-size: 132px; font-weight: 700; line-height: 1.05; color: #2875FF; margin-top: 6px; }
+    .scr-score-unit { font-size: 28px; color: #4A5A7A; margin-top: 2px; }
+    .scr-dims { background: #FFFFFF; border: 1px solid #D8E2F2; border-radius: 20px; padding: 30px 34px; box-shadow: 0 6px 24px rgba(0, 21, 72, .08); }
+    .scr-dims h2 { font-size: 30px; margin: 0 0 18px; font-weight: 800; }
+    .scr-dim + .scr-dim { margin-top: 24px; }
+    .scr-dim-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+    .scr-dim-name { font-size: 28px; font-weight: 600; }
+    .scr-dim-val { font-family: Consolas, "JetBrains Mono", monospace; font-size: 34px; font-weight: 700; color: #2875FF; white-space: nowrap; }
+    .scr-track { height: 20px; margin-top: 8px; background: #EEF4FF; border-radius: 999px; overflow: hidden; }
+    .scr-fill { height: 100%; background: linear-gradient(90deg, #2875FF, #10A5E4); border-radius: 999px; }
+    .scr-dist { margin-top: 32px; background: #FFFFFF; border: 1px solid #D8E2F2; border-radius: 20px; padding: 28px 34px 30px; box-shadow: 0 6px 24px rgba(0, 21, 72, .08); }
+    .scr-dist h2 { font-size: 30px; margin: 0 0 14px; font-weight: 800; }
+    .scr-dist-row { display: grid; grid-template-columns: 110px 1fr 130px; gap: 18px; align-items: center; font-size: 28px; padding: 6px 0; }
+    .scr-dist-key { font-family: Consolas, "JetBrains Mono", monospace; font-weight: 700; color: #4A5A7A; }
+    .scr-dist-count { font-family: Consolas, "JetBrains Mono", monospace; text-align: right; font-weight: 700; }
+    .scr-quotes { margin-top: 32px; background: #FFFFFF; border: 1px solid #D8E2F2; border-radius: 20px; padding: 28px 34px 30px; box-shadow: 0 6px 24px rgba(0, 21, 72, .08); }
+    .scr-quotes h2 { font-size: 30px; margin: 0 0 14px; font-weight: 800; }
+    .scr-quote { margin: 0; padding: 12px 0 12px 22px; border-left: 6px solid #2875FF; font-size: 30px; line-height: 1.6; }
+    .scr-quote + .scr-quote { margin-top: 14px; }
+    .scr-quote.improve { border-left-color: #FF7429; }
+    @media (max-width: 1100px) {
+      .scr-hero { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<main class="scr">
+  <header class="scr-head">
+    <h1><%= delivery.title %></h1>
+    <div class="scr-sub"><%= delivery.client_name || '' %><% if (delivery.client_name && startText) { %> · <% } %><%= startText %></div>
+  </header>
+
+  <section class="scr-hero">
+    <div class="scr-score">
+      <div class="scr-score-label">整体满意度</div>
+      <div class="scr-score-num"><%= overall && overall.avg !== null ? Number(overall.avg).toFixed(2) : '—' %></div>
+      <div class="scr-score-unit">/ 5 分</div>
+    </div>
+    <div class="scr-dims">
+      <h2>各维度得分</h2>
+      <% dims.forEach(function (d) { %>
+        <div class="scr-dim">
+          <div class="scr-dim-head">
+            <span class="scr-dim-name"><%= d.dimension %></span>
+            <span class="scr-dim-val"><%= d.avg === null ? '—' : Number(d.avg).toFixed(2) %> / 5</span>
+          </div>
+          <div class="scr-track"><div class="scr-fill" style="width:<%= d.pct %>%"></div></div>
+        </div>
+      <% }) %>
+    </div>
+  </section>
+
+  <section class="scr-dist">
+    <h2>整体满意度分布</h2>
+    <% distribution.forEach(function (x) { %>
+      <div class="scr-dist-row">
+        <span class="scr-dist-key"><%= x.key %> 分</span>
+        <div class="scr-track"><div class="scr-fill" style="width:<%= x.pct %>%"></div></div>
+        <span class="scr-dist-count"><%= x.count %> 人</span>
+      </div>
+    <% }) %>
+  </section>
+
+  <% if (screenHighlights && screenHighlights.length) { %>
+    <section class="scr-quotes">
+      <h2>学员评价摘选</h2>
+      <% screenHighlights.slice(0, 4).forEach(function (h) { %>
+        <blockquote class="scr-quote <%= h.direction === 'improve' ? 'improve' : '' %>"><%= h.text %></blockquote>
+      <% }) %>
+    </section>
+  <% } %>
+</main>
+</body>
+</html>

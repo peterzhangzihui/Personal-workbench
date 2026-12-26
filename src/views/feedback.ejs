@@ -1,0 +1,68 @@
+<div class="page">
+  <header class="page-head">
+    <div>
+      <div class="page-kicker">
+        <span class="page-code"><%= moduleCode %></span>
+        <span class="page-ic"><%- icons[headerIcon] || icons.chart %></span>
+        <span>模块</span>
+      </div>
+      <h1><%= title %></h1>
+      <% if (subtitle) { %><p class="page-sub"><%= subtitle %></p><% } %>
+    </div>
+    <div class="page-actions">
+      <% if (primary && primary.href) { %>
+        <a class="btn btn-primary" href="<%= primary.href %>"><%= primary.label %></a>
+      <% } %>
+    </div>
+  </header>
+
+  <%- include('partials/filter-bar') %>
+
+  <% if (!rows || !rows.length) { %>
+    <div class="empty">
+      <h3><%= (empty && empty.filtered) ? '没有符合条件的记录' : ((empty && empty.title) || '暂无数据') %></h3>
+      <p><%= (empty && empty.filtered) ? '换个关键词或清空筛选再试。' : ((empty && empty.hint) || '这里还没有记录。') %></p>
+      <% if (empty && empty.filtered) { %>
+        <div class="empty-actions"><a class="btn btn-primary btn-sm" href="<%= filters.resetHref %>">清空筛选</a></div>
+      <% } %>
+    </div>
+  <% } else { %>
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <% columns.forEach(function (c) { %><th scope="col"><%= c %></th><% }) %>
+            <% if (canReport) { %><th scope="col">操作</th><% } %>
+          </tr>
+        </thead>
+        <tbody>
+          <% rows.forEach(function (r) { %>
+            <tr data-detail="<%= JSON.stringify(r.detail) %>">
+              <% r.cells.forEach(function (cell) { %>
+                <td>
+                  <% if (cell && typeof cell === 'object') { %>
+                    <span class="badge <%= cell.kind || 'muted' %>"><%= cell.text %></span>
+                  <% } else { %>
+                    <%= cell == null || cell === '' ? '—' : cell %>
+                  <% } %>
+                </td>
+              <% }) %>
+              <% if (canReport) { %>
+                <td class="row-actions">
+                  <a class="btn btn-ghost btn-sm" href="<%= r.reportHref %>">效果页</a>
+                  <a class="btn btn-ghost btn-sm" href="<%= r.screenHref %>" target="_blank" rel="noopener">大屏</a>
+                </td>
+              <% } %>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</div>
+<% if (typeof toast !== 'undefined' && toast) { %>
+  <div id="toast" class="toast" role="status"><%= toast %></div>
+<% } %>
+<% if (typeof err !== 'undefined' && err) { %>
+  <div id="toast" class="toast toast-err" role="alert"><%= err %></div>
+<% } %>

@@ -1,0 +1,176 @@
+<div class="page report-page">
+  <header class="page-head">
+    <div>
+      <div class="page-kicker">
+        <span class="page-code"><%= moduleCode %></span>
+        <span class="page-ic"><%- icons[headerIcon] || icons.chart %></span>
+        <span>场次效果报告</span>
+      </div>
+      <h1><%= delivery.title %></h1>
+      <p class="page-sub">
+        <%= delivery.client_name || '未关联客户' %>
+        <% if (delivery.course_title) { %> · <%= delivery.course_title %><% } %>
+        · <%= startText %>
+      </p>
+    </div>
+    <div class="page-actions">
+      <a class="btn btn-ghost" href="<%= backHref %>">← 问卷列表</a>
+      <% if (survey) { %><a class="btn btn-primary" href="<%= screenHref %>" target="_blank" rel="noopener">大屏模式 ↗</a><% } %>
+    </div>
+  </header>
+
+  <% if (typeof toast !== 'undefined' && toast) { %>
+    <div id="toast" class="toast" role="status"><%= toast %></div>
+  <% } %>
+  <% if (typeof err !== 'undefined' && err) { %>
+    <div id="toast" class="toast toast-err" role="alert"><%= err %></div>
+  <% } %>
+
+  <% if (surveys.length > 1) { %>
+    <nav class="tabs" aria-label="该场次的问卷">
+      <% surveys.forEach(function (s) { %>
+        <a class="tab <%= survey && survey.id === s.id ? 'active' : '' %>" href="/app/deliveries/<%= delivery.id %>/report?survey=<%= s.id %>">
+          <%= s.title %>（样本 <%= s.submitted_count %>）
+        </a>
+      <% }) %>
+    </nav>
+  <% } %>
+
+  <% if (!survey) { %>
+    <div class="empty">
+      <h3>这个场次还没有可查看的问卷</h3>
+      <p>先导入学员反馈问卷（粘贴或上传 CSV），系统会自动算出整体满意度、各维度均分与 1–5 分布。</p>
+      <% if (canImport) { %>
+        <div class="empty-actions"><a class="btn btn-primary btn-sm" href="/app/feedback/import">去导入问卷</a></div>
+      <% } %>
+    </div>
+  <% } else { %>
+    <p class="report-meta">
+      问卷「<%= survey.title %>」· 来源：<%= sourceLabels[survey.source] || survey.source %> · 导入于 <%= importedText %>
+    </p>
+
+    <section class="report-top">
+      <div class="card report-score">
+        <div class="report-score-label">
+          整体满意度
+          <span class="badge info">5 分制</span>
+          <% if (converted) { %><span class="badge warn" title="含 10 分制题目，已 ÷2 折算">折算</span><% } %>
+        </div>
+        <div class="report-score-num">
+          <%= overall && overall.avg !== null ? Number(overall.avg).toFixed(2) : '—' %><small> / 5</small>
+        </div>
+        <div class="report-score-note">样本 <%= survey.submitted_count %> 份 · 题目 <%= survey.question_count %> 道</div>
+        <div class="report-pub">
+          <span class="report-pub-state">报告状态：<b><%= delivery.publish_report ? '已发布' : '未发布' %></b></span>
+          <% if (canPublic) { %>
+            <form method="post" action="/app/deliveries/<%= delivery.id %>/report/publish" class="inline-form">
+              <input type="hidden" name="_csrf" value="<%= csrf %>">
+              <input type="hidden" name="publish" value="<%= delivery.publish_report ? '0' : '1' %>">
+              <button class="btn btn-ghost btn-sm" type="submit"><%= delivery.publish_report ? '取消发布报告' : '发布报告' %></button>
+            </form>
+          <% } %>
+        </div>
+      </div>
+
+      <div class="card report-dims">
+        <h2 class="report-h2">各维度均分</h2>
+        <% if (!dims.length) { %>
+          <div class="list-empty">暂无维度得分</div>
+        <% } %>
+        <% dims.forEach(function (d) { %>
+          <div class="rbar-row">
+            <div class="rbar-head">
+              <span class="rbar-label"><%= d.dimension %></span>
+              <span class="rbar-val"><%= d.avg === null ? '—' : Number(d.avg).toFixed(2) %> <small>/ 5</small></span>
+            </div>
+            <div class="rbar-track"><div class="rbar-fill" style="width:<%= d.pct %>%"></div></div>
+          </div>
+        <% }) %>
+      </div>
+    </section>
+
+    <% if (converted) { %>
+      <p class="report-convert-note">
+        折算说明：本问卷含 10 分制题目<% if (convertedTen) { %>（满分 10 分的题目已按 ÷2 折算为 5 分制）<% } %>，上表统一按 5 分制口径展示。
+      </p>
+    <% } %>
+
+    <section class="card report-panel">
+      <div class="panel-head">
+        <span class="panel-title">整体满意度分布（1–5）</span>
+        <span class="toolbar-note">样本 <%= survey.submitted_count %> 份</span>
+      </div>
+      <div class="panel-body report-dist">
+        <% if (!distribution.length) { %>
+          <div class="list-empty">暂无分布数据</div>
+        <% } %>
+        <% distribution.forEach(function (x) { %>
+          <div class="dist-row">
+            <span class="dist-key"><%= x.key %> 分</span>
+            <div class="rbar-track dist-track"><div class="rbar-fill dist-fill" style="width:<%= x.pct %>%"></div></div>
+            <span class="dist-count"><%= x.count %> 人</span>
+          </div>
+        <% }) %>
+      </div>
+    </section>
+
+    <section class="card report-panel">
+      <div class="panel-head">
+        <span class="panel-title">学员留言</span>
+        <span class="toolbar-note">来自问卷「评价 / 建议」列，最多展示 12 条</span>
+      </div>
+      <div class="panel-body report-comments">
+        <% if (!comments.length) { %>
+          <div class="list-empty">本次导入没有自由文本留言。</div>
+        <% } %>
+        <% comments.forEach(function (c) { %>
+          <blockquote class="rc-quote"><%= c %></blockquote>
+        <% }) %>
+      </div>
+    </section>
+
+    <section class="card report-panel">
+      <div class="panel-head">
+        <span class="panel-title">评价摘选（评价墙用）</span>
+        <span class="toolbar-note">只有「已公开」+「正面」+ 本场报告已发布，才会出现在门户评价墙</span>
+      </div>
+      <div class="panel-body report-highlights">
+        <% if (!highlights.length) { %>
+          <div class="list-empty">还没有评价摘选。</div>
+        <% } %>
+        <% highlights.forEach(function (h) { %>
+          <div class="hl-row">
+            <div class="hl-main">
+              <span class="badge <%= h.is_public ? 'ok' : 'muted' %>"><%= h.is_public ? '已公开' : '未公开' %></span>
+              <span class="badge <%= h.direction === 'pos' ? 'info' : 'warn' %>"><%= h.direction === 'pos' ? '正面' : '待改进' %></span>
+              <span class="hl-text"><%= h.text %></span>
+            </div>
+            <% if (canPublic) { %>
+              <form method="post" action="/app/deliveries/<%= delivery.id %>/report/highlights/<%= h.id %>/publish" class="inline-form">
+                <input type="hidden" name="_csrf" value="<%= csrf %>">
+                <input type="hidden" name="is_public" value="<%= h.is_public ? '0' : '1' %>">
+                <button class="btn btn-ghost btn-sm" type="submit"><%= h.is_public ? '取消公开' : '设为公开' %></button>
+              </form>
+            <% } %>
+          </div>
+        <% }) %>
+
+        <% if (canPublic) { %>
+          <form class="hl-add" method="post" action="/app/deliveries/<%= delivery.id %>/report/highlights">
+            <input type="hidden" name="_csrf" value="<%= csrf %>">
+            <label class="df-label" for="hl-text">新增一条评价摘选</label>
+            <textarea id="hl-text" name="text" class="df-input" rows="2" required placeholder="从学员留言里挑一句，脱敏后使用"></textarea>
+            <div class="hl-add-row">
+              <select name="direction" class="df-input" aria-label="评价方向">
+                <option value="pos">正面</option>
+                <option value="improve">待改进</option>
+              </select>
+              <label class="df-check"><input type="checkbox" name="is_public" value="1"> 同时设为公开</label>
+              <button class="btn btn-primary btn-sm" type="submit">添加评价摘选</button>
+            </div>
+          </form>
+        <% } %>
+      </div>
+    </section>
+  <% } %>
+</div>
