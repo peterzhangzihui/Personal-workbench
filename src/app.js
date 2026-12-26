@@ -35,6 +35,7 @@ function createApp() {
   app.set('view engine', 'ejs');
 
   app.use(express.urlencoded({ extended: false, limit: '1mb' }));
+  app.use(express.json({ limit: '100kb' }));
   app.use(cookieParser());
   app.use(
     '/static',
@@ -72,6 +73,7 @@ function createApp() {
   });
 
   app.use(auth.authRouter);
+  app.use(require('./modules/portal/share-public'));
   app.use(require('./modules/portal/public'));
 
   const appRouter = express.Router();

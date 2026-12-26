@@ -4,6 +4,7 @@ const { scopeFilter } = require('../../core/scope');
 const { audit } = require('../../core/audit');
 const { assertPublishable } = require('../../core/publish');
 const ui = require('../../core/ui');
+const shareCore = require('../../core/share');
 
 const PAGE_SIZE = 20;
 const LEVEL_CODES = ['frontline', 'middle', 'exec'];
@@ -236,6 +237,7 @@ function coursesPage(ctx, opts) {
       });
     }
     if (canVersion) forms.push(versionForm(k, versions));
+    if (ctx.perms.has('system.share.manage') && k.publish_state !== 'draft') forms.push(shareCore.shareForm('course:' + k.id));
     if (forms.length) detail.forms = forms;
     return {
       id: 'course-' + k.id,

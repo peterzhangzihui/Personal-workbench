@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title><%= title %> · 受控分享</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/css/tokens.css">
+  <link rel="stylesheet" href="/static/css/base.css">
+  <link rel="stylesheet" href="/static/css/portal.css">
+</head>
+<body class="po sh-body">
+  <header class="sh-top">
+    <div class="sh-top-inner">
+      <span class="sh-brand">张闻川 · 企业 AI 实战培训</span>
+      <span class="sh-tag">受控分享 · 只读</span>
+    </div>
+  </header>
+
+  <main class="sh-main">
+    <% if (mode === 'error') { %>
+      <section class="sh-card sh-msg">
+        <div class="sh-kicker">分享链接</div>
+        <h1><%= errTitle %></h1>
+        <p><%= errMessage %></p>
+      </section>
+    <% } else if (mode === 'password') { %>
+      <section class="sh-card sh-msg">
+        <div class="sh-kicker">受密码保护的分享</div>
+        <h1>请输入访问密码</h1>
+        <p>该分享链接需要访问密码，验证通过后可查看<%= typeLabel ? '「' + typeLabel + '」' : '' %>内容。</p>
+        <% if (error) { %>
+          <div class="auth-error" role="alert"><%= error %></div>
+        <% } %>
+        <form method="post" action="/s/<%= share.token %>" class="sh-pw-form">
+          <input type="hidden" name="_csrf" value="<%= csrf %>">
+          <div class="sh-field">
+            <label for="sh-password">访问密码</label>
+            <input id="sh-password" name="password" type="password" required maxlength="64" autocomplete="off" autofocus placeholder="请输入分享密码">
+          </div>
+          <button class="btn btn-primary" type="submit">进入查看</button>
+        </form>
+      </section>
+    <% } else if (resourceType === 'course') { %>
+      <article class="po-article sh-article">
+        <div class="po-kicker">课程 · 受控分享</div>
+        <h1><%= item.title %></h1>
+        <% if (item.subtitle) { %><div class="sub"><%= item.subtitle %></div><% } %>
+        <div class="po-meta-row">
+          <span>适用学员：<b><%= item.levels.join(' / ') || '—' %></b></span>
+          <span>时长：<b><%= item.duration %></b></span>
+          <% if (item.deliverables) { %><span>交付物：<b><%= item.deliverables %></b></span><% } %>
+        </div>
+        <% if (item.tags.length) { %>
+          <div class="po-tags">
+            <% item.tags.forEach(function (t) { %><span class="po-tag"><%= t %></span><% }) %>
+          </div>
+        <% } %>
+        <h2>课程简介</h2>
+        <p class="po-prose"><%= item.summary || '—' %></p>
+        <h2>课程大纲<% if (item.version) { %>（<%= item.version.version_no %>）<% } %></h2>
+        <% if (item.outline.length) { %>
+          <div class="po-outline">
+            <% item.outline.forEach(function (line) { %><div><%= line %></div><% }) %>
+          </div>
+        <% } else { %>
+          <p class="po-prose">课纲整理中。</p>
+        <% } %>
+        <% if (item.highlights) { %>
+          <h2>学员收获</h2>
+          <p class="po-prose"><%= item.highlights %></p>
+        <% } %>
+      </article>
+    <% } else if (resourceType === 'case') { %>
+      <article class="po-article sh-article">
+        <div class="po-kicker">客户案例 · <%= item.industry %> · 受控分享</div>
+        <h1><%= item.title %></h1>
+        <div class="sub">客户称呼（脱敏）：<%= item.client %> · 适用学员：<%= item.levels.join(' / ') || '—' %></div>
+        <% if (item.metrics.length) { %>
+          <div class="po-results">
+            <% item.metrics.forEach(function (m) { %>
+              <div class="po-result">
+                <b><%= m.value %></b><span><%= m.unit || '' %></span>
+                <i><%= m.label %></i>
+              </div>
+            <% }) %>
+          </div>
+        <% } %>
+        <h2>面临的挑战</h2>
+        <p class="po-prose"><%= item.challenge %></p>
+        <h2>做法</h2>
+        <p class="po-prose"><%= item.approach %></p>
+      </article>
+    <% } else if (resourceType === 'report') { %>
+      <article class="po-article sh-article">
+        <div class="po-kicker">场次报告摘要 · 受控分享</div>
+        <h1><%= item.title %></h1>
+        <div class="sub"><%= item.startText %> · 问卷「<%= item.surveyTitle %>」· 样本 <%= item.sampleCount %> 份</div>
+
+        <div class="sh-score-row">
+          <div class="sh-score-card">
+            <div class="sh-score-label">整体满意度</div>
+            <div class="sh-score-num"><%= item.overallAvg %><small> / 5</small></div>
+            <div class="sh-score-note">样本 <%= item.sampleCount %> 份</div>
+          </div>
+          <div class="sh-dims">
+            <h2>各维度均分</h2>
+            <% if (!item.dims.length) { %><p class="po-prose">暂无维度得分。</p><% } %>
+            <% item.dims.forEach(function (d) { %>
+              <div class="sh-bar-row">
+                <div class="sh-bar-head">
+                  <span><%= d.dimension %></span>
+                  <span class="sh-bar-val"><%= d.avgText %> <small>/ 5</small></span>
+                </div>
+                <div class="sh-bar-track"><div class="sh-bar-fill" style="width:<%= d.pct %>%"></div></div>
+              </div>
+            <% }) %>
+          </div>
+        </div>
+
+        <h2>整体满意度分布（1–5）</h2>
+        <% if (!item.distribution.length) { %><p class="po-prose">暂无分布数据。</p><% } %>
+        <% item.distribution.forEach(function (x) { %>
+          <div class="sh-dist-row">
+            <span class="sh-dist-key"><%= x.key %> 分</span>
+            <div class="sh-bar-track"><div class="sh-bar-fill sh-bar-fill-alt" style="width:<%= x.pct %>%"></div></div>
+            <span class="sh-dist-count"><%= x.count %> 人</span>
+          </div>
+        <% }) %>
+
+        <h2>公开评价摘选</h2>
+        <% if (!item.highlights.length) { %>
+          <p class="po-prose">本场暂无公开评价摘选。</p>
+        <% } else { %>
+          <% item.highlights.forEach(function (h) { %>
+            <blockquote class="po-quote sh-quote"><%= h %></blockquote>
+          <% }) %>
+        <% } %>
+      </article>
+    <% } else if (resourceType === 'asset') { %>
+      <article class="po-article sh-article">
+        <div class="po-kicker">资产 · 受控分享</div>
+        <h1><%= item.name %></h1>
+        <div class="po-meta-row">
+          <span>类型：<b><%= item.typeLabel %></b></span>
+          <span>大小：<b><%= item.sizeText %></b></span>
+          <span>上传时间：<b><%= item.createdText %></b></span>
+        </div>
+        <% if (item.tags.length) { %>
+          <div class="po-tags">
+            <% item.tags.forEach(function (t) { %><span class="po-tag"><%= t %></span><% }) %>
+          </div>
+        <% } %>
+        <div class="sh-asset-actions">
+          <% if (allowDownload) { %>
+            <% if (item.externalUrl) { %>
+              <a class="btn btn-primary" href="<%= item.externalUrl %>" target="_blank" rel="noopener">打开外链</a>
+            <% } else { %>
+              <a class="btn btn-primary" href="/s/<%= share.token %>/download">下载附件</a>
+            <% } %>
+          <% } else { %>
+            <span class="sh-note">该分享链接未开启附件下载，仅可在线查看。</span>
+          <% } %>
+        </div>
+      </article>
+    <% } %>
+  </main>
+
+  <% if (mode === 'content') { %>
+    <div class="sh-wm" aria-hidden="true">
+      <% for (var i = 0; i < 36; i++) { %><span><%= watermark %></span><% } %>
+    </div>
+  <% } %>
+</body>
+</html>

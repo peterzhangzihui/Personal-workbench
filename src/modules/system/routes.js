@@ -56,4 +56,27 @@ router.post('/modules/:id/state', verifyCsrf, modules.gate('system'), requireOwn
   return back('「' + manifest.name + '」已切为「' + svc.STATE_LABELS[next] + '」，立即生效');
 });
 
+router.get('/shares', modules.gate('system'), requireOwner, (req, res) => {
+  renderWithLayout(
+    res,
+    'admin-shares',
+    svc.sharesAdminPage(req.ctx, { toast: req.query.toast, new: req.query.new })
+  );
+});
+
+router.post('/shares', verifyCsrf, modules.gate('system'), requireOwner, (req, res) => {
+  const r = svc.createShareAdmin(req.ctx, req.body || {}, req.ip);
+  if (!r.ok) return ui.sendError(res, r.code || 400, r.msg, '/admin/shares');
+  return res.redirect(
+    303,
+    '/admin/shares?toast=' + encodeURIComponent(r.msg) + '&new=' + encodeURIComponent(r.token)
+  );
+});
+
+router.post('/shares/:id/revoke', verifyCsrf, modules.gate('system'), requireOwner, (req, res) => {
+  const r = svc.revokeShareAdmin(req.ctx, Number(req.params.id), req.ip);
+  if (!r.ok) return ui.sendError(res, r.code || 400, r.msg, '/admin/shares');
+  return res.redirect(303, '/admin/shares?toast=' + encodeURIComponent(r.msg));
+});
+
 module.exports = router;

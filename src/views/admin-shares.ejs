@@ -1,0 +1,177 @@
+<div class="page">
+  <header class="page-head">
+    <div>
+      <div class="page-kicker">
+        <span class="page-code"><%= moduleCode %></span>
+        <span class="page-ic"><%- icons[headerIcon] || icons.settings %></span>
+        <span>系统管理</span>
+      </div>
+      <h1><%= title %></h1>
+      <p class="page-sub"><%= subtitle %></p>
+    </div>
+  </header>
+
+  <nav class="tabs admin-tabs" aria-label="系统管理视图">
+    <% (adminTabs || []).forEach(function (t) { %>
+      <a class="tab <%= t.active ? 'active' : '' %>" href="<%= t.href %>"><%= t.label %></a>
+    <% }) %>
+  </nav>
+
+  <% if (newShare && newShare.state === 'active') { %>
+    <section class="card share-new" role="status" aria-label="新生成的分享链接">
+      <div class="panel-head">
+        <span class="panel-title">新生成的分享链接</span>
+        <span class="toolbar-note">复制后发给对方；对方只能看到这一个对象，只读并带水印</span>
+      </div>
+      <div class="panel-body share-new-body">
+        <input class="share-url" id="share-new-url" readonly value="<%= newShare.url %>" aria-label="新分享链接">
+        <button type="button" class="btn btn-primary btn-sm" data-copy-target="share-new-url">复制链接</button>
+        <span class="share-new-meta">
+          对象：<%= newShare.typeLabel %> · <%= newShare.title %>
+          · <%= newShare.hasPassword ? '已设访问密码' : '无访问密码' %>
+          · 有效期：<%= newShare.expiresText %>
+        </span>
+      </div>
+    </section>
+  <% } %>
+
+  <section class="card share-create" aria-label="新建分享链接">
+    <div class="panel-head">
+      <span class="panel-title">新建分享链接</span>
+      <span class="toolbar-note">草稿状态的对象不可分享；同对象可生成多条链接，各自独立回收</span>
+    </div>
+    <form class="share-form" method="post" action="/admin/shares">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <div class="field share-field-wide">
+        <label for="sh-resource">分享对象</label>
+        <select id="sh-resource" name="resource" required>
+          <option value="">请选择要分享的对象</option>
+          <% resourceGroups.forEach(function (g) { %>
+            <% if (g.items.length) { %>
+              <optgroup label="<%= g.label %>">
+                <% g.items.forEach(function (it) { %>
+                  <option value="<%= it.value %>"><%= it.label %></option>
+                <% }) %>
+              </optgroup>
+            <% } %>
+          <% }) %>
+        </select>
+      </div>
+      <div class="field">
+        <label for="sh-expires">有效期</label>
+        <select id="sh-expires" name="expires">
+          <option value="1">1 天</option>
+          <option value="7" selected>7 天</option>
+          <option value="30">30 天</option>
+          <option value="0">永久有效</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="sh-password">访问密码（选填）</label>
+        <input id="sh-password" name="password" type="text" maxlength="64" autocomplete="off" placeholder="留空 = 不设密码；建议 6 位数字">
+      </div>
+      <div class="field">
+        <label for="sh-watermark">水印文字</label>
+        <input id="sh-watermark" name="watermark_text" type="text" maxlength="60" value="仅限受邀查阅">
+      </div>
+      <div class="field share-field-check">
+        <label class="share-check"><input type="checkbox" name="allow_download" value="1"> 允许下载附件（默认关闭，仅资产类分享有效）</label>
+      </div>
+      <div class="share-form-actions">
+        <button class="btn btn-primary" type="submit">生成分享链接</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="card share-list" aria-label="全部分享链接">
+    <div class="panel-head">
+      <span class="panel-title">全部分享链接（<%= shares.length %>）</span>
+      <span class="toolbar-note">首次被访问会给主理人 1 条通知；回收后立即失效且不可恢复</span>
+    </div>
+    <% if (!shares.length) { %>
+      <div class="list-empty">还没有分享链接。在上方选择对象即可生成第一条。</div>
+    <% } else { %>
+      <div class="table-wrap">
+        <table class="table share-table">
+          <thead>
+            <tr>
+              <th scope="col">对象</th>
+              <th scope="col">状态</th>
+              <th scope="col">浏览次数</th>
+              <th scope="col">最近访问</th>
+              <th scope="col">有效期</th>
+              <th scope="col">水印 / 链接</th>
+              <th scope="col">操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% shares.forEach(function (s) { %>
+              <tr class="share-row">
+                <td>
+                  <div><%= s.typeLabel %> · <%= s.title %></div>
+                  <div class="share-sub"><%= s.hasPassword ? '需访问密码' : '无密码' %> · <%= s.allowDownload ? '允许下载附件' : '不可下载' %> · 生成于 <%= s.createdText %></div>
+                </td>
+                <td><span class="badge <%= s.badge %>"><%= s.stateLabel %></span></td>
+                <td class="share-num"><%= s.viewCount %></td>
+                <td><%= s.lastViewedText %></td>
+                <td><%= s.expiresText %></td>
+                <td>
+                  <div class="share-sub">水印：<%= s.watermark %></div>
+                  <input class="share-url share-url-sm" id="share-url-<%= s.id %>" readonly value="<%= s.url %>" aria-label="分享链接">
+                </td>
+                <td>
+                  <div class="row-actions">
+                    <button type="button" class="btn btn-ghost btn-sm" data-copy-target="share-url-<%= s.id %>">复制</button>
+                    <% if (s.state === 'active') { %>
+                      <form method="post" action="/admin/shares/<%= s.id %>/revoke" class="inline-form"
+                        onsubmit="return confirm('回收后该链接立即失效且不可恢复，需要请重新生成。确认回收？')">
+                        <input type="hidden" name="_csrf" value="<%= csrf %>">
+                        <button class="btn btn-ghost btn-sm share-revoke" type="submit">回收</button>
+                      </form>
+                    <% } else { %>
+                      <span class="share-na">—</span>
+                    <% } %>
+                  </div>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </section>
+</div>
+<% if (toast) { %>
+  <div id="toast" class="toast" role="status"><%= toast %></div>
+<% } %>
+<script>
+(function () {
+  function copyFrom(id, btn) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    var label = btn.textContent;
+    var done = function () {
+      btn.textContent = '已复制';
+      setTimeout(function () { btn.textContent = label; }, 1500);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(el.value).then(done, function () {
+        el.focus();
+        el.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        done();
+      });
+    } else {
+      el.focus();
+      el.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      done();
+    }
+  }
+  document.querySelectorAll('[data-copy-target]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      copyFrom(btn.getAttribute('data-copy-target'), btn);
+    });
+  });
+})();
+</script>

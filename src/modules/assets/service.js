@@ -7,6 +7,7 @@ const { ROOT } = require('../../core/env');
 const { scopeFilter } = require('../../core/scope');
 const { audit } = require('../../core/audit');
 const ui = require('../../core/ui');
+const shareCore = require('../../core/share');
 
 const PAGE_SIZE = 20;
 const TYPES = ['ppt', 'doc', 'pdf', 'img', 'video', 'link'];
@@ -231,6 +232,7 @@ function assetsPage(ctx, opts) {
         });
       }
     }
+    if (ctx.perms.has('system.share.manage') && a.publish_state !== 'draft') forms.push(shareCore.shareForm('asset:' + a.id));
     if (forms.length) detail.forms = forms;
     return {
       id: 'asset-' + a.id,
