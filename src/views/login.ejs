@@ -13,35 +13,60 @@
 <body class="wb">
   <%- include('partials/theme-fab') %>
   <div class="auth-wrap">
-    <div class="auth-card">
-      <div class="auth-brand">
-        <span class="brand-mark" aria-hidden="true">AI</span>
-        <div>
-          <div class="brand-name">个人工作台</div>
-          <div class="brand-ver">AI 培训讲师 · 一人公司经营中枢</div>
+    <div class="auth-col">
+      <div class="auth-card">
+        <div class="auth-brand">
+          <span class="brand-mark" aria-hidden="true">AI</span>
+          <div>
+            <div class="brand-name">个人工作台</div>
+            <div class="brand-ver">AI 培训讲师 · 一人公司经营中枢</div>
+          </div>
         </div>
+        <h1>登录</h1>
+        <p class="auth-sub">使用主理人或协作者账号进入工作台</p>
+        <% if (error) { %>
+          <div class="auth-error" role="alert"><%= error %></div>
+        <% } %>
+        <form method="post" action="/login" autocomplete="on">
+          <input type="hidden" name="_csrf" value="<%= csrf %>">
+          <input type="hidden" name="next" value="<%= next %>">
+          <div class="field">
+            <label for="email">邮箱</label>
+            <input id="email" name="email" type="email" required value="<%= email %>" placeholder="name@example.com" autocomplete="username" autofocus>
+          </div>
+          <div class="field">
+            <label for="password">密码</label>
+            <input id="password" name="password" type="password" required placeholder="请输入密码" autocomplete="current-password">
+          </div>
+          <button class="btn btn-primary auth-btn" type="submit">登录</button>
+        </form>
+        <p class="auth-hint">连续 5 次失败将暂时锁定 1 分钟；登录后可切换深 / 浅色主题。<br>退出登录后在首页可访问对外门户。</p>
+        <a class="auth-back" href="/">← 返回对外门户</a>
       </div>
-      <h1>登录</h1>
-      <p class="auth-sub">使用主理人或协作者账号进入工作台</p>
-      <% if (error) { %>
-        <div class="auth-error" role="alert"><%= error %></div>
+
+      <% if (demoAccounts && demoAccounts.length) { %>
+        <section class="demo-panel" aria-label="演示账号列表">
+          <div class="demo-head">
+            <div class="demo-title">演示账号（仅本机开发环境显示，生产环境自动隐藏）</div>
+            <div class="demo-hint">点击任意一张卡片 → 自动填入邮箱与密码 → 点上方「登录」。同一套演示数据，不同角色看到的菜单与数据范围不同。</div>
+          </div>
+          <ul class="demo-list">
+            <% demoAccounts.forEach(function (a) { %>
+              <li>
+                <button type="button" class="demo-item" data-demo-email="<%= a.email %>" data-demo-password="<%= a.password %>">
+                  <span class="demo-role"><%= a.roleLabel %><% if (a.tag) { %> <em class="demo-tag"><%= a.tag %></em><% } %></span>
+                  <span class="demo-fill">点击填入</span>
+                  <span class="demo-cred"><%= a.email %> · 密码 <%= a.password %></span>
+                  <span class="demo-purpose"><%= a.purpose %></span>
+                </button>
+              </li>
+            <% }) %>
+          </ul>
+          <p id="demo-filled" class="demo-filled" hidden></p>
+        </section>
       <% } %>
-      <form method="post" action="/login" autocomplete="on">
-        <input type="hidden" name="_csrf" value="<%= csrf %>">
-        <input type="hidden" name="next" value="<%= next %>">
-        <div class="field">
-          <label for="email">邮箱</label>
-          <input id="email" name="email" type="email" required value="<%= email %>" placeholder="name@example.com" autocomplete="username" autofocus>
-        </div>
-        <div class="field">
-          <label for="password">密码</label>
-          <input id="password" name="password" type="password" required placeholder="请输入密码" autocomplete="current-password">
-        </div>
-        <button class="btn btn-primary auth-btn" type="submit">登录</button>
-      </form>
-      <p class="auth-hint">演示环境账号在主理人部署时由种子脚本生成，登录后可切换深 / 浅色主题。<br>连续 5 次失败将暂时锁定 1 分钟。</p>
-      <a class="auth-back" href="/">← 返回对外门户</a>
     </div>
   </div>
+  <script src="/static/js/login.js"></script>
 </body>
 </html>

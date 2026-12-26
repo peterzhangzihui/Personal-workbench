@@ -16,7 +16,7 @@ function open() {
   const dbPath = resolveDbPath();
   fs.mkdirSync(path.dirname(dbPath), { recursive: true });
   raw = new DatabaseSync(dbPath);
-  raw.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;');
+  raw.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 8000;');
   return raw;
 }
 

@@ -12,7 +12,7 @@ function scopeFilter(ctx, type, alias = 't') {
   const t = alias;
 
   const assigned = (resourceType) => ({
-    sql: `EXISTS (SELECT 1 FROM assignments a WHERE a.user_id = ? AND a.resource_type = ? AND a.resource_id = ${t}.id)`,
+    sql: `EXISTS (SELECT 1 FROM assignments asg WHERE asg.user_id = ? AND asg.resource_type = ? AND asg.resource_id = ${t}.id)`,
     params: [uid, resourceType],
   });
   const boundClients = `(SELECT client_id FROM client_bindings WHERE user_id = ?)`;

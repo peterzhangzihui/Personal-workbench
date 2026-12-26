@@ -3,6 +3,7 @@ const crypto = require('node:crypto');
 const express = require('express');
 const db = require('../db/connection');
 const csrf = require('./csrf');
+const { listDemoAccounts } = require('./demo-accounts');
 
 const SESSION_COOKIE = 'sid';
 const SESSION_MS = 7 * 24 * 3600 * 1000;
@@ -114,6 +115,7 @@ authRouter.get('/login', (req, res) => {
     error: null,
     email: '',
     csrf: res.locals.csrf,
+    demoAccounts: listDemoAccounts(),
   });
 });
 
@@ -130,6 +132,7 @@ authRouter.post('/login', csrf.verifyCsrf, (req, res) => {
       error: msg,
       email,
       csrf: res.locals.csrf,
+      demoAccounts: listDemoAccounts(),
     });
 
   if (!email || !password) return renderFail('请填写邮箱和密码');
