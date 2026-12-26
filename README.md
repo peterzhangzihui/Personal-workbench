@@ -88,12 +88,19 @@
 
 - 本目录已是 git 仓库（分支 `main`），每次完成一步或一次文档修改就提交一次：`feat(S1.2): 用户登录与会话` / `docs: …`。
 - 换电脑继续：`git clone` → `npm install`（有代码后）→ 复制 `.env.example` 为 `.env` 填值 → `npm run migrate` → `npm start`；文档改动直接看 `docs/`。
-- 推送到 GitHub（首次）：
+- 推送到 GitHub（首次，仓库建 Private）：
+  1. 打开 `https://github.com/new` → Repository name 填 `personal-workbench`（可换）→ 选 **Private** → **不要**勾选 Add a README / .gitignore / license（本地已有提交，空仓库才不会冲突）→ Create repository。
+  2. 复制仓库地址 `https://github.com/<你的账号>/personal-workbench.git`，在项目根目录执行：
 
-```bash
-git remote add origin git@github.com:<账号>/<仓库名>.git
+```powershell
+git remote add origin https://github.com/<你的账号>/personal-workbench.git
 git push -u origin main
+git push origin b0-preview
+# 以后每批打的新标签：git push origin <标签名>（或一次推全部标签：git push --tags）
 ```
+
+  3. 首次推送会弹 Git Credential Manager 登录框（浏览器登录 GitHub，或用 GitHub Personal Access Token 当密码）。推送后 GitHub 页面应看到 2 个提交与 `b0-preview` 标签。
+  4. 给助理下指令即可代做：「把远程设为 <仓库地址> 并推送 main 和 b0-preview」；助理只做 `git remote add` / `git push`，改代码仍走「提交」「打标签」指令。
 
 - 进版本库：文档、代码、迁移、测试、阅读版 HTML；**不进版本库**：`.env`、`data/*.db`、`storage/uploads/`、`backups/`、`node_modules/`（见 `.gitignore`）。数据库换机靠备份文件（`docs/09` §七 §十）。
 - 数据库与上传目录**不要靠 git 同步**；新电脑上要么 `npm run migrate && npm run seed` 起空库，要么放入最新备份的 `data/workbench.db`。
