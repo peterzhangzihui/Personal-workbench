@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %> · 张闻川 · 企业 AI 实战培训</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <meta name="description" content="面向一线员工、中层管理者与高层管理者的企业 AI 实战培训：讲得清、练得会、用得上。">
+  <link rel="stylesheet" href="/static/css/tokens.css">
+  <link rel="stylesheet" href="/static/css/base.css">
+  <link rel="stylesheet" href="/static/css/portal.css">
+</head>
+<body class="po">
+  <header class="po-nav">
+    <div class="po-nav-inner">
+      <a class="po-brand" href="/">张闻川<small>企业 AI 实战培训</small></a>
+      <nav class="po-links" aria-label="门户导航">
+        <% nav.forEach(function (n) { %>
+          <a class="<%= n.active ? 'on' : '' %>" href="<%= n.href %>"<%= n.active ? ' aria-current="page"' : '' %>><%= n.label %></a>
+        <% }) %>
+        <a class="btn btn-light btn-sm" href="/book">预约沟通</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="po-main">
+    <%- body %>
+  </main>
+
+  <footer class="po-foot">
+    <div class="po-foot-inner">
+      <div>
+        <div style="color:#fff;font-weight:700;margin-bottom:4px">张闻川 · 企业 AI 实战培训</div>
+        <div><%= foot && foot.content_md ? foot.content_md : '© 个人工作台 · 对外门户' %></div>
+      </div>
+      <div>
+        <a href="/courses">课程</a> · <a href="/cases">案例</a> · <a href="/reviews">评价</a> · <a href="/book">预约沟通</a> · <a href="/login">登录工作台</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

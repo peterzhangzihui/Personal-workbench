@@ -1,0 +1,52 @@
+<article class="po-article">
+  <div class="po-kicker">课程详情</div>
+  <h1><%= course.title %></h1>
+  <% if (course.subtitle) { %><div class="sub"><%= course.subtitle %></div><% } %>
+  <div class="po-meta-row">
+    <span>适用学员：<b><%= course.levels.join(' / ') || '—' %></b></span>
+    <span>时长：<b><%= course.duration %></b></span>
+    <% if (course.deliverables) { %><span>交付物：<b><%= course.deliverables %></b></span><% } %>
+  </div>
+  <div class="po-tags">
+    <% course.tags.forEach(function (t) { %><span class="po-tag"><%= t %></span><% }) %>
+  </div>
+
+  <h2>课程简介</h2>
+  <p class="po-prose"><%= course.summary %></p>
+
+  <h2>课程大纲<% if (version) { %>（<%= version.version_no %>）<% } %></h2>
+  <% if (outline.length) { %>
+    <div class="po-outline">
+      <% outline.forEach(function (line) { %><div><%= line %></div><% }) %>
+    </div>
+  <% } else { %>
+    <p class="po-prose">课纲整理中，可先预约沟通获取最新大纲。</p>
+  <% } %>
+
+  <% if (version && version.highlights) { %>
+    <h2>学员收获</h2>
+    <p class="po-prose"><%= version.highlights %></p>
+  <% } %>
+
+  <% if (relatedCases.length) { %>
+    <h2>相关案例</h2>
+    <div class="po-grid two">
+      <% relatedCases.forEach(function (c) { %>
+        <a class="po-card" href="/cases/<%= c.slug %>">
+          <h3><%= c.title %></h3>
+          <div class="sub"><%= c.industry %> · <%= c.levels.join(' / ') %></div>
+          <div class="po-metrics">
+            <% c.metrics.forEach(function (m) { %>
+              <div class="po-metric"><b><%= m.value %></b><span><%= m.unit || '' %></span><i><%= m.label %></i></div>
+            <% }) %>
+          </div>
+        </a>
+      <% }) %>
+    </div>
+  <% } %>
+
+  <div class="po-actions">
+    <a class="btn btn-primary" href="/book?course=<%= encodeURIComponent(course.slug) %>">预约这门课</a>
+    <a class="btn btn-ghost" href="/courses">返回课程目录</a>
+  </div>
+</article>

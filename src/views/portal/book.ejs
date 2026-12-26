@@ -1,0 +1,45 @@
+<article class="po-article">
+  <div class="po-kicker">预约沟通</div>
+  <h1>预约一次需求沟通</h1>
+  <div class="sub">先对齐学员层级、业务场景与期望产出，再给课程建议。</div>
+
+  <div class="po-placeholder">
+    预约留资表单将在 <b>B3 批次</b>接入（提交后自动建 CRM 线索并给主理人发通知）。当前 B0 只读预览，表单为禁用态，不会写入任何数据。
+  </div>
+
+  <form aria-label="预约留资（B0 禁用占位）" onsubmit="return false">
+    <div class="po-grid two" style="margin-top:18px">
+      <div>
+        <div class="po-meta-row" style="margin-top:0"><span>姓名 <b>*</b></span></div>
+        <input type="text" disabled placeholder="您的称呼" title="下一批接入" style="margin-top:6px;width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)">
+      </div>
+      <div>
+        <div class="po-meta-row" style="margin-top:0"><span>公司 <b>*</b></span></div>
+        <input type="text" disabled placeholder="公司名称" title="下一批接入" style="margin-top:6px;width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)">
+      </div>
+      <div>
+        <div class="po-meta-row" style="margin-top:0"><span>职务</span></div>
+        <input type="text" disabled placeholder="如：培训经理" title="下一批接入" style="margin-top:6px;width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)">
+      </div>
+      <div>
+        <div class="po-meta-row" style="margin-top:0"><span>手机或邮箱（二选一）<b>*</b></span></div>
+        <input type="text" disabled placeholder="方便联系的方式" title="下一批接入" style="margin-top:6px;width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)">
+      </div>
+    </div>
+    <div style="margin-top:16px">
+      <div class="po-meta-row" style="margin-top:0"><span>意向课程</span></div>
+      <select disabled title="下一批接入" style="margin-top:6px;width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:var(--bg);font-size:14px">
+        <option><%= preselect ? preselect.title : '请选择意向课程（可不选）' %></option>
+        <% courses.forEach(function (c) { %><option><%= c.title %></option><% }) %>
+      </select>
+    </div>
+    <div style="margin-top:16px">
+      <div class="po-meta-row" style="margin-top:0"><span>需求描述 <b>*</b></span></div>
+      <textarea disabled rows="4" placeholder="学员层级、人数、期望解决的问题、计划时间…" title="下一批接入" style="margin-top:6px;width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:var(--bg);font-family:inherit;font-size:14px"></textarea>
+    </div>
+    <div class="po-actions">
+      <button class="btn btn-primary" type="submit" disabled title="下一批接入">提交预约（下一批接入）</button>
+      <a class="btn btn-ghost" href="/courses">先看课程</a>
+    </div>
+  </form>
+</article>

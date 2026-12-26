@@ -1,0 +1,44 @@
+<article class="po-article">
+  <div class="po-kicker">客户案例 · <%= item.industry %></div>
+  <h1><%= item.title %></h1>
+  <div class="sub">客户称呼（脱敏）：<%= item.client %> · 适用学员：<%= item.levels.join(' / ') || '—' %></div>
+
+  <% if (item.metrics.length) { %>
+    <div class="po-results">
+      <% item.metrics.forEach(function (m) { %>
+        <div class="po-result">
+          <b><%= m.value %></b><span><%= m.unit || '' %></span>
+          <i><%= m.label %></i>
+        </div>
+      <% }) %>
+    </div>
+  <% } %>
+
+  <h2>面临的挑战</h2>
+  <p class="po-prose"><%= item.challenge %></p>
+
+  <h2>做法</h2>
+  <p class="po-prose"><%= item.approach %></p>
+
+  <% if (relatedCourses.length) { %>
+    <h2>相关课程</h2>
+    <div class="po-grid two">
+      <% relatedCourses.forEach(function (c) { %>
+        <a class="po-card" href="/courses/<%= c.slug %>">
+          <h3><%= c.title %></h3>
+          <div class="sub"><%= c.subtitle %></div>
+          <p><%= c.summary %></p>
+          <div class="po-tags">
+            <% c.levels.forEach(function (lv) { %><span class="po-tag"><%= lv %></span><% }) %>
+            <span class="po-tag"><%= c.duration %></span>
+          </div>
+        </a>
+      <% }) %>
+    </div>
+  <% } %>
+
+  <div class="po-actions">
+    <a class="btn btn-primary" href="/book">预约沟通</a>
+    <a class="btn btn-ghost" href="/cases">返回案例列表</a>
+  </div>
+</article>

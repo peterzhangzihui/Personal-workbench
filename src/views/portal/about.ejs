@@ -1,0 +1,27 @@
+<article class="po-article">
+  <div class="po-kicker">关于讲师</div>
+  <h1><%= about && about.title ? about.title : '关于讲师' %></h1>
+  <p class="po-prose" style="margin-top:14px"><%= about && about.content_md ? about.content_md : '对外简介占位：由主理人本人按对外口径补充。' %></p>
+
+  <% if (items.length) { %>
+    <h2>公开数据</h2>
+    <div class="po-stats" style="margin-top:12px">
+      <% items.forEach(function (s) { %>
+        <div class="po-stat"><b><%= s.value %></b><span><%= s.label %></span></div>
+      <% }) %>
+    </div>
+  <% } %>
+
+  <h2>主打方向</h2>
+  <div class="po-tags">
+    <span class="po-tag">一线员工：AI 办公提效</span>
+    <span class="po-tag">中层管理：团队提效与落地</span>
+    <span class="po-tag">高层管理：AI 战略与路线图</span>
+    <span class="po-tag">工作坊：现场演练出成果</span>
+  </div>
+
+  <div class="po-actions">
+    <a class="btn btn-primary" href="/book">预约沟通</a>
+    <a class="btn btn-ghost" href="/cases">查看案例</a>
+  </div>
+</article>

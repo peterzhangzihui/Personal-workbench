@@ -1,0 +1,60 @@
+<div class="page">
+  <header class="page-head">
+    <div>
+      <div class="page-kicker">
+        <span class="page-code"><%= moduleCode %></span>
+        <span class="page-ic"><%- icons[headerIcon] || icons.settings %></span>
+        <span>模块</span>
+      </div>
+      <h1><%= title %></h1>
+      <p class="page-sub"><%= subtitle %></p>
+    </div>
+  </header>
+
+  <div class="mod-grid">
+    <% modules.forEach(function (m) { %>
+      <section class="card mod-card" id="mod-<%= m.id %>">
+        <div class="mod-top">
+          <div>
+            <div class="mod-code"><%= m.code %> · v<%= m.version %></div>
+            <div class="mod-name"><%= m.name %></div>
+            <div class="mod-meta"><%= m.group %> · <%= m.label %> · <%= m.href %></div>
+          </div>
+          <span class="badge <%= m.state === 'enabled' ? 'ok' : (m.state === 'hidden' ? 'warn' : 'danger') %>"><%= stateLabels[m.state] %></span>
+        </div>
+        <div class="mod-desc"><%= m.stateNote %></div>
+        <div class="mod-meta">权限点 <%= m.permCount %> 个 · 数据表 <%= m.tableCount %> 张 · 依赖：<%= m.dependsOn %></div>
+        <form class="seg" method="post" action="/admin/modules/<%= m.id %>/state" aria-label="切换 <%= m.name %> 状态">
+          <input type="hidden" name="_csrf" value="<%= csrf %>">
+          <button type="submit" name="state" value="enabled" class="<%= m.state === 'enabled' ? 'on' : '' %>">启用</button>
+          <button type="submit" name="state" value="hidden" class="<%= m.state === 'hidden' ? 'on m-warn' : '' %>">隐藏</button>
+          <button type="submit" name="state" value="disabled" class="<%= m.state === 'disabled' ? 'on m-danger' : '' %>"
+            <%= m.id === 'system' ? 'disabled title="系统管理不可下线，避免无法恢复"' : '' %>
+            onclick="return confirm('下线后全员（包括主理人）都无法访问「<%= m.name %>」，数据保留，可在本页恢复。确认下线？')">下线</button>
+        </form>
+      </section>
+    <% }) %>
+  </div>
+
+  <div class="card audit-list">
+    <div class="panel-head">
+      <span class="panel-title">最近切换记录（审计日志）</span>
+      <span class="toolbar-note">仅显示最近 8 条 module.state.change</span>
+    </div>
+    <% if (!audits.length) { %>
+      <div class="list-empty">还没有切换记录。切换到任意状态后会在这里留痕。</div>
+    <% } else { %>
+      <div class="panel-body">
+        <% audits.forEach(function (a) { %>
+          <div class="audit-row">
+            <span class="audit-time"><%= a.time ? a.time.replace('T', ' ').slice(0, 16) : '—' %></span>
+            <span><%= a.userName %> 把 <b><%= a.resourceId %></b> 从「<%= a.fromLabel %>」切为「<%= a.toLabel %>」</span>
+          </div>
+        <% }) %>
+      </div>
+    <% } %>
+  </div>
+</div>
+<% if (toast) { %>
+  <div id="toast" class="toast" role="status"><%= toast %></div>
+<% } %>

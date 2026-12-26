@@ -1,0 +1,92 @@
+<section class="po-hero">
+  <h1><%= hero.title %></h1>
+  <% if (hero.content) { %><p><%= hero.content %></p><% } %>
+  <div class="po-cta">
+    <a class="btn btn-primary" href="/courses">查看课程</a>
+    <a class="btn btn-ghost" href="/book">预约沟通</a>
+  </div>
+</section>
+
+<% if (stats.length) { %>
+  <section class="po-stats" aria-label="公开数据背书">
+    <% stats.forEach(function (s) { %>
+      <div class="po-stat"><b><%= s.value %></b><span><%= s.label %></span></div>
+    <% }) %>
+  </section>
+<% } %>
+
+<section class="po-sec">
+  <div class="po-sec-head">
+    <h2>精选课程</h2>
+    <a class="po-more" href="/courses">全部课程 →</a>
+  </div>
+  <p class="po-lead">按学员层级分开设计：一线重工具与模板，中层重流程与带教，高层重判断与路线图。</p>
+  <div class="po-grid">
+    <% courses.forEach(function (c) { %>
+      <a class="po-card" href="/courses/<%= c.slug %>">
+        <h3><%= c.title %></h3>
+        <div class="sub"><%= c.subtitle %></div>
+        <p><%= c.summary %></p>
+        <div class="po-tags">
+          <% c.levels.forEach(function (lv) { %><span class="po-tag"><%= lv %></span><% }) %>
+          <span class="po-tag"><%= c.duration %></span>
+        </div>
+      </a>
+    <% }) %>
+  </div>
+</section>
+
+<section class="po-sec">
+  <div class="po-sec-head">
+    <h2>客户案例</h2>
+    <a class="po-more" href="/cases">全部案例 →</a>
+  </div>
+  <p class="po-lead">以下案例已脱敏，客户名称统一以「某行业 + 客户」呈现。</p>
+  <div class="po-grid">
+    <% cases.forEach(function (c) { %>
+      <a class="po-card" href="/cases/<%= c.slug %>">
+        <h3><%= c.title %></h3>
+        <div class="sub"><%= c.industry %> · <%= c.levels.join(' / ') %></div>
+        <div class="po-metrics">
+          <% c.metrics.forEach(function (m) { %>
+            <div class="po-metric"><b><%= m.value %></b><span><%= m.unit || '' %></span><i><%= m.label %></i></div>
+          <% }) %>
+        </div>
+      </a>
+    <% }) %>
+  </div>
+</section>
+
+<section class="po-sec">
+  <div class="po-sec-head">
+    <h2>学员反馈</h2>
+    <a class="po-more" href="/reviews">更多评价 →</a>
+  </div>
+  <p class="po-lead">来自课后问卷的公开评价摘选（已脱敏）。</p>
+  <div class="po-grid">
+    <% highlights.forEach(function (h) { %>
+      <blockquote class="po-quote">
+        <%= h.text %>
+        <cite><%= h.delivery_title %> · <%= h.start_at ? h.start_at.slice(0, 10) : '' %></cite>
+      </blockquote>
+    <% }) %>
+  </div>
+</section>
+
+<% if (about) { %>
+  <section class="po-sec">
+    <div class="po-sec-head">
+      <h2><%= about.title || '关于讲师' %></h2>
+      <a class="po-more" href="/about">了解讲师 →</a>
+    </div>
+    <p class="po-lead"><%= about.content_md %></p>
+  </section>
+<% } %>
+
+<section class="po-sec">
+  <div class="po-card" style="align-items:flex-start">
+    <h3>想把 AI 用到自己的团队里？</h3>
+    <p style="flex:none"><%= contact && contact.content_md ? contact.content_md : '欢迎预约一次需求沟通，先对齐学员层级与业务场景。' %></p>
+    <a class="btn btn-primary" href="/book" style="margin-top:14px">预约沟通</a>
+  </div>
+</section>

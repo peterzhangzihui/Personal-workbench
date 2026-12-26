@@ -1,0 +1,26 @@
+<section class="po-sec" style="padding-top:34px">
+  <h2>课程目录</h2>
+  <p class="po-lead">按学员层级筛选；每门课都配有可带走的模板、清单或路线图。</p>
+  <div class="po-filter">
+    <% filters.forEach(function (f) { %>
+      <a class="po-pill <%= f.on ? 'on' : '' %>" href="<%= f.href %>"><%= f.label %></a>
+    <% }) %>
+  </div>
+  <% if (!courses.length) { %>
+    <div class="po-card"><h3>该层级暂无公开课程</h3><p>可以先看看其他层级，或直接预约沟通定制内容。</p></div>
+  <% } else { %>
+    <div class="po-grid">
+      <% courses.forEach(function (c) { %>
+        <a class="po-card" href="/courses/<%= c.slug %>">
+          <h3><%= c.title %></h3>
+          <div class="sub"><%= c.subtitle %></div>
+          <p><%= c.summary %></p>
+          <div class="po-tags">
+            <% c.levels.forEach(function (lv) { %><span class="po-tag"><%= lv %></span><% }) %>
+            <span class="po-tag">时长 <%= c.duration %></span>
+          </div>
+        </a>
+      <% }) %>
+    </div>
+  <% } %>
+</section>

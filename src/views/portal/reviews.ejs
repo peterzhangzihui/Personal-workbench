@@ -1,0 +1,20 @@
+<section class="po-sec" style="padding-top:34px">
+  <h2>学员评价</h2>
+  <p class="po-lead">来自课后问卷的公开评价摘选，仅展示正面且经主理人勾选公开的条目；来源场次已脱敏。</p>
+  <% if (!highlights.length) { %>
+    <div class="po-card"><h3>暂无公开评价</h3><p>问卷结果导入并勾选公开后会出现在这里。</p></div>
+  <% } else { %>
+    <div class="po-grid two">
+      <% highlights.forEach(function (h) { %>
+        <blockquote class="po-quote">
+          <%= h.text %>
+          <cite><%= h.source %></cite>
+        </blockquote>
+      <% }) %>
+    </div>
+  <% } %>
+  <div class="po-actions" style="margin-top:24px">
+    <a class="btn btn-primary" href="/book">预约沟通</a>
+    <a class="btn btn-ghost" href="/courses">查看课程</a>
+  </div>
+</section>

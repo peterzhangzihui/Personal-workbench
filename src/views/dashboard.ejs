@@ -1,0 +1,77 @@
+<div class="page">
+  <header class="page-head">
+    <div>
+      <div class="page-kicker">
+        <span class="page-code"><%= moduleCode %></span>
+        <span class="page-ic"><%- icons[headerIcon] || icons.dashboard %></span>
+        <span>总览</span>
+      </div>
+      <h1><%= title %></h1>
+      <p class="page-sub"><%= subtitle %></p>
+    </div>
+    <div class="page-actions">
+      <button class="btn btn-ghost" type="button" disabled title="下一批接入">写周报</button>
+      <button class="btn btn-primary" type="button" disabled title="下一批接入">新建</button>
+    </div>
+  </header>
+
+  <section class="stats" aria-label="核心指标">
+    <% cards.forEach(function (c) { %>
+      <div class="card stat <%= c.tone %>">
+        <div class="stat-label"><%= c.label %></div>
+        <div class="stat-value"><%= c.value %></div>
+        <div class="stat-note"><%= c.note %></div>
+      </div>
+    <% }) %>
+  </section>
+
+  <div class="grid-2">
+    <section class="card">
+      <div class="panel-head">
+        <span class="panel-title">今日待办与跟进</span>
+        <a class="panel-more" href="/app/delivery">交付与排期 →</a>
+      </div>
+      <div class="panel-body">
+        <% if (!todos.length) { %>
+          <div class="list-empty">暂无待办：场次清单都已完成，线索也没有到期跟进。</div>
+        <% } else { %>
+          <% todos.forEach(function (t) { %>
+            <div class="list-row">
+              <span class="badge <%= t.type === '跟进' ? 'info' : 'muted' %>"><%= t.type %></span>
+              <div class="list-main">
+                <div class="list-t"><%= t.title %></div>
+                <div class="list-s"><%= t.sub %></div>
+              </div>
+              <span class="list-date"><%= t.due %></span>
+            </div>
+          <% }) %>
+        <% } %>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="panel-head">
+        <span class="panel-title">近期场次</span>
+        <a class="panel-more" href="/app/delivery">全部场次 →</a>
+      </div>
+      <div class="panel-body">
+        <% if (!deliveries.length) { %>
+          <div class="list-empty">暂无可见场次。</div>
+        <% } else { %>
+          <% deliveries.forEach(function (d) { %>
+            <div class="list-row">
+              <div class="list-main">
+                <div class="list-t"><%= d.title %></div>
+                <div class="list-s"><%= d.client_name %> · <%= d.city %> · <%= d.headcount %> 人 · <%= d.upcoming ? '即将开始' : '已开始 / 已结束' %></div>
+              </div>
+              <div style="text-align:right">
+                <span class="badge <%= d.status_kind %>"><%= d.status_text %></span>
+                <div class="list-date" style="margin-top:4px"><%= d.start_text %></div>
+              </div>
+            </div>
+          <% }) %>
+        <% } %>
+      </div>
+    </section>
+  </div>
+</div>

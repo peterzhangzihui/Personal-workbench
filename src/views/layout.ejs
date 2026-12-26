@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN" data-default="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %> · 个人工作台</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/css/tokens.css">
+  <link rel="stylesheet" href="/static/css/base.css">
+  <link rel="stylesheet" href="/static/css/app.css">
+  <script src="/static/js/theme.js"></script>
+</head>
+<body class="wb">
+  <a class="skip" href="#main">跳到正文</a>
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">AI</span>
+      <div>
+        <div class="brand-name">个人工作台</div>
+        <div class="brand-ver">v0.1 · B0 预览</div>
+      </div>
+    </div>
+    <nav class="nav" aria-label="主导航">
+      <% (nav || []).forEach(function (g) { %>
+        <div class="nav-group">
+          <div class="nav-label"><%= g.name %></div>
+          <% g.items.forEach(function (it) { %>
+            <a class="nav-item <%= it.active ? 'active' : '' %>" href="<%= it.href %>"<%= it.active ? ' aria-current="page"' : '' %>>
+              <span class="nav-ic"><%- icons[it.icon] || icons.note %></span>
+              <span><%= it.label %></span>
+            </a>
+          <% }) %>
+        </div>
+      <% }) %>
+      <% if (!nav || !nav.length) { %>
+        <div class="nav-empty">当前账号没有可访问的模块。<br>如需权限或模块开关，请联系主理人。</div>
+      <% } %>
+    </nav>
+    <div class="sidebar-foot">
+      <a class="portal-link" href="/" target="_blank" rel="noopener">打开对外门户 ↗</a>
+      <% if (user) { %>
+        <div class="who">
+          <div class="who-name"><%= user.name %><span class="who-email"><%= user.email %></span></div>
+          <div class="who-role"><%= roleText || '' %></div>
+        </div>
+        <form method="post" action="/logout">
+          <input type="hidden" name="_csrf" value="<%= csrf %>">
+          <button class="btn btn-ghost btn-sm" type="submit">退出登录</button>
+        </form>
+      <% } %>
+    </div>
+  </aside>
+  <%- include('partials/theme-fab') %>
+  <main id="main" class="main">
+    <%- body %>
+  </main>
+  <%- include('partials/drawer') %>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

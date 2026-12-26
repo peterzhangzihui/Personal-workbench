@@ -1,0 +1,27 @@
+<section class="po-sec" style="padding-top:34px">
+  <h2>客户案例</h2>
+  <p class="po-lead">脱敏展示：讲清挑战、做法和量化成果，不出现客户全称与个人联系方式。</p>
+  <div class="po-filter">
+    <% filters.forEach(function (f) { %>
+      <a class="po-pill <%= f.on ? 'on' : '' %>" href="<%= f.href %>"><%= f.label %></a>
+    <% }) %>
+  </div>
+  <% if (!cases.length) { %>
+    <div class="po-card"><h3>该层级暂无公开案例</h3><p>可以先看看其他层级案例。</p></div>
+  <% } else { %>
+    <div class="po-grid">
+      <% cases.forEach(function (c) { %>
+        <a class="po-card" href="/cases/<%= c.slug %>">
+          <h3><%= c.title %></h3>
+          <div class="sub"><%= c.industry %> · <%= c.levels.join(' / ') %></div>
+          <p><%= c.client %></p>
+          <div class="po-metrics">
+            <% c.metrics.forEach(function (m) { %>
+              <div class="po-metric"><b><%= m.value %></b><span><%= m.unit || '' %></span><i><%= m.label %></i></div>
+            <% }) %>
+          </div>
+        </a>
+      <% }) %>
+    </div>
+  <% } %>
+</section>
