@@ -110,7 +110,11 @@ function getNav(ctx, currentPath) {
     const href = m.nav.href;
     let active;
     if (href === '/app' || href === '/admin') active = pathname === href;
-    else active = pathname === href || pathname.startsWith(href + '/');
+    else {
+      // nav.also：模块拥有、但不在导航 href 前缀下的附加路由（如 /admin/data 归系统管理，/app/deliveries/:id/report 归反馈与效果）
+      const prefixes = [href].concat(Array.isArray(m.nav.also) ? m.nav.also : []);
+      active = prefixes.some((p) => pathname === p || pathname.startsWith(p + '/'));
+    }
     const group = groups.has(m.nav.group) ? m.nav.group : '其他';
     if (!groups.has(group)) groups.set(group, []);
     groups.get(group).push({

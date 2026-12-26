@@ -53,6 +53,7 @@ function modulesAdminPage(ctx, opts) {
     });
   return {
     title: '系统管理 · 模块开关',
+    breadcrumb: [{ label: '系统管理', href: '/admin/modules' }, { label: '模块开关' }],
     moduleCode: 'M11',
     headerIcon: 'settings',
     subtitle: '启用 / 隐藏 / 下线三态开关：立即生效、数据保留、每次切换写入审计日志',
@@ -243,6 +244,7 @@ function dataAdminPage(ctx, opts) {
 
   return {
     title: '系统管理 · 数据存储',
+    breadcrumb: [{ label: '系统管理', href: '/admin/modules' }, { label: '数据存储' }],
     moduleCode: 'M11',
     headerIcon: 'settings',
     subtitle: '后台数据就存在这一个 SQLite 文件里：点任意一张表可以逐行看真实记录（敏感列已隐藏）',

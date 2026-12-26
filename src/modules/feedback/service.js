@@ -406,6 +406,7 @@ function reportView(ctx, deliveryId, opts) {
   return Object.assign(
     {
       title: '场次效果报告 · ' + r.delivery.title,
+      breadcrumb: [{ label: '反馈与效果', href: '/app/feedback' }, { label: '场次效果报告' }],
       moduleCode: 'M06',
       headerIcon: 'chart',
       subtitle: '整体满意度、各维度均分、1–5 分布与评价摘选；大屏模式用于现场投屏',

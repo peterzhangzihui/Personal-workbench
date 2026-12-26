@@ -5,7 +5,7 @@ module.exports = {
   code: 'M11',
   name: '系统管理',
   version: '1.0.0',
-  nav: { group: '系统', label: '系统管理', icon: 'settings', order: 110, href: '/admin/modules' },
+  nav: { group: '系统', label: '系统管理', icon: 'settings', order: 110, href: '/admin/modules', also: ['/admin'] },
   permissions: [
     "system.user.manage",
     "system.role.manage",

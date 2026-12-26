@@ -74,6 +74,8 @@ test('数据存储页：owner 可看文件路径、表清单与真实记录，�
 
   const modulesHtml = await (await c.get('/admin/modules')).text();
   assert.ok(modulesHtml.includes('href="/admin/data"'), '模块开关页应有「数据存储」标签');
+  assert.ok(modulesHtml.includes('<a href="/admin/modules">系统管理</a>'), '模块开关页面包屑应有 系统管理');
+  assert.ok(modulesHtml.includes('<span class="crumb-cur" aria-current="page">模块开关</span>'), '模块开关页当前面包屑应为 模块开关');
 
   const res = await c.get('/admin/data');
   assert.equal(res.status, 200);
@@ -83,6 +85,9 @@ test('数据存储页：owner 可看文件路径、表清单与真实记录，�
   assert.ok(html.includes('clients'), '应列出 clients 表');
   assert.ok(html.includes('交付与排期（M05）'), '应分组展示数据表');
   assert.ok(html.includes('43 张'), '应显示数据表数量');
+  assert.ok(html.includes('<a href="/admin/modules">系统管理</a>'), '数据存储页面包屑应显示 系统管理（不再回退为总览）');
+  assert.ok(html.includes('<span class="crumb-cur" aria-current="page">数据存储</span>'), '数据存储页面包屑当前页应为 数据存储');
+  assert.ok(html.includes('class="nav-item active" href="/admin/modules"'), '数据存储页左侧导航应高亮 系统管理');
 
   const clientsPage = await c.get('/admin/data?t=clients');
   assert.equal(clientsPage.status, 200);

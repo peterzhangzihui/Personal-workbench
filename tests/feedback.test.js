@@ -170,6 +170,9 @@ test('S2.2 问卷导入：10 份 5 分制样本计分、重复导入去重、10 
   assert.ok(reportHtml.includes('4.40'));
   assert.ok(reportHtml.includes('4.50'));
   assert.ok(reportHtml.includes('整体满意度分布'));
+  assert.ok(reportHtml.includes('<a href="/app/feedback">反馈与效果</a>'), '效果页面包屑应显示 反馈与效果（不再回退为总览）');
+  assert.ok(reportHtml.includes('<span class="crumb-cur" aria-current="page">场次效果报告</span>'), '效果页面包屑当前页应为 场次效果报告');
+  assert.ok(reportHtml.includes('class="nav-item active" href="/app/feedback"'), '效果页左侧导航应高亮 反馈与效果');
   assert.ok(reportHtml.includes('测试留言：实操演练很有帮助'));
   assert.ok(!reportHtml.includes('折算说明'), '5 分制不应出现折算说明');
 
