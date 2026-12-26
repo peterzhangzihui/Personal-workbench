@@ -11,6 +11,12 @@
     </div>
   </header>
 
+  <nav class="tabs admin-tabs" aria-label="系统管理视图">
+    <% (adminTabs || []).forEach(function (t) { %>
+      <a class="tab <%= t.active ? 'active' : '' %>" href="<%= t.href %>"><%= t.label %></a>
+    <% }) %>
+  </nav>
+
   <div class="mod-grid">
     <% modules.forEach(function (m) { %>
       <section class="card mod-card" id="mod-<%= m.id %>">

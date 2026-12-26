@@ -17,6 +17,12 @@ router.get('/modules', modules.gate('system'), requireOwner, (req, res) => {
   renderWithLayout(res, 'module-admin', svc.modulesAdminPage(req.ctx, { toast: req.query.toast }));
 });
 
+router.get('/data', modules.gate('system'), requireOwner, (req, res) => {
+  const data = svc.dataAdminPage(req.ctx, req.query);
+  if (data.tableError) res.status(400);
+  renderWithLayout(res, 'admin-data', data);
+});
+
 router.post('/modules/:id/state', verifyCsrf, modules.gate('system'), requireOwner, (req, res) => {
   const id = req.params.id;
   const next = String((req.body && req.body.state) || '');

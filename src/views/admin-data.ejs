@@ -1,0 +1,109 @@
+<div class="page">
+  <header class="page-head">
+    <div>
+      <div class="page-kicker">
+        <span class="page-code"><%= moduleCode %></span>
+        <span class="page-ic"><%- icons[headerIcon] || icons.settings %></span>
+        <span>系统管理</span>
+      </div>
+      <h1><%= title %></h1>
+      <p class="page-sub"><%= subtitle %></p>
+    </div>
+  </header>
+
+  <nav class="tabs admin-tabs" aria-label="系统管理视图">
+    <% (adminTabs || []).forEach(function (t) { %>
+      <a class="tab <%= t.active ? 'active' : '' %>" href="<%= t.href %>"><%= t.label %></a>
+    <% }) %>
+  </nav>
+
+  <section class="card data-summary" aria-label="数据库文件概况">
+    <div class="data-path-row">
+      <span class="data-path-label">数据库文件</span>
+      <code class="data-path"><%= storage.path %></code>
+    </div>
+    <div class="data-stats">
+      <div class="data-stat"><span>主库大小</span><b><%= storage.sizeText %></b></div>
+      <div class="data-stat"><span>WAL 日志</span><b><%= storage.walText %></b></div>
+      <div class="data-stat"><span>数据表</span><b><%= storage.tableCount %> 张</b></div>
+      <div class="data-stat"><span>总行数</span><b><%= storage.totalRows %> 行</b></div>
+    </div>
+    <div class="data-flow">
+      写入路径：页面表单 → Express 路由 → service.js → SQLite 语句 → 这个文件。下方每张表都可以点开看真实记录。
+    </div>
+    <div class="data-mig">
+      已应用迁移：
+      <% storage.migrations.forEach(function (m) { %>
+        <span class="data-mig-item"><b><%= m.version %></b> <%= m.name %></span>
+      <% }) %>
+    </div>
+  </section>
+
+  <% if (tableError) { %>
+    <div class="auth-error" role="alert"><%= tableError %></div>
+  <% } %>
+
+  <% if (selected) { %>
+    <section class="card data-table-panel" id="data-table">
+      <div class="panel-head">
+        <div>
+          <span class="panel-title"><code class="data-tbl-name"><%= selected.name %></code> · <%= selected.desc %></span>
+          <div class="data-table-note">共 <%= selected.total %> 行，每页 50 行；标记为「（已隐藏）」的是密码哈希、会话令牌等敏感列</div>
+        </div>
+        <a class="panel-more" href="/admin/data">← 返回全部表</a>
+      </div>
+      <% if (!selected.rows.length) { %>
+        <div class="list-empty">这张表现在是空的（还没有数据写入）。</div>
+      <% } else { %>
+        <div class="table-wrap data-rows-wrap">
+          <table class="table data-rows">
+            <thead>
+              <tr>
+                <% selected.columns.forEach(function (c) { %><th scope="col"><%= c %></th><% }) %>
+              </tr>
+            </thead>
+            <tbody>
+              <% selected.rows.forEach(function (row) { %>
+                <tr>
+                  <% row.forEach(function (cell) { %>
+                    <td><%= cell === null || cell === undefined || cell === '' ? '—' : cell %></td>
+                  <% }) %>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+        <% if (selected.pager) { %>
+          <nav class="pager" aria-label="数据分页">
+            <% if (selected.pager.prevHref) { %><a class="btn btn-ghost btn-sm" href="<%= selected.pager.prevHref %>">上一页</a><% } else { %><span class="btn btn-ghost btn-sm is-disabled">上一页</span><% } %>
+            <% selected.pager.items.forEach(function (it) { %>
+              <% if (it.gap) { %><span class="pager-gap">…</span><% } else { %>
+                <a class="pager-num <%= it.active ? 'on' : '' %>" href="<%= it.href %>"><%= it.n %></a>
+              <% } %>
+            <% }) %>
+            <% if (selected.pager.nextHref) { %><a class="btn btn-ghost btn-sm" href="<%= selected.pager.nextHref %>">下一页</a><% } else { %><span class="btn btn-ghost btn-sm is-disabled">下一页</span><% } %>
+          </nav>
+        <% } %>
+      <% } %>
+    </section>
+  <% } %>
+
+  <div class="data-groups">
+    <% groups.forEach(function (g) { %>
+      <section class="data-group">
+        <h2 class="data-group-title"><%= g.name %></h2>
+        <div class="data-tbl-grid">
+          <% g.tables.forEach(function (t) { %>
+            <a class="data-tbl <%= selected && selected.name === t.name ? 'on' : '' %>" href="<%= t.href %>">
+              <span class="data-tbl-top">
+                <code class="data-tbl-name"><%= t.name %></code>
+                <span class="data-tbl-rows"><%= t.rows %> 行</span>
+              </span>
+              <span class="data-tbl-desc"><%= t.desc %></span>
+            </a>
+          <% }) %>
+        </div>
+      </section>
+    <% }) %>
+  </div>
+</div>
