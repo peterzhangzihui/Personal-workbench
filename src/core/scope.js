@@ -40,12 +40,23 @@ function scopeFilter(ctx, type, alias = 't') {
     }
     case 'course': {
       if (has('ops')) return { sql: `${t}.publish_state IN ('internal', 'public')`, params: [] };
-      if (has('editor')) return assigned('course');
+      if (has('editor')) {
+        return {
+          sql: `(EXISTS (SELECT 1 FROM assignments asg WHERE asg.user_id = ? AND asg.resource_type = 'course' AND asg.resource_id = ${t}.id) OR ${t}.created_by = ?)`,
+          params: [uid, uid],
+        };
+      }
       if (has('client') || has('student')) return { sql: `${t}.publish_state = 'public'`, params: [] };
       return { sql: '1 = 0', params: [] };
     }
     case 'asset': {
-      if (has('ops') || has('editor')) return assigned('asset');
+      if (has('ops')) return assigned('asset');
+      if (has('editor')) {
+        return {
+          sql: `(EXISTS (SELECT 1 FROM assignments asg WHERE asg.user_id = ? AND asg.resource_type = 'asset' AND asg.resource_id = ${t}.id) OR ${t}.created_by = ?)`,
+          params: [uid, uid],
+        };
+      }
       if (has('client') || has('student')) return { sql: `${t}.publish_state = 'public'`, params: [] };
       return { sql: '1 = 0', params: [] };
     }

@@ -18,11 +18,11 @@ function maskEmail(value) {
 
 function maskContact(ctx, row) {
   if (!row) return row;
-  const canReadContact = !!(ctx && ctx.perms && ctx.perms.has('crm.contact.read'));
+  const canReadRaw = !!(ctx && ctx.isOwner);
   const copy = { ...row };
-  if (!canReadContact) {
-    copy.phone = maskPhone(copy.phone);
-    copy.email = maskEmail(copy.email);
+  if (!canReadRaw) {
+    copy.phone = copy.phone ? maskPhone(copy.phone) : '—';
+    copy.email = copy.email ? maskEmail(copy.email) : '—';
     copy.wechat = copy.wechat ? '****' : '—';
   }
   return copy;
@@ -34,10 +34,8 @@ function maskLead(ctx, row) {
   if (!(ctx && ctx.isOwner)) {
     copy.expected_amount = null;
     copy.channel_commission_rate = null;
-  }
-  if (!(ctx && ctx.perms && ctx.perms.has('crm.contact.read'))) {
-    copy.contact_phone = maskPhone(copy.contact_phone);
-    copy.contact_email = maskEmail(copy.contact_email);
+    copy.contact_phone = copy.contact_phone ? maskPhone(copy.contact_phone) : '—';
+    copy.contact_email = copy.contact_email ? maskEmail(copy.contact_email) : '—';
   }
   return copy;
 }

@@ -3,14 +3,22 @@ const db = require('../../db/connection');
 const { scopeFilter } = require('../../core/scope');
 const ui = require('../../core/ui');
 
-function deliveryPage(ctx) {
+function deliveryPage(ctx, opts) {
   const sc = scopeFilter(ctx, 'delivery', 'd');
+  const q = opts && opts.q ? String(opts.q).trim().slice(0, 80) : '';
+  const where = ['d.deleted_at IS NULL', sc.sql];
+  const params = [...sc.params];
+  if (q) {
+    const lp = ui.likeParam(q);
+    where.push("(d.title LIKE ? ESCAPE '\\' OR d.code LIKE ? ESCAPE '\\' OR d.city LIKE ? ESCAPE '\\' OR c.name LIKE ? ESCAPE '\\')");
+    params.push(lp, lp, lp, lp);
+  }
   const deliveries = db.all(
     `SELECT d.*, c.name AS client_name, k.title AS course_title, u.name AS trainer_name
      FROM deliveries d LEFT JOIN clients c ON c.id = d.client_id
      LEFT JOIN courses k ON k.id = d.course_id LEFT JOIN users u ON u.id = d.lead_trainer_id
-     WHERE d.deleted_at IS NULL AND ${sc.sql} ORDER BY d.start_at DESC`,
-    ...sc.params
+     WHERE ${where.join(' AND ')} ORDER BY d.start_at DESC`,
+    ...params
   );
   const rows = deliveries.map((d) => {
     const tasks = db.all('SELECT * FROM delivery_tasks WHERE delivery_id = ? ORDER BY sort_order, id', d.id);

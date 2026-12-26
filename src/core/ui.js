@@ -64,6 +64,7 @@ const STATUS_LABELS = {
   referral: '转介绍', portal: '门户留资', event: '活动', social: '社媒', other: '其他',
   offline: '线下', online: '线上',
   pos: '正面', improve: '待改进',
+  call: '电话', meeting: '会议', email: '邮件', visit: '拜访',
 };
 
 function statusText(code) {
@@ -88,6 +89,7 @@ function badge(code) {
 
 function sendError(res, code, message, backHref) {
   const map = {
+    400: { title: '操作不被允许', message: message || '当前操作不被允许，请返回重试。' },
     403: { title: '无权限访问', message: message || '当前账号没有访问这个页面的权限。' },
     404: { title: '页面不存在', message: message || '你访问的页面不存在，或所属模块已下线。' },
     500: { title: '服务出错', message: message || '服务器处理请求时出错，请稍后再试。' },
@@ -106,8 +108,53 @@ function computeMargin(contractAmount, costTotal) {
   return Number((Number(contractAmount || 0) - Number(costTotal || 0)).toFixed(2));
 }
 
+/** LIKE 关键词参数：转义 % _ \，配合 SQL 里 ESCAPE '\' 使用 */
+function likeParam(keyword) {
+  return '%' + String(keyword == null ? '' : keyword).replace(/[\\%_]/g, '\\$&') + '%';
+}
+
+/** 构造分页信息（每页 20）；只有 1 页时返回 null */
+function buildPager(basePath, query, page, total, pageSize) {
+  const size = pageSize || 20;
+  const pages = Math.max(1, Math.ceil(Number(total) / size));
+  if (pages <= 1) return null;
+  const cur = Math.min(Math.max(1, Number(page) || 1), pages);
+  const mk = (p) => {
+    const sp = new URLSearchParams();
+    for (const [k, v] of Object.entries(query || {})) {
+      if (k === 'toast' || k === 'page') continue;
+      if (v !== '' && v !== null && v !== undefined) sp.set(k, String(v));
+    }
+    if (p > 1) sp.set('page', String(p));
+    const s = sp.toString();
+    return basePath + (s ? '?' + s : '');
+  };
+  const nums = [];
+  if (pages <= 9) {
+    for (let i = 1; i <= pages; i++) nums.push(i);
+  } else {
+    const set = new Set([1, pages, cur - 1, cur, cur + 1]);
+    for (let i = 1; i <= pages; i++) if (set.has(i)) nums.push(i);
+  }
+  const items = [];
+  let prev = 0;
+  for (const n of nums) {
+    if (prev && n - prev > 1) items.push({ gap: true });
+    items.push({ n, href: mk(n), active: n === cur });
+    prev = n;
+  }
+  return {
+    page: cur,
+    pages,
+    total: Number(total),
+    prevHref: cur > 1 ? mk(cur - 1) : null,
+    nextHref: cur < pages ? mk(cur + 1) : null,
+    items,
+  };
+}
+
 module.exports = {
   fmtDate, fmtDateTime, fmtMoney, fmtBytes, parseJson,
   levelLabel, levelsText, statusText, kindOf, tag, badge,
-  sendError, computeMargin, LEVEL_LABELS, STATUS_LABELS,
+  sendError, computeMargin, likeParam, buildPager, LEVEL_LABELS, STATUS_LABELS,
 };

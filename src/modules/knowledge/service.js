@@ -3,9 +3,17 @@ const db = require('../../db/connection');
 const { scopeFilter } = require('../../core/scope');
 const ui = require('../../core/ui');
 
-function knowledgePage(ctx) {
+function knowledgePage(ctx, opts) {
   const sc = scopeFilter(ctx, 'note', 'n');
-  const notes = db.all(`SELECT n.* FROM notes n WHERE n.deleted_at IS NULL AND ${sc.sql} ORDER BY n.id DESC`, ...sc.params);
+  const q = opts && opts.q ? String(opts.q).trim().slice(0, 80) : '';
+  const where = ['n.deleted_at IS NULL', sc.sql];
+  const params = [...sc.params];
+  if (q) {
+    const lp = ui.likeParam(q);
+    where.push("(n.title LIKE ? ESCAPE '\\' OR n.body_md LIKE ? ESCAPE '\\' OR n.category LIKE ? ESCAPE '\\' OR n.tags_json LIKE ? ESCAPE '\\')");
+    params.push(lp, lp, lp, lp);
+  }
+  const notes = db.all(`SELECT n.* FROM notes n WHERE ${where.join(' AND ')} ORDER BY n.id DESC`, ...params);
   const rows = notes.map((n) => {
     const tags = ui.parseJson(n.tags_json, []);
     const body = String(n.body_md || '');

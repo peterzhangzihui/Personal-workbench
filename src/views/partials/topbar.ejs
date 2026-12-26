@@ -1,0 +1,77 @@
+<header class="topbar">
+  <nav class="crumbs" aria-label="面包屑">
+    <a href="/app">工作台</a>
+    <%
+      var crumbList = (typeof breadcrumb !== 'undefined' && breadcrumb && breadcrumb.length) ? breadcrumb : [];
+      if (!crumbList.length) {
+        var activeItem = null;
+        (nav || []).forEach(function (g) { g.items.forEach(function (it) { if (it.active) activeItem = it; }); });
+        crumbList = [{ label: activeItem ? activeItem.label : '总览' }];
+      }
+    %>
+    <% crumbList.forEach(function (c, idx) { %>
+      <span class="crumb-sep" aria-hidden="true">/</span>
+      <% if (c.href && idx < crumbList.length - 1) { %>
+        <a href="<%= c.href %>"><%= c.label %></a>
+      <% } else { %>
+        <span class="crumb-cur" aria-current="page"><%= c.label %></span>
+      <% } %>
+    <% }) %>
+  </nav>
+  <div class="tb-right">
+    <button class="tb-search" type="button" data-cmdk-open aria-label="全局搜索（Ctrl+K）" title="全局搜索（Ctrl+K）">
+      <span class="tb-search-ic"><%- icons.search %></span>
+      <span class="tb-search-text">搜索客户、课程、场次、资产</span>
+      <kbd>Ctrl K</kbd>
+    </button>
+    <div class="tb-pop">
+      <button class="tb-icon" type="button" data-pop-toggle="notif-menu" aria-haspopup="true" aria-expanded="false" title="通知" aria-label="通知（<%= unread %> 条未读）">
+        <%- icons.bell %>
+        <% if (unread > 0) { %><span class="tb-badge"><%= unread > 99 ? '99+' : unread %></span><% } %>
+      </button>
+      <div class="tb-menu notif-menu" id="notif-menu" hidden>
+        <div class="tb-menu-head">
+          <span>通知</span>
+          <% if (unread > 0) { %>
+            <form method="post" action="/app/notifications/read-all">
+              <input type="hidden" name="_csrf" value="<%= csrf %>">
+              <input type="hidden" name="_back" value="<%= currentPath %>">
+              <button class="link-btn" type="submit">全部已读</button>
+            </form>
+          <% } %>
+        </div>
+        <% if (!topNotifications || !topNotifications.length) { %>
+          <div class="tb-empty">暂无通知</div>
+        <% } %>
+        <% (topNotifications || []).forEach(function (n) { %>
+          <form method="post" action="/app/notifications/<%= n.id %>/open" class="notif-item-form">
+            <input type="hidden" name="_csrf" value="<%= csrf %>">
+            <input type="hidden" name="_back" value="<%= currentPath %>">
+            <button class="notif-item <%= n.read_at ? '' : 'unread' %>" type="submit">
+              <span class="notif-title"><%= n.title %></span>
+              <% if (n.body) { %><span class="notif-body"><%= n.body %></span><% } %>
+              <span class="notif-time"><%= n.created_at ? String(n.created_at).replace('T', ' ').slice(0, 16) : '' %></span>
+            </button>
+          </form>
+        <% }) %>
+      </div>
+    </div>
+    <span class="tb-role" title="当前身份与数据范围"><%= roleText %></span>
+    <div class="tb-pop">
+      <button class="tb-avatar" type="button" data-pop-toggle="user-menu" aria-haspopup="true" aria-expanded="false" title="账号菜单（<%= user.name %>）" aria-label="账号菜单">
+        <%= (user.name || '我').slice(0, 1) %>
+      </button>
+      <div class="tb-menu user-menu" id="user-menu" hidden>
+        <div class="tb-menu-head tb-menu-user">
+          <span><%= user.name %></span>
+          <span class="tb-menu-mail"><%= user.email %></span>
+        </div>
+        <a class="tb-menu-item" href="/app/me">个人设置</a>
+        <form method="post" action="/logout">
+          <input type="hidden" name="_csrf" value="<%= csrf %>">
+          <button class="tb-menu-item" type="submit">退出登录</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</header>

@@ -1,0 +1,58 @@
+<div class="page">
+  <header class="page-head">
+    <div>
+      <div class="page-kicker">
+        <span class="page-ic"><%- icons.settings %></span>
+        <span>账号</span>
+      </div>
+      <h1>个人设置</h1>
+      <p class="page-sub">查看账号资料、修改登录密码；主题可在右上角圆形按钮切换（自动记住）。</p>
+    </div>
+  </header>
+
+  <div class="me-grid">
+    <section class="card">
+      <div class="panel-head"><span class="panel-title">账号资料</span></div>
+      <div class="me-body">
+        <dl class="kv">
+          <dt>姓名</dt><dd><%= user.name %></dd>
+          <dt>邮箱</dt><dd><%= user.email %></dd>
+          <dt>角色与数据范围</dt><dd><%= roleText || '—' %></dd>
+          <dt>主题偏好</dt><dd>由右上角圆形按钮切换（本机记忆）</dd>
+        </dl>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="panel-head"><span class="panel-title">修改密码</span></div>
+      <div class="me-body">
+        <% if (pwError) { %>
+          <div class="auth-error" role="alert"><%= pwError %></div>
+        <% } %>
+        <form method="post" action="/app/me/password" class="me-form" autocomplete="off">
+          <input type="hidden" name="_csrf" value="<%= csrf %>">
+          <div class="field">
+            <label for="pw-current">当前密码</label>
+            <input id="pw-current" name="current_password" type="password" required autocomplete="current-password">
+          </div>
+          <div class="field">
+            <label for="pw-new">新密码</label>
+            <input id="pw-new" name="new_password" type="password" required minlength="8" autocomplete="new-password" placeholder="至少 8 位，需同时包含字母和数字">
+          </div>
+          <div class="field">
+            <label for="pw-confirm">确认新密码</label>
+            <input id="pw-confirm" name="confirm_password" type="password" required minlength="8" autocomplete="new-password">
+          </div>
+          <button class="btn btn-primary" type="submit">保存新密码</button>
+        </form>
+        <p class="auth-hint">改密成功后其他设备上的登录会失效，当前设备保持登录。</p>
+      </div>
+    </section>
+  </div>
+</div>
+<% if (typeof toast !== 'undefined' && toast) { %>
+  <div id="toast" class="toast" role="status"><%= toast %></div>
+<% } %>
+<% if (typeof err !== 'undefined' && err) { %>
+  <div id="toast" class="toast toast-err" role="alert"><%= err %></div>
+<% } %>

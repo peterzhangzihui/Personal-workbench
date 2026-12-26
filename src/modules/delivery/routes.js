@@ -8,7 +8,7 @@ const svc = require('./service');
 const router = express.Router();
 
 router.get('/delivery', gate('delivery'), requirePerm('delivery.session.read'), (req, res) => {
-  renderWithLayout(res, 'list', svc.deliveryPage(req.ctx));
+  renderWithLayout(res, 'list', svc.deliveryPage(req.ctx, req.query));
 });
 
 module.exports = router;

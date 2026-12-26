@@ -1,0 +1,22 @@
+<% if (pager) { %>
+<nav class="pager" aria-label="分页">
+  <% if (pager.prevHref) { %>
+    <a class="btn btn-ghost btn-sm" href="<%= pager.prevHref %>">上一页</a>
+  <% } else { %>
+    <span class="btn btn-ghost btn-sm is-disabled">上一页</span>
+  <% } %>
+  <% pager.items.forEach(function (it) { %>
+    <% if (it.gap) { %>
+      <span class="pager-gap">…</span>
+    <% } else { %>
+      <a class="pager-num <%= it.active ? 'on' : '' %>" href="<%= it.href %>"<%= it.active ? ' aria-current="page"' : '' %>><%= it.n %></a>
+    <% } %>
+  <% }) %>
+  <% if (pager.nextHref) { %>
+    <a class="btn btn-ghost btn-sm" href="<%= pager.nextHref %>">下一页</a>
+  <% } else { %>
+    <span class="btn btn-ghost btn-sm is-disabled">下一页</span>
+  <% } %>
+  <span class="toolbar-note">第 <%= pager.page %> / <%= pager.pages %> 页</span>
+</nav>
+<% } %>

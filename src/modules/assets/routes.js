@@ -8,7 +8,7 @@ const svc = require('./service');
 const router = express.Router();
 
 router.get('/assets', gate('assets'), requirePerm('assets.asset.read'), (req, res) => {
-  renderWithLayout(res, 'list', svc.assetsPage(req.ctx));
+  renderWithLayout(res, 'list', svc.assetsPage(req.ctx, req.query));
 });
 
 module.exports = router;

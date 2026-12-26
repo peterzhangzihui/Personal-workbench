@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="<%= csrf %>">
   <title><%= title %> · 个人工作台</title>
   <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/static/css/tokens.css">
@@ -17,7 +18,7 @@
       <span class="brand-mark" aria-hidden="true">AI</span>
       <div>
         <div class="brand-name">个人工作台</div>
-        <div class="brand-ver">v0.1 · B0 预览</div>
+        <div class="brand-ver">v0.1 · B1 预览</div>
       </div>
     </div>
     <nav class="nav" aria-label="主导航">
@@ -43,18 +44,23 @@
           <div class="who-name"><%= user.name %><span class="who-email"><%= user.email %></span></div>
           <div class="who-role"><%= roleText || '' %></div>
         </div>
-        <form method="post" action="/logout">
-          <input type="hidden" name="_csrf" value="<%= csrf %>">
-          <button class="btn btn-ghost btn-sm" type="submit">退出登录</button>
-        </form>
       <% } %>
     </div>
   </aside>
+  <div class="work">
+    <% if (user) { %>
+      <%- include('partials/topbar') %>
+    <% } %>
+    <main id="main" class="main">
+      <%- body %>
+    </main>
+  </div>
   <%- include('partials/theme-fab') %>
-  <main id="main" class="main">
-    <%- body %>
-  </main>
   <%- include('partials/drawer') %>
+  <% if (user) { %>
+    <%- include('partials/cmdk') %>
+    <script src="/static/js/topbar.js"></script>
+  <% } %>
   <script src="/static/js/app.js"></script>
 </body>
 </html>

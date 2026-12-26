@@ -1,0 +1,15 @@
+<form class="filter-bar" method="get" action="<%= filters.action %>" role="search">
+  <label class="f-label" for="f-q">关键词</label>
+  <input id="f-q" class="f-input" type="search" name="q" value="<%= filters.q %>" placeholder="搜索名称 / 编号 / 备注…" autocomplete="off">
+  <% (filters.selects || []).forEach(function (s) { %>
+    <label class="f-label" for="f-<%= s.name %>"><%= s.label %></label>
+    <select id="f-<%= s.name %>" class="f-select" name="<%= s.name %>">
+      <% s.options.forEach(function (o) { %>
+        <option value="<%= o.value %>" <%= String(o.value) === String(s.value) ? 'selected' : '' %>><%= o.label %></option>
+      <% }) %>
+    </select>
+  <% }) %>
+  <button class="btn btn-primary btn-sm" type="submit">筛选</button>
+  <a class="btn btn-ghost btn-sm" href="<%= filters.resetHref %>">重置</a>
+  <span class="toolbar-note">共 <%= total %> 条</span>
+</form>

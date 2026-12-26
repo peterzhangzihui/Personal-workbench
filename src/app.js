@@ -55,6 +55,10 @@ function createApp() {
     res.locals.currentPath = req.path;
     res.locals.icons = ICONS;
     res.locals.unread = req.user ? notify.unreadCount(req.user.id) : 0;
+    res.locals.topNotifications = req.user
+      ? db.all('SELECT id, type, title, body, link, read_at, created_at FROM notifications WHERE user_id = ? ORDER BY id DESC LIMIT 10', req.user.id)
+      : [];
+    res.locals.can = (code) => !!(req.ctx && req.ctx.perms.has(code));
     next();
   });
 
@@ -72,6 +76,7 @@ function createApp() {
 
   const appRouter = express.Router();
   appRouter.use(auth.requireLogin);
+  appRouter.use(require('./core/self-routes'));
   for (const name of WORKBENCH_MODULES) {
     appRouter.use(require('./modules/' + name + '/routes'));
   }

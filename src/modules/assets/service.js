@@ -3,9 +3,17 @@ const db = require('../../db/connection');
 const { scopeFilter } = require('../../core/scope');
 const ui = require('../../core/ui');
 
-function assetsPage(ctx) {
+function assetsPage(ctx, opts) {
   const sc = scopeFilter(ctx, 'asset', 'a');
-  const assets = db.all(`SELECT a.* FROM assets a WHERE a.deleted_at IS NULL AND ${sc.sql} ORDER BY a.id DESC`, ...sc.params);
+  const q = opts && opts.q ? String(opts.q).trim().slice(0, 80) : '';
+  const where = ['a.deleted_at IS NULL', sc.sql];
+  const params = [...sc.params];
+  if (q) {
+    const lp = ui.likeParam(q);
+    where.push("(a.name LIKE ? ESCAPE '\\' OR a.tags_json LIKE ? ESCAPE '\\')");
+    params.push(lp, lp);
+  }
+  const assets = db.all(`SELECT a.* FROM assets a WHERE ${where.join(' AND ')} ORDER BY a.id DESC`, ...params);
   const rows = assets.map((a) => {
     const tags = ui.parseJson(a.tags_json, []);
     const links = db.all(
