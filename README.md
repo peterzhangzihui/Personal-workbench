@@ -64,6 +64,20 @@
 | S5.2 | 埋点与迭代看板 | 未开始 | |
 | S5.3 | 季度复盘与模块开关演练 | 未开始 | |
 
+## 版本管理与跨电脑继续开发（git）
+
+- 本目录已是 git 仓库（分支 `main`），每次完成一步或一次文档修改就提交一次：`feat(S1.2): 用户登录与会话` / `docs: …`。
+- 换电脑继续：`git clone` → `npm install`（有代码后）→ 复制 `.env.example` 为 `.env` 填值 → `npm run migrate` → `npm start`；文档改动直接看 `docs/`。
+- 推送到 GitHub（首次）：
+
+```bash
+git remote add origin git@github.com:<账号>/<仓库名>.git
+git push -u origin main
+```
+
+- 进版本库：文档、代码、迁移、测试、阅读版 HTML；**不进版本库**：`.env`、`data/*.db`、`storage/uploads/`、`backups/`、`node_modules/`（见 `.gitignore`）。数据库换机靠备份文件（`docs/09` §七 §十）。
+- 数据库与上传目录**不要靠 git 同步**；新电脑上要么 `npm run migrate && npm run seed` 起空库，要么放入最新备份的 `data/workbench.db`。
+
 ## 目录（开发开始后按 docs/09 建）
 
 ```
