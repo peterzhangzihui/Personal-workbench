@@ -286,7 +286,7 @@ function seedDemo() {
     ['hero', '让 AI 在企业里真正落地', '面向一线员工、中层管理者与高层管理者的 AI 实战培训：讲得清、练得会、用得上。', 1],
     ['stats', '', '40+|服务企业客户\n120+|交付场次\n4.8|平均满意度（5 分制）\n3000+|覆盖学员', 2],
     ['about', '关于讲师', '对外简介占位：由主理人本人按对外口径补充（此处不代写个人履历）。', 3],
-    ['contact', '联系与预约', '预约表单与联系方式将在 B3 接入；当前可先看课程与案例。', 4],
+    ['contact', '联系与预约', '欢迎预约一次需求沟通：填写表单后通常在 1 个工作日内回复；也可先浏览课程、案例与学员评价。', 4],
     ['footer', '', '© 个人工作台 · 对外门户（演示数据，仅用于内部预览）', 5],
   ].forEach(([key, title, content, order]) => {
     db.run('INSERT INTO portal_sections(key, title, content_md, publish_state, sort_order, updated_at) VALUES (?,?,?,?,?,?)',

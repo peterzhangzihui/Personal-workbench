@@ -1,0 +1,33 @@
+<div class="page">
+  <header class="page-head">
+    <div>
+      <div class="page-kicker">
+        <span class="page-code"><%= moduleCode %></span>
+        <span class="page-ic"><%- icons[headerIcon] || icons.globe %></span>
+        <span>模块</span>
+      </div>
+      <h1><%= title %></h1>
+      <% if (subtitle) { %><p class="page-sub"><%= subtitle %></p><% } %>
+    </div>
+    <div class="page-actions">
+      <a class="btn btn-ghost" href="/book" target="_blank" rel="noopener">打开预约页 ↗</a>
+    </div>
+  </header>
+
+  <% if (tabs && tabs.length) { %>
+    <nav class="tabs" aria-label="模块视图">
+      <% tabs.forEach(function (t) { %>
+        <a class="tab <%= t.active ? 'active' : '' %>" href="<%= t.href %>"<%= t.external ? ' target="_blank" rel="noopener"' : '' %>><%= t.label %></a>
+      <% }) %>
+    </nav>
+  <% } %>
+
+  <%- include('partials/filter-bar') %>
+  <%- include('partials/rows-table') %>
+</div>
+<% if (typeof toast !== 'undefined' && toast) { %>
+  <div id="toast" class="toast" role="status"><%= toast %></div>
+<% } %>
+<% if (typeof err !== 'undefined' && err) { %>
+  <div id="toast" class="toast toast-err" role="alert"><%= err %></div>
+<% } %>
