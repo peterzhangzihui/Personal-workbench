@@ -68,6 +68,7 @@ let maxShare = 0;
 let maxView = 0;
 let maxAudit = 0;
 let maxNotif = 0;
+let maxEvents = 0;
 
 before(async () => {
   const app = createApp();
@@ -79,6 +80,7 @@ before(async () => {
   maxView = Number(db.get('SELECT COALESCE(MAX(id), 0) AS n FROM share_views').n);
   maxAudit = Number(db.get('SELECT COALESCE(MAX(id), 0) AS n FROM audit_logs').n);
   maxNotif = Number(db.get('SELECT COALESCE(MAX(id), 0) AS n FROM notifications').n);
+  maxEvents = Number(db.get('SELECT COALESCE(MAX(id), 0) AS n FROM events').n);
 });
 
 after(async () => {
@@ -86,6 +88,7 @@ after(async () => {
   db.run('DELETE FROM share_links WHERE id > ?', maxShare);
   db.run('DELETE FROM audit_logs WHERE id > ?', maxAudit);
   db.run('DELETE FROM notifications WHERE id > ?', maxNotif);
+  db.run('DELETE FROM events WHERE id > ?', maxEvents);
   await new Promise((resolve) => server.close(resolve));
   db.close();
 });

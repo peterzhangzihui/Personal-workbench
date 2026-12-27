@@ -7,6 +7,7 @@ const express = require('express');
 const db = require('../../db/connection');
 const ui = require('../../core/ui');
 const { ICONS } = require('../../core/icons');
+const events = require('../../core/events');
 const svc = require('./service');
 
 const router = express.Router();
@@ -29,12 +30,17 @@ function activeNav(pathname) {
 }
 
 function renderPortal(res, view, data, status) {
+  const req = res.req || {};
+  const track = [{ name: 'page_view', path: req.path || '/', ref: events.cleanRef(req.query && req.query.ref) }].concat(
+    data && Array.isArray(data.trackExtra) ? data.trackExtra : []
+  );
   const payload = Object.assign(
     {
       icons: ICONS,
-      nav: activeNav(res.req.path || '/'),
+      nav: activeNav(req.path || '/'),
       foot: svc.sectionPublic('footer'),
       contact: svc.sectionPublic('contact'),
+      track,
     },
     data
   );
@@ -114,6 +120,7 @@ router.get('/courses/:slug', (req, res) => {
     version: version || null,
     outline: version && version.outline_md ? String(version.outline_md).split('\n') : [],
     relatedCases,
+    trackExtra: [{ name: 'portal_course_view', path: '/courses/' + row.slug, meta: { course_slug: row.slug } }],
   });
 });
 
@@ -207,6 +214,27 @@ router.post('/api/public/inquiry', (req, res) => {
   }
   if (r.ok) return res.redirect(303, backWith({ ok: '1', course: courseSlug }));
   return res.redirect(303, backWith({ err: r.msg, course: courseSlug }));
+});
+
+/* -------------------- 埋点上报（匿名，docs/05 §十二） -------------------- */
+
+const eventBody = express.text({ type: ['text/plain', 'application/json'], limit: '10kb' });
+
+router.post('/api/public/event', eventBody, (req, res) => {
+  let body = req.body;
+  if (typeof body === 'string') {
+    try {
+      body = JSON.parse(body);
+    } catch (_e) {
+      body = null;
+    }
+  }
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return res.status(400).json({ ok: false, error: '上报内容格式不正确' });
+  }
+  const r = events.trackPublic(body, req.ip);
+  if (!r.ok) return res.status(r.code || 400).json({ ok: false, error: r.error });
+  return res.status(204).end();
 });
 
 module.exports = router;

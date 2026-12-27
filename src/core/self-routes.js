@@ -7,6 +7,7 @@ const { audit } = require('./audit');
 const { hashPassword, verifyPassword } = require('./auth');
 const accounts = require('./accounts');
 const { search } = require('./search');
+const events = require('./events');
 
 const router = express.Router();
 
@@ -18,7 +19,18 @@ function safeBack(v, fallback) {
 router.get('/search', (req, res) => {
   const kw = String((req.query && req.query.q) || '').trim();
   try {
-    res.json({ ok: true, q: kw, groups: kw ? search(req.ctx, kw) : [] });
+    const groups = kw ? search(req.ctx, kw) : [];
+    if (kw) {
+      const resultCount = groups.reduce((n, g) => n + (g && Array.isArray(g.items) ? g.items.length : 0), 0);
+      events.track({
+        name: 'search',
+        path: '/app/search',
+        userId: req.ctx.user.id,
+        ip: req.ip,
+        meta: { keyword_len: kw.length, result_count: resultCount },
+      });
+    }
+    res.json({ ok: true, q: kw, groups });
   } catch (err) {
     console.error('[search] failed:', err && err.message);
     res.status(500).json({ ok: false, error: '搜索失败，请稍后再试' });

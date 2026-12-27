@@ -70,7 +70,7 @@ before(async () => {
     server = app.listen(0, '127.0.0.1', resolve);
   });
   baseUrl = 'http://127.0.0.1:' + server.address().port;
-  for (const t of ['interactions', 'leads', 'inquiries', 'clients', 'deliveries', 'notifications', 'audit_logs']) {
+  for (const t of ['interactions', 'leads', 'inquiries', 'clients', 'deliveries', 'notifications', 'audit_logs', 'events']) {
     maxBefore[t] = maxId(t);
   }
 });
@@ -86,6 +86,7 @@ after(async () => {
     db.run('DELETE FROM deliveries WHERE id > ?', maxBefore.deliveries);
     db.run('DELETE FROM notifications WHERE id > ?', maxBefore.notifications);
     db.run('DELETE FROM audit_logs WHERE id > ?', maxBefore.audit_logs);
+    db.run('DELETE FROM events WHERE id > ?', maxBefore.events);
   } finally {
     await new Promise((resolve) => server.close(resolve));
     db.close();

@@ -11,6 +11,7 @@ const db = require('../../db/connection');
 const ui = require('../../core/ui');
 const shareCore = require('../../core/share');
 const { verifyCsrf } = require('../../core/csrf');
+const events = require('../../core/events');
 const { UPLOAD_ROOT } = require('../assets/service');
 
 const router = express.Router();
@@ -224,6 +225,13 @@ router.get('/s/:token', (req, res) => {
   const content = loadShareContent(share);
   if (!content) return renderError(res, 'unavailable');
   shareCore.recordView(share, req);
+  events.track({
+    name: 'share_view',
+    path: '/s/[token]',
+    ref: events.cleanRef(req.query && req.query.ref),
+    ip: req.ip,
+    meta: { share_id: share.id, resource_type: share.resource_type },
+  });
   const view = {
     mode: 'content',
     title: content.title,

@@ -10,6 +10,7 @@ const { listDemoAccounts } = require('../src/core/demo-accounts');
 
 let server;
 let baseUrl;
+let eventsMaxBefore = 0;
 const tempUserIds = [];
 const tempNotifIds = [];
 
@@ -70,6 +71,7 @@ before(async () => {
     server = app.listen(0, '127.0.0.1', resolve);
   });
   baseUrl = 'http://127.0.0.1:' + server.address().port;
+  eventsMaxBefore = Number(db.get('SELECT COALESCE(MAX(id), 0) AS m FROM events').m);
 });
 
 after(async () => {
@@ -82,6 +84,7 @@ after(async () => {
       db.run("DELETE FROM audit_logs WHERE resource_type = 'user' AND resource_id = ?", String(id));
       db.run('DELETE FROM users WHERE id = ?', id);
     }
+    db.run('DELETE FROM events WHERE id > ?', eventsMaxBefore);
   } finally {
     await new Promise((resolve) => server.close(resolve));
     db.close();

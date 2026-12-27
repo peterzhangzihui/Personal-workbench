@@ -4,6 +4,7 @@ const db = require('../../db/connection');
 const ui = require('../../core/ui');
 const { audit } = require('../../core/audit');
 const { notify } = require('../../core/notify');
+const events = require('../../core/events');
 const coursesSvc = require('../courses/service');
 
 const LEVELS = [
@@ -224,6 +225,20 @@ function submitInquiry(body, meta) {
     { company, name, need, source_page: sourcePage, lead_id: leadId },
     m.ip
   );
+  let refVal = '';
+  if (utm) {
+    try {
+      refVal = JSON.parse(utm).ref || '';
+    } catch (_e) {
+      refVal = '';
+    }
+  }
+  events.track({
+    name: 'inquiry_submit',
+    path: sourcePage,
+    ref: refVal,
+    meta: { inquiry_id: inquiryId, lead_id: leadId },
+  });
   try {
     notify(
       owner.id,

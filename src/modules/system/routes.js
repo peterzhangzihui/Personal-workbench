@@ -5,15 +5,30 @@ const modules = require('../../core/modules');
 const { requireOwner } = require('../../core/rbac');
 const { verifyCsrf } = require('../../core/csrf');
 const { audit } = require('../../core/audit');
+const events = require('../../core/events');
 const { renderWithLayout } = require('../../core/render');
 const ui = require('../../core/ui');
 const svc = require('./service');
 const backupCore = require('../../core/backup');
 const usersSvc = require('./users-service');
+const insightsSvc = require('./insights-service');
+const exportCore = require('../../core/export');
 
 const router = express.Router();
 
+// eslint-disable-next-line no-unused-vars
 router.get('/', requireOwner, (req, res) => res.redirect('/admin/modules'));
+
+/* -------------------- 迭代看板（S5.2，仅 owner） -------------------- */
+
+router.get('/insights', modules.gate('system'), requireOwner, (req, res) => {
+  renderWithLayout(res, 'admin-insights', insightsSvc.insightsPage(req.ctx, { days: req.query.days }));
+});
+
+router.get('/insights/export.csv', modules.gate('system'), requireOwner, (req, res) => {
+  const r = insightsSvc.insightsCsv(req.query.days);
+  return exportCore.sendCsv(res, r.filename, r.csv);
+});
 
 router.get('/modules', modules.gate('system'), requireOwner, (req, res) => {
   renderWithLayout(res, 'module-admin', svc.modulesAdminPage(req.ctx, { toast: req.query.toast }));
@@ -50,6 +65,13 @@ router.post('/modules/:id/state', verifyCsrf, modules.gate('system'), requireOwn
         new Date().toISOString()
       );
       audit(req.ctx, 'module.state.change', 'module', id, { state: from }, { state: next }, req.ip);
+    });
+    events.track({
+      name: 'module_toggle',
+      path: '/admin/modules',
+      userId: req.ctx.user.id,
+      ip: req.ip,
+      meta: { module_id: id, from, to: next },
     });
   } catch (err) {
     console.error('[system] module state change failed:', err);

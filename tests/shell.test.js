@@ -8,6 +8,7 @@ const db = require('../src/db/connection');
 
 let server;
 let baseUrl;
+let eventsMaxBefore = 0;
 
 const OWNER_EMAIL = process.env.OWNER_EMAIL || 'owner@example.com';
 const OWNER_PASSWORD = process.env.OWNER_INIT_PASSWORD || 'Workbench@2026';
@@ -62,9 +63,11 @@ before(async () => {
     server = app.listen(0, '127.0.0.1', resolve);
   });
   baseUrl = 'http://127.0.0.1:' + server.address().port;
+  eventsMaxBefore = Number(db.get('SELECT COALESCE(MAX(id), 0) AS m FROM events').m);
 });
 
 after(async () => {
+  db.run('DELETE FROM events WHERE id > ?', eventsMaxBefore);
   await new Promise((resolve) => server.close(resolve));
   db.close();
 });

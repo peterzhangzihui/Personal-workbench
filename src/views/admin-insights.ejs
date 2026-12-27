@@ -1,0 +1,139 @@
+<div class="page">
+  <header class="page-head">
+    <div>
+      <%- include('partials/page-kicker') %>
+      <h1><%= title %></h1>
+      <p class="page-sub"><%= subtitle %></p>
+    </div>
+    <div class="page-actions">
+      <a class="btn btn-ghost" href="<%= exportHref %>">导出 CSV</a>
+    </div>
+  </header>
+
+  <nav class="tabs admin-tabs" aria-label="系统管理视图">
+    <% (adminTabs || []).forEach(function (t) { %>
+      <a class="tab <%= t.active ? 'active' : '' %>" href="<%= t.href %>"><%= t.label %></a>
+    <% }) %>
+  </nav>
+
+  <section class="card ins-range" aria-label="时间窗口">
+    <div class="ins-range-row">
+      <% dayTabs.forEach(function (d) { %>
+        <a class="btn btn-sm <%= d.active ? 'btn-primary' : 'btn-ghost' %>" href="<%= d.href %>"<%= d.active ? ' aria-current="true"' : '' %>><%= d.label %></a>
+      <% }) %>
+      <span class="ins-range-note">窗口：<%= sinceText %> ~ <%= nowText %> · 窗口内事件 <b><%= totalEvents %></b> 条</span>
+    </div>
+  </section>
+
+  <section class="stats ins-stats" aria-label="核心指标">
+    <% summary.forEach(function (c) { %>
+      <div class="card stat <%= c.key === 'inquiry_rate' ? 'k-success' : (c.key === 'share_view' ? 'k-cyan' : '') %>" data-metric="<%= c.key %>" data-value="<%= c.value %>">
+        <div class="stat-label"><%= c.label %></div>
+        <div class="stat-value"><%= c.value %></div>
+        <div class="stat-note"><%= c.note %></div>
+      </div>
+    <% }) %>
+  </section>
+
+  <% if (!hasData) { %>
+    <div class="empty">
+      <h3>窗口内还没有埋点数据</h3>
+      <p>打开门户页面或课程详情、提交一次留资、访问分享链接后，这里会自动出现数字；也可以直接向 POST /api/public/event 上报 page_view（须在白名单内）。</p>
+    </div>
+  <% } else { %>
+    <div class="grid-2 ins-grid">
+      <section class="card ins-panel" aria-label="各课程详情浏览">
+        <div class="panel-head">
+          <span class="panel-title">各课程详情浏览 Top</span>
+          <span class="toolbar-note">portal_course_view · 按 course_slug 聚合</span>
+        </div>
+        <% if (!courseTop.length) { %>
+          <div class="ins-empty">窗口内还没有课程详情浏览事件。打开门户的任意课程详情页即可上报。</div>
+        <% } else { %>
+          <div class="ins-bars">
+            <% courseTop.forEach(function (x) { %>
+              <div class="rbar-row">
+                <div class="rbar-head">
+                  <span class="rbar-label"><%= x.label %></span>
+                  <span class="rbar-val"><%= x.count %> 次</span>
+                </div>
+                <div class="rbar-track"><div class="rbar-fill" style="width: <%= x.pct %>%"></div></div>
+                <div class="ins-sub"><%= x.sub %></div>
+              </div>
+            <% }) %>
+          </div>
+        <% } %>
+      </section>
+
+      <section class="card ins-panel" aria-label="来源 ref 分布">
+        <div class="panel-head">
+          <span class="panel-title">来源 ref 分布</span>
+          <span class="toolbar-note">page_view · 按地址栏 ?ref= 统计</span>
+        </div>
+        <% if (!refTop.length) { %>
+          <div class="ins-empty">窗口内还没有来源数据。带 ?ref=渠道 打开门户链接即可归因。</div>
+        <% } else { %>
+          <div class="ins-bars">
+            <% refTop.forEach(function (x) { %>
+              <div class="rbar-row">
+                <div class="rbar-head">
+                  <span class="rbar-label"><%= x.label %></span>
+                  <span class="rbar-val"><%= x.count %> 次</span>
+                </div>
+                <div class="rbar-track"><div class="rbar-fill" style="width: <%= x.pct %>%"></div></div>
+              </div>
+            <% }) %>
+          </div>
+        <% } %>
+      </section>
+
+      <section class="card ins-panel" aria-label="分享访问 Top">
+        <div class="panel-head">
+          <span class="panel-title">分享访问 Top</span>
+          <span class="toolbar-note">share_view · 按 share_id 聚合</span>
+        </div>
+        <% if (!shareTop.length) { %>
+          <div class="ins-empty">窗口内还没有分享链接访问。把受控分享链接发出去并被打开后会出现在这里。</div>
+        <% } else { %>
+          <div class="ins-bars">
+            <% shareTop.forEach(function (x) { %>
+              <div class="rbar-row">
+                <div class="rbar-head">
+                  <span class="rbar-label"><%= x.label %></span>
+                  <span class="rbar-val"><%= x.count %> 次</span>
+                </div>
+                <div class="rbar-track"><div class="rbar-fill" style="width: <%= x.pct %>%"></div></div>
+              </div>
+            <% }) %>
+          </div>
+        <% } %>
+      </section>
+
+      <section class="card ins-panel" aria-label="最近事件">
+        <div class="panel-head">
+          <span class="panel-title">最近上报（最新 12 条）</span>
+          <span class="toolbar-note">不存关键词原文；IP 只存哈希</span>
+        </div>
+        <div class="table-wrap ins-table">
+          <table class="table">
+            <thead>
+              <tr><th scope="col">时间</th><th scope="col">事件</th><th scope="col">路径</th><th scope="col">ref</th><th scope="col">访客</th><th scope="col">meta</th></tr>
+            </thead>
+            <tbody>
+              <% recent.forEach(function (e) { %>
+                <tr>
+                  <td><%= e.timeText %></td>
+                  <td><b><%= e.label %></b><div class="ins-meta"><%= e.name %></div></td>
+                  <td class="ins-mono"><%= e.path %></td>
+                  <td class="ins-mono"><%= e.ref %></td>
+                  <td class="ins-mono"><%= e.anonText %></td>
+                  <td class="ins-meta"><%= e.metaText %></td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  <% } %>
+</div>

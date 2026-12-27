@@ -16,7 +16,7 @@ let baseUrl;
 const createdCourseIds = [];
 const createdAssetIds = [];
 const createdFiles = [];
-const maxBefore = { share: 0, audit: 0, notification: 0 };
+const maxBefore = { share: 0, audit: 0, notification: 0, events: 0 };
 
 class Client {
   constructor() {
@@ -90,6 +90,7 @@ before(async () => {
   maxBefore.share = Number(db.get('SELECT COALESCE(MAX(id), 0) AS m FROM share_links').m);
   maxBefore.audit = Number(db.get('SELECT COALESCE(MAX(id), 0) AS m FROM audit_logs').m);
   maxBefore.notification = Number(db.get('SELECT COALESCE(MAX(id), 0) AS m FROM notifications').m);
+  maxBefore.events = Number(db.get('SELECT COALESCE(MAX(id), 0) AS m FROM events').m);
 });
 
 after(async () => {
@@ -107,6 +108,7 @@ after(async () => {
     }
     db.run("DELETE FROM notifications WHERE id > ? AND type = 'share_view'", maxBefore.notification);
     db.run('DELETE FROM audit_logs WHERE id > ?', maxBefore.audit);
+    db.run('DELETE FROM events WHERE id > ?', maxBefore.events);
   } finally {
     await new Promise((resolve) => server.close(resolve));
     db.close();

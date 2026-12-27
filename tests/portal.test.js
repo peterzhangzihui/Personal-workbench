@@ -15,6 +15,7 @@ const createdNotificationIds = [];
 const createdCourseIds = [];
 const createdCaseIds = [];
 const auditMaxBefore = { v: 0 };
+let eventsMaxBefore = 0;
 
 class Client {
   constructor() {
@@ -85,6 +86,7 @@ before(async () => {
   });
   baseUrl = 'http://127.0.0.1:' + server.address().port;
   auditMaxBefore.v = Number(db.get('SELECT COALESCE(MAX(id), 0) AS m FROM audit_logs').m);
+  eventsMaxBefore = Number(db.get('SELECT COALESCE(MAX(id), 0) AS m FROM events').m);
 });
 
 after(async () => {
@@ -109,6 +111,7 @@ after(async () => {
       db.run('DELETE FROM cases WHERE id = ?', id);
     }
     db.run('DELETE FROM audit_logs WHERE id > ?', auditMaxBefore.v);
+    db.run('DELETE FROM events WHERE id > ?', eventsMaxBefore);
   } finally {
     await new Promise((resolve) => server.close(resolve));
     db.close();

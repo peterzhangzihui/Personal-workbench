@@ -150,4 +150,4 @@ function parseCsv(text) {
   return rows;
 }
 
-module.exports = { toCsv, sendCsv, parseCsv, exportClients, exportLeads, exportCourses, exportDeliveries, exportAssets };
+module.exports = { toCsv, sendCsv, stamp, parseCsv, exportClients, exportLeads, exportCourses, exportDeliveries, exportAssets };

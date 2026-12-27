@@ -79,6 +79,7 @@ function ADMIN_TABS(activeHref) {
     { label: '备份恢复', href: '/admin/backup', active: activeHref === '/admin/backup' },
     { label: '数据存储', href: '/admin/data', active: activeHref === '/admin/data' },
     { label: '分享链接', href: '/admin/shares', active: activeHref === '/admin/shares' },
+    { label: '迭代看板', href: '/admin/insights', active: activeHref === '/admin/insights' },
   ];
 }
 
@@ -169,6 +170,12 @@ const TABLE_GROUPS = [
       share_views: '分享链接访问记录',
       notes: '知识库笔记',
       ai_runs: 'AI 调用留痕',
+    },
+  },
+  {
+    name: '埋点与运营（S5.2）',
+    tables: {
+      events: '埋点事件（门户访问 / 课程浏览 / 留资 / 分享 / 模块开关 / 搜索；不存关键词原文与明文 IP）',
     },
   },
 ];

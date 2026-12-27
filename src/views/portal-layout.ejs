@@ -38,5 +38,9 @@
       </div>
     </div>
   </footer>
+  <% if (typeof track !== 'undefined' && track && track.length) { %>
+    <script>window.__WB_TRACK = <%- JSON.stringify(track) %>;</script>
+    <script src="/static/js/track.js" defer></script>
+  <% } %>
 </body>
 </html>
