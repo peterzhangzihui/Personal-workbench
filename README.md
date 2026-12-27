@@ -5,7 +5,7 @@
 ## 当前状态
 
 - 阶段：P4 经营智能完成（2026-12-27）；**交付方式为批次制（B0–B6）：先看整体，再逐批补齐；每批做完停下等你审核**。
-- 当前批次：**B5 已完成，待审核**（tag `v0.4-p4`；经营财务（合同 / 回款 / 成本 / 场次毛利 / 经营报表与 CSV 导出）、知识库（`notes_fts` FTS5 trigram 全文检索 + 笔记增删改查与角色权限）、AI 助手（OpenAI 兼容客户端 + 白名单检索 + 课纲初稿落草稿 / 复盘摘要 / 问答 + `ai_runs` 留痕）全部落地）。评审说明见 `docs/评审记录-B5.md`，验收记录见 `docs/验收记录-P4.md`，截图在 `docs/b5-截图/`。
+- 当前批次：**B5 已完成，待审核**（tag `v0.4-p4`；经营财务（合同 / 回款 / 成本 / 场次毛利 / 经营报表与 CSV 导出）、知识库（`notes_fts` FTS5 trigram 全文检索 + 笔记增删改查与角色权限）、AI 助手（OpenAI 兼容客户端 + 白名单检索 + 课纲初稿落草稿 / 复盘摘要 / 问答 + `ai_runs` 留痕；未配置模型时页签保留并标注「未配置」、页面给配置说明）全部落地）。评审说明见 `docs/评审记录-B5.md`，验收记录见 `docs/验收记录-P4.md`，截图在 `docs/b5-截图/`。
 - 技术路线：轻量 Node + SQLite 单体（实际落地：Node 24 内置 `node:sqlite`，不装 better-sqlite3；见 `docs/09` §二）。
 - 怎么跑起来：`npm install` → 复制 `.env.example` 为 `.env` 填值 → `npm run migrate && npm run seed && npm run seed:demo` → `npm start` → 打开 `http://localhost:3000`；登录页下方有「演示账号」面板，点一下自动填入邮箱与密码。
 - 自查数据：`npm run db:stats`（打印库路径、49 张表行数——43 张业务表 + 6 张 `notes_fts*` FTS5 索引表、迁移、账号与角色权限数）；或 owner 登录后打开 `http://localhost:3000/admin/data` 直接在页面上看库路径、表清单与每张表真实记录（敏感列已隐藏；FTS5 技术表不列入）；账号清单见 `演示账号-说明.md`。
