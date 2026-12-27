@@ -1,0 +1,89 @@
+<div class="page">
+  <header class="page-head">
+    <div>
+      <%- include('partials/page-kicker') %>
+      <h1><%= title %></h1>
+      <% if (subtitle) { %><p class="page-sub"><%= subtitle %></p><% } %>
+    </div>
+    <div class="page-actions">
+      <% if (canWrite) { %>
+        <a class="btn btn-primary" href="/app/knowledge/notes/new">新建笔记</a>
+      <% } %>
+    </div>
+  </header>
+
+  <% if (tabs && tabs.length) { %>
+    <nav class="tabs" aria-label="模块视图">
+      <% tabs.forEach(function (t) { %>
+        <a class="tab <%= t.active ? 'active' : '' %>" href="<%= t.href %>"><%= t.label %></a>
+      <% }) %>
+    </nav>
+  <% } %>
+
+  <form class="filter-bar kb-search" method="get" action="<%= search.action %>" role="search">
+    <label class="f-label" for="f-q">关键词</label>
+    <input id="f-q" class="f-input kb-q" type="search" name="q" value="<%= search.q %>" placeholder="搜索标题 / 正文 / 分类 / 标签…" autocomplete="off">
+    <label class="f-label" for="f-category">分类</label>
+    <select id="f-category" class="f-select" name="category">
+      <option value="">全部分类</option>
+      <% search.categories.forEach(function (c) { %>
+        <option value="<%= c %>" <%= c === search.category ? 'selected' : '' %>><%= c %></option>
+      <% }) %>
+    </select>
+    <label class="f-label" for="f-visibility">可见性</label>
+    <select id="f-visibility" class="f-select" name="visibility">
+      <option value="">全部</option>
+      <% search.visibilityOptions.forEach(function (v) { %>
+        <option value="<%= v.value %>" <%= v.value === search.visibility ? 'selected' : '' %>><%= v.label %></option>
+      <% }) %>
+    </select>
+    <label class="f-label" for="f-tag">标签</label>
+    <select id="f-tag" class="f-select" name="tag">
+      <option value="">全部标签</option>
+      <% search.tags.forEach(function (t) { %>
+        <option value="<%= t %>" <%= t === search.tag ? 'selected' : '' %>><%= t %></option>
+      <% }) %>
+    </select>
+    <button class="btn btn-primary btn-sm" type="submit">搜索</button>
+    <a class="btn btn-ghost btn-sm" href="<%= search.resetHref %>">重置</a>
+    <span class="toolbar-note">共 <%= total %> 篇<% if (search.modeText) { %> · <%= search.modeText %><% } %></span>
+  </form>
+
+  <% if (!rows || !rows.length) { %>
+    <div class="empty">
+      <h3><%= (empty && empty.title) || '暂无数据' %></h3>
+      <p><%= (empty && empty.hint) || '这里还没有记录。' %></p>
+      <% if (empty && empty.filtered) { %>
+        <div class="empty-actions"><a class="btn btn-primary btn-sm" href="<%= search.resetHref %>">清空筛选</a></div>
+      <% } %>
+    </div>
+  <% } else { %>
+    <div class="table-wrap">
+      <table class="table kb-table">
+        <thead>
+          <tr>
+            <% columns.forEach(function (c) { %><th scope="col"><%= c %></th><% }) %>
+          </tr>
+        </thead>
+        <tbody>
+          <% rows.forEach(function (r) { %>
+            <tr data-detail="<%= JSON.stringify(r.detail) %>">
+              <td><a class="kb-title-link" href="<%= r.href %>"><%= r.cells[0] %></a></td>
+              <td><%= r.cells[1] %></td>
+              <td><span class="badge <%= r.cells[2].kind %>"><%= r.cells[2].text %></span></td>
+              <td><%= r.cells[3] %></td>
+              <td><%= r.cells[4] %></td>
+              <td><a class="btn btn-ghost btn-sm" href="<%= r.href %>"><%= r.editable ? '编辑' : '查看' %></a></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</div>
+<% if (typeof toast !== 'undefined' && toast) { %>
+  <div id="toast" class="toast" role="status"><%= toast %></div>
+<% } %>
+<% if (typeof err !== 'undefined' && err) { %>
+  <div id="toast" class="toast toast-err" role="alert"><%= err %></div>
+<% } %>

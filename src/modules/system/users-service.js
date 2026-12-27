@@ -9,7 +9,7 @@ const { ROLE_LABELS } = require('../../core/rbac');
 const INVITE_ROLES = ['ops', 'editor', 'client', 'student'];
 const STATUS_LABELS = { active: '正常', invited: '待激活', disabled: '已停用' };
 const STATUS_BADGES = { active: 'ok', invited: 'warn', disabled: 'danger' };
-const ASSIGN_TYPES = { client: '客户', delivery: '场次', course: '课程', asset: '资产' };
+const ASSIGN_TYPES = { client: '客户', delivery: '场次', course: '课程', asset: '资产', note: '笔记' };
 
 function S(v, max) {
   return String(v === undefined || v === null ? '' : v).trim().slice(0, max || 200);
@@ -25,6 +25,7 @@ function resourceName(type, id) {
     delivery: ['deliveries', 'title'],
     course: ['courses', 'title'],
     asset: ['assets', 'name'],
+    note: ['notes', 'title'],
   };
   const [table, col] = map[type] || [];
   if (!table) return null;
@@ -42,6 +43,7 @@ function resourceOptions() {
     delivery: pick('deliveries', 'title'),
     course: pick('courses', 'title'),
     asset: pick('assets', 'name'),
+    note: pick('notes', 'title'),
   };
 }
 

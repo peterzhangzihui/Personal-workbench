@@ -90,7 +90,13 @@ function scopeFilter(ctx, type, alias = 't') {
       return { sql: '1 = 0', params: [] };
     }
     case 'note': {
-      if (has('ops') || has('editor')) return { sql: `${t}.visibility = 'internal'`, params: [] };
+      if (has('ops')) return { sql: `${t}.visibility = 'internal'`, params: [] };
+      if (has('editor')) {
+        return {
+          sql: `${t}.visibility = 'internal' AND (${t}.created_by = ? OR EXISTS (SELECT 1 FROM assignments asg WHERE asg.user_id = ? AND asg.resource_type = 'note' AND asg.resource_id = ${t}.id))`,
+          params: [uid, uid],
+        };
+      }
       return { sql: '1 = 0', params: [] };
     }
     case 'contract':

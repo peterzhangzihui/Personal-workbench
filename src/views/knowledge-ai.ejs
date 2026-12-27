@@ -1,0 +1,154 @@
+<div class="page">
+  <header class="page-head">
+    <div>
+      <%- include('partials/page-kicker') %>
+      <h1><%= title %></h1>
+      <% if (subtitle) { %><p class="page-sub"><%= subtitle %></p><% } %>
+    </div>
+    <div class="page-actions">
+      <a class="btn btn-ghost" href="/app/knowledge">返回笔记列表</a>
+    </div>
+  </header>
+
+  <% if (tabs && tabs.length) { %>
+    <nav class="tabs" aria-label="模块视图">
+      <% tabs.forEach(function (t) { %>
+        <a class="tab <%= t.active ? 'active' : '' %>" href="<%= t.href %>"><%= t.label %></a>
+      <% }) %>
+    </nav>
+  <% } %>
+
+  <% if (!configured) { %>
+    <div class="empty ai-empty">
+      <h3>未配置 AI 助手</h3>
+      <p>在项目根目录的 <code>.env</code> 中填写 <code>AI_BASE_URL</code>、<code>AI_API_KEY</code>、<code>AI_MODEL</code> 后重启服务，即可在此使用课纲初稿、复盘摘要与问答。未配置时不发起任何网络请求，入口在笔记列表页隐藏。</p>
+    </div>
+  <% } else { %>
+    <div class="grid-2 ai-grid">
+      <section class="card ai-card">
+        <div class="panel-head">
+          <span class="panel-title">课纲初稿</span>
+          <span class="toolbar-note">生成结果保存为课程草稿版本（不自动设为当前）</span>
+        </div>
+        <% if (!courses || !courses.length) { %>
+          <p class="ai-note">暂无可选课程，请先在「课程库」建立课程。</p>
+        <% } else { %>
+          <form method="post" action="/app/knowledge/ai/outline" class="ai-form">
+            <input type="hidden" name="_csrf" value="<%= csrf %>">
+            <div class="kb-field">
+              <label class="df-label" for="ai-course">课程（必选）</label>
+              <select id="ai-course" class="df-input" name="course_id" required>
+                <option value="">选择一门课程…</option>
+                <% courses.forEach(function (c) { %>
+                  <option value="<%= c.value %>"><%= c.label %></option>
+                <% }) %>
+              </select>
+            </div>
+            <div class="kb-field">
+              <label class="df-label" for="ai-topic">主题方向（必填）</label>
+              <input id="ai-topic" class="df-input" type="text" name="topic" required maxlength="200" placeholder="如：面向中层管理者的 AI 复盘与决策">
+            </div>
+            <div class="kb-row">
+              <div class="kb-field">
+                <label class="df-label" for="ai-level">目标学员</label>
+                <select id="ai-level" class="df-input" name="level">
+                  <% levels.forEach(function (l) { %>
+                    <option value="<%= l.value %>" <%= l.value === 'middle' ? 'selected' : '' %>><%= l.label %></option>
+                  <% }) %>
+                </select>
+              </div>
+              <div class="kb-field">
+                <label class="df-label" for="ai-duration">课时（分钟）</label>
+                <input id="ai-duration" class="df-input" type="number" name="duration_min" min="30" max="10000" step="1" value="360" required>
+              </div>
+            </div>
+            <div class="ai-actions">
+              <button class="btn btn-primary" type="submit">生成课纲初稿</button>
+              <span class="ai-note">AI 草稿，需人工确认后再发布</span>
+            </div>
+          </form>
+        <% } %>
+      </section>
+
+      <section class="card ai-card">
+        <div class="panel-head">
+          <span class="panel-title">复盘摘要</span>
+          <span class="toolbar-note">结果只记入「最近生成」，不自动写入场次复盘字段</span>
+        </div>
+        <% if (!deliveries || !deliveries.length) { %>
+          <p class="ai-note">暂无可选交付场次，请先在「交付排期」建立场次。</p>
+        <% } else { %>
+          <form method="post" action="/app/knowledge/ai/summary" class="ai-form">
+            <input type="hidden" name="_csrf" value="<%= csrf %>">
+            <div class="kb-field">
+              <label class="df-label" for="ai-delivery">交付场次（必选）</label>
+              <select id="ai-delivery" class="df-input" name="delivery_id" required>
+                <option value="">选择一场交付…</option>
+                <% deliveries.forEach(function (d) { %>
+                  <option value="<%= d.value %>"><%= d.label %></option>
+                <% }) %>
+              </select>
+            </div>
+            <div class="kb-field">
+              <label class="df-label" for="ai-notes">补充要点（选填）</label>
+              <textarea id="ai-notes" class="df-input" name="notes" rows="5" maxlength="1000" placeholder="如：学员反馈互动环节最好；时间略紧；客户提到复购意向…"></textarea>
+            </div>
+            <div class="ai-actions">
+              <button class="btn btn-primary" type="submit">生成复盘摘要</button>
+              <span class="ai-note">AI 草稿，需人工确认</span>
+            </div>
+          </form>
+        <% } %>
+      </section>
+    </div>
+
+    <section class="card ai-card">
+      <div class="panel-head">
+        <span class="panel-title">问答</span>
+        <span class="toolbar-note">只基于课程 / 案例 / 学员反馈摘选 / 你可见的笔记作答</span>
+      </div>
+      <form method="post" action="/app/knowledge/ai/qa" class="ai-form">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <div class="kb-field">
+          <label class="df-label" for="ai-question">你的问题（必填）</label>
+          <textarea id="ai-question" class="df-input" name="question" rows="4" maxlength="500" required placeholder="如：现有课程里有哪些适合一线员工的破冰互动设计？"></textarea>
+        </div>
+        <div class="ai-actions">
+          <button class="btn btn-primary" type="submit">提问</button>
+          <span class="ai-note">回答会附上引用的素材来源</span>
+        </div>
+      </form>
+    </section>
+
+    <section class="card ai-runs">
+      <div class="panel-head">
+        <span class="panel-title">最近生成</span>
+        <span class="toolbar-note">最近 <%= runs.length %> 条 · 均为 AI 草稿，需人工确认</span>
+      </div>
+      <% if (!runs || !runs.length) { %>
+        <div class="ai-warn">还没有生成记录。使用上方任一功能后，结果会显示在这里，同时写入 ai_runs 留痕。</div>
+      <% } else { %>
+        <% runs.forEach(function (r) { %>
+          <div class="ai-run">
+            <div class="ai-run-head">
+              <span class="badge"><%= r.kindLabel %></span>
+              <span>模型：<%= r.model %></span>
+              <span>操作人：<%= r.userName %></span>
+              <span>时间：<%= r.createdText %></span>
+              <span>#<%= r.id %></span>
+            </div>
+            <div class="ai-cite"><%= r.inputText %></div>
+            <pre class="ai-run-out"><%= r.outputText %></pre>
+            <div class="ai-note">AI 草稿，需人工确认</div>
+          </div>
+        <% }) %>
+      <% } %>
+    </section>
+  <% } %>
+</div>
+<% if (typeof toast !== 'undefined' && toast) { %>
+  <div id="toast" class="toast" role="status"><%= toast %></div>
+<% } %>
+<% if (typeof err !== 'undefined' && err) { %>
+  <div id="toast" class="toast toast-err" role="alert"><%= err %></div>
+<% } %>

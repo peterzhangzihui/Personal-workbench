@@ -1,0 +1,114 @@
+<div class="page">
+  <header class="page-head">
+    <div>
+      <%- include('partials/page-kicker') %>
+      <h1><%= pageTitle %></h1>
+      <% if (pageSubtitle) { %><p class="page-sub"><%= pageSubtitle %></p><% } %>
+    </div>
+    <div class="page-actions">
+      <a class="btn btn-ghost" href="/app/knowledge">返回列表</a>
+    </div>
+  </header>
+
+  <% if (editable) { %>
+    <form class="card kb-form" method="post" action="<%= isNew ? '/app/knowledge/notes' : '/app/knowledge/notes/' + id %>">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <div class="kb-field">
+        <label class="df-label" for="kb-title">标题（必填）</label>
+        <input id="kb-title" class="df-input" type="text" name="title" value="<%= titleText %>" required maxlength="160" placeholder="如：复盘：某头部券商中层管理场">
+      </div>
+      <div class="kb-row">
+        <div class="kb-field">
+          <label class="df-label" for="kb-category">分类</label>
+          <input id="kb-category" class="df-input" type="text" name="category" value="<%= category %>" maxlength="40" placeholder="如：交付方法 / 场次复盘 / 常见问题">
+        </div>
+        <div class="kb-field">
+          <label class="df-label" for="kb-visibility">可见性</label>
+          <select id="kb-visibility" class="df-input" name="visibility">
+            <option value="internal" <%= visibility === 'internal' ? 'selected' : '' %>>内部（仅工作台内可见）</option>
+            <option value="public" <%= visibility === 'public' ? 'selected' : '' %>>公开（标记为可对外）</option>
+          </select>
+        </div>
+      </div>
+      <div class="kb-field">
+        <label class="df-label" for="kb-tags">标签</label>
+        <input id="kb-tags" class="df-input" type="text" name="tags" value="<%= tagsText %>" placeholder="用逗号或顿号分隔，最多 10 个，如：复盘、券商、中层">
+      </div>
+      <div class="kb-field">
+        <label class="df-label" for="kb-body">正文（纯文本，支持换行）</label>
+        <textarea id="kb-body" class="df-input kb-textarea" name="body_md" rows="18" maxlength="20000" placeholder="把方法论、模板、复盘或学员问答写在这里…"><%= body_md %></textarea>
+      </div>
+      <div class="kb-form-actions">
+        <button class="btn btn-primary" type="submit"><%= isNew ? '保存笔记' : '保存修改' %></button>
+      </div>
+    </form>
+  <% } else { %>
+    <section class="card kb-read">
+      <div class="panel-head">
+        <span class="panel-title">正文（只读）</span>
+        <span class="toolbar-note">当前账号对该笔记只有查看权限</span>
+      </div>
+      <pre class="kb-body"><%= body_md || '（空）' %></pre>
+    </section>
+  <% } %>
+
+  <% if (!isNew && (canDelete || (canAssign && assignableUsers.length))) { %>
+    <div class="grid-2 kb-ops">
+      <% if (canAssign) { %>
+        <section class="card kb-assign">
+          <div class="panel-head"><span class="panel-title">指派给协作者（主理人可见）</span></div>
+          <div class="kb-assign-body">
+            <% if (assignees && assignees.length) { %>
+              <ul class="user-assign-list">
+                <% assignees.forEach(function (a) { %>
+                  <li>
+                    <span class="user-assign-name"><%= a.name %></span>
+                    <form method="post" action="/admin/users/<%= a.userId %>/assign/assignment/<%= a.id %>/remove">
+                      <input type="hidden" name="_csrf" value="<%= csrf %>">
+                      <button class="btn btn-ghost btn-sm" type="submit">收回</button>
+                    </form>
+                  </li>
+                <% }) %>
+              </ul>
+            <% } else { %>
+              <p class="user-empty">还没有指派；内容协作者只能看到并编辑自己创建的笔记。</p>
+            <% } %>
+            <% if (assignableUsers.length) { %>
+              <form class="user-inline-form" method="post" action="/admin/assign">
+                <input type="hidden" name="_csrf" value="<%= csrf %>">
+                <input type="hidden" name="resource_type" value="note">
+                <input type="hidden" name="resource_id" value="<%= id %>">
+                <input type="hidden" name="return" value="/app/knowledge/notes/<%= id %>">
+                <select class="df-input" name="user_id" required>
+                  <option value="">选择协作者…</option>
+                  <% assignableUsers.forEach(function (u) { %>
+                    <option value="<%= u.value %>"><%= u.label %></option>
+                  <% }) %>
+                </select>
+                <button class="btn btn-primary btn-sm" type="submit">指派</button>
+              </form>
+            <% } %>
+          </div>
+        </section>
+      <% } %>
+      <% if (canDelete) { %>
+        <section class="card kb-danger">
+          <div class="panel-head"><span class="panel-title">删除笔记（仅主理人）</span></div>
+          <div class="kb-assign-body">
+            <p class="page-sub">删除为软删除：列表与检索立即不再命中，历史记录保留在审计日志中。</p>
+            <form method="post" action="/app/knowledge/notes/<%= id %>/delete" onsubmit="return confirm('删除后该笔记不再出现在列表与检索中，确认删除？');">
+              <input type="hidden" name="_csrf" value="<%= csrf %>">
+              <button class="btn btn-ghost kb-danger-btn" type="submit">删除这篇笔记</button>
+            </form>
+          </div>
+        </section>
+      <% } %>
+    </div>
+  <% } %>
+</div>
+<% if (typeof toast !== 'undefined' && toast) { %>
+  <div id="toast" class="toast" role="status"><%= toast %></div>
+<% } %>
+<% if (typeof err !== 'undefined' && err) { %>
+  <div id="toast" class="toast toast-err" role="alert"><%= err %></div>
+<% } %>
