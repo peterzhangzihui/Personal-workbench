@@ -12,7 +12,9 @@
     "seed:demo": "node src/db/seed-demo.js",
     "db:stats": "node scripts/db-stats.js",
     "backup": "node scripts/backup.js",
-    "test": "node --test --test-concurrency=1 tests/*.test.js"
+    "test": "node --test --test-concurrency=1 tests/*.test.js",
+    "restore": "node scripts/restore.js",
+    "cleanup:recycle": "node scripts/cleanup-recycle.js"
   },
   "engines": {
     "node": ">=22.5.0"

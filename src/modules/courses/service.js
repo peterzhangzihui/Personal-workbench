@@ -4,6 +4,8 @@ const { scopeFilter } = require('../../core/scope');
 const { audit } = require('../../core/audit');
 const { assertPublishable } = require('../../core/publish');
 const ui = require('../../core/ui');
+const fp = require('../../core/field-policy');
+const { assignForm } = require('../../core/assign');
 const shareCore = require('../../core/share');
 
 const PAGE_SIZE = 20;
@@ -188,7 +190,8 @@ function coursesPage(ctx, opts) {
   const canWrite = ctx.perms.has('courses.course.write');
   const canVersion = ctx.perms.has('courses.version.write');
 
-  const rows = courses.map((k) => {
+  const rows = courses.map((rawCourse) => {
+    const k = fp.maskFields(ctx, 'course', rawCourse);
     const versions = db.all('SELECT * FROM course_versions WHERE course_id = ? ORDER BY id DESC', k.id);
     const current = versions.find((v) => v.is_current === 1) || versions[0] || null;
     const tags = ui.parseJson(k.tags_json, []);
@@ -238,6 +241,8 @@ function coursesPage(ctx, opts) {
     }
     if (canVersion) forms.push(versionForm(k, versions));
     if (ctx.perms.has('system.share.manage') && k.publish_state !== 'draft') forms.push(shareCore.shareForm('course:' + k.id));
+    const af = assignForm(ctx, 'course', k.id, '/app/courses');
+    if (af) forms.push(af);
     if (forms.length) detail.forms = forms;
     return {
       id: 'course-' + k.id,

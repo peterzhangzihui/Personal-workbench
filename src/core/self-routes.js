@@ -5,6 +5,7 @@ const { verifyCsrf } = require('./csrf');
 const { renderWithLayout } = require('./render');
 const { audit } = require('./audit');
 const { hashPassword, verifyPassword } = require('./auth');
+const accounts = require('./accounts');
 const { search } = require('./search');
 
 const router = express.Router();
@@ -40,7 +41,7 @@ router.post('/notifications/read-all', verifyCsrf, (req, res) => {
   return res.redirect(303, back + (back.includes('?') ? '&' : '?') + 'toast=' + encodeURIComponent('通知已全部标为已读'));
 });
 
-function meView(extra) {
+function meView(req, extra) {
   return Object.assign(
     {
       title: '个人设置',
@@ -48,6 +49,7 @@ function meView(extra) {
       toast: '',
       err: '',
       pwError: '',
+      mustChange: !!(req.ctx && accounts.mustChange(req.ctx.user.id)),
     },
     extra || {}
   );
@@ -57,7 +59,7 @@ router.get('/me', (req, res) => {
   renderWithLayout(
     res,
     'me',
-    meView({
+    meView(req, {
       toast: req.query && req.query.toast ? String(req.query.toast) : '',
       err: req.query && req.query.err ? String(req.query.err) : '',
     })
@@ -80,13 +82,14 @@ router.post('/me/password', verifyCsrf, (req, res) => {
 
   if (msg) {
     res.status(400);
-    return renderWithLayout(res, 'me', meView({ pwError: msg }));
+    return renderWithLayout(res, 'me', meView(req, { pwError: msg }));
   }
 
   const now = new Date().toISOString();
   db.tx(() => {
     db.run('UPDATE users SET password_hash = ?, updated_at = ? WHERE id = ?', hashPassword(next), now, row.id);
     db.run('DELETE FROM sessions WHERE user_id = ? AND sid != ?', row.id, req.sessionId);
+    accounts.clearMustChange(row.id);
     audit(req.ctx, 'user.password.change', 'user', row.id, null, { changed_at: now }, req.ip);
   });
   return res.redirect(303, '/app/me?toast=' + encodeURIComponent('密码已修改，其他设备上的登录已失效'));

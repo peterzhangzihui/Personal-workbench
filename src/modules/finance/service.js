@@ -1,6 +1,7 @@
 'use strict';
 const db = require('../../db/connection');
 const ui = require('../../core/ui');
+const fp = require('../../core/field-policy');
 
 const CATEGORY_LABELS = { travel: '差旅', material: '物料', assistant: '助教', other: '其他' };
 
@@ -14,7 +15,8 @@ function financePage(ctx) {
     `SELECT ct.*, c.name AS client_name FROM contracts ct LEFT JOIN clients c ON c.id = ct.client_id
      WHERE ct.deleted_at IS NULL ORDER BY ct.id DESC`
   );
-  const rows = contracts.map((ct) => {
+  const rows = contracts.map((rawCt) => {
+    const ct = fp.maskFields(ctx, 'contract', rawCt);
     const payments = db.all('SELECT * FROM payments WHERE contract_id = ? ORDER BY id', ct.id);
     const costs = db.all(
       `SELECT co.* FROM costs co WHERE co.deleted_at IS NULL AND (co.contract_id = ? OR co.delivery_id IN (SELECT delivery_id FROM contract_deliveries WHERE contract_id = ?)) ORDER BY co.id`,
@@ -30,8 +32,8 @@ function financePage(ctx) {
         ct.no,
         ct.client_name || '—',
         ct.title,
-        ui.fmtMoney(ct.amount),
-        ui.fmtMoney(paid),
+        ct.amount === null ? '—' : ui.fmtMoney(ct.amount),
+        ctx.isOwner ? ui.fmtMoney(paid) : '—',
         ui.badge(ct.status),
         ui.fmtDate(ct.sign_date),
       ],

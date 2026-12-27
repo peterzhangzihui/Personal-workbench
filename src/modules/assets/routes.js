@@ -1,5 +1,6 @@
 'use strict';
 const express = require('express');
+const exporter = require('../../core/export');
 const multer = require('multer');
 const { requirePerm } = require('../../core/rbac');
 const { verifyCsrf } = require('../../core/csrf');
@@ -102,6 +103,12 @@ router.post('/assets/:id/links', gate('assets'), verifyCsrf, requirePerm('assets
 
 router.post('/assets/:id/links/delete', gate('assets'), verifyCsrf, requirePerm('assets.asset.write'), (req, res) => {
   return fail(res, svc.removeAssetLink(req.ctx, Number(req.params.id), req.body || {}, req.ip));
+});
+
+
+router.get('/assets/export.csv', gate('assets'), requirePerm('assets.asset.read'), (req, res) => {
+  const out = exporter.exportAssets(req.ctx);
+  return exporter.sendCsv(res, out.filename, out.csv);
 });
 
 module.exports = router;

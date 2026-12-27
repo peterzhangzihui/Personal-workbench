@@ -3,6 +3,8 @@ const db = require('../../db/connection');
 const { scopeFilter } = require('../../core/scope');
 const { audit } = require('../../core/audit');
 const ui = require('../../core/ui');
+const fp = require('../../core/field-policy');
+const { assignForm } = require('../../core/assign');
 
 const PAGE_SIZE = 20;
 const STATUSES = ['planned', 'confirmed', 'prep', 'delivered', 'reviewed', 'cancelled'];
@@ -213,6 +215,7 @@ function timelineLines(deliveryId) {
 }
 
 function deliveryDetail(ctx, d) {
+  const dv = fp.maskFields(ctx, 'delivery', d);
   const tasks = db.all('SELECT * FROM delivery_tasks WHERE delivery_id = ? ORDER BY sort_order, id', d.id);
   const students = db.all('SELECT * FROM delivery_students WHERE delivery_id = ? ORDER BY id', d.id);
   const version = d.course_version_id ? db.get('SELECT version_no FROM course_versions WHERE id = ?', d.course_version_id) : null;
@@ -231,11 +234,11 @@ function deliveryDetail(ctx, d) {
     ['人数', d.headcount ? String(d.headcount) : '—'],
     ['主讲师', trainer ? trainer.name : '—'],
     ['助教', assistant ? assistant.name : '—'],
-    ['费用', ctx.isOwner ? ui.fmtMoney(d.fee_amount) : '—'],
-    ['取消原因', d.cancel_reason || '—'],
-    ['复盘摘要', d.review_summary_md || '—'],
-    ['改进项', d.review_improve_md || '—'],
-    ['备注', d.notes || '—'],
+    ['费用', ctx.isOwner ? ui.fmtMoney(dv.fee_amount) : '—'],
+    ['取消原因', dv.cancel_reason || '—'],
+    ['复盘摘要', dv.review_summary_md || '—'],
+    ['改进项', dv.review_improve_md || '—'],
+    ['备注', dv.notes || '—'],
   ];
   const doneN = tasks.filter((t) => t.status === 'done').length;
   const timeline = timelineLines(d.id);
@@ -300,6 +303,8 @@ function deliveryDetail(ctx, d) {
   if (canWrite) {
     forms.push({ title: '编辑场次信息', action: base, submit: '保存场次', open: !forms.length && !actions.length, fields: deliveryFields(ctx, d) });
   }
+  const af = assignForm(ctx, 'delivery', d.id, '/app/delivery');
+  if (af) forms.push(af);
   if (canTask) {
     forms.push({
       title: '新增交付清单项',

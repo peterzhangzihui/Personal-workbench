@@ -16,6 +16,11 @@ module.exports = {
   dependsOn: ['system'],
   tables: ["courses","course_versions","cases"],
   resourceTypes: ["course"],
-  fieldPolicies: [],
+  fieldPolicies: [
+    { type: 'course', mask: [
+      { field: 'price_min', mode: 'range', unlessRole: 'owner' },
+      { field: 'price_max', mode: 'range', unlessRole: 'owner' },
+    ] },
+  ],
   defaultState: 'enabled',
 };

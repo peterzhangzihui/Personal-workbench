@@ -21,10 +21,25 @@
     <% }) %>
   </section>
 
+  <% if (typeof focus !== 'undefined' && focus) { %>
+    <section class="card focus-card" aria-label="<%= focus.title %>">
+      <div class="panel-head"><span class="panel-title"><%= focus.title %></span><span class="toolbar-note">共 <%= focus.lines.length %> 项</span></div>
+      <div class="panel-body">
+        <% if (focus.lines.length) { %>
+          <ul class="focus-list">
+            <% focus.lines.forEach(function (line) { %><li><%= line %></li><% }) %>
+          </ul>
+        <% } else { %>
+          <p class="page-sub">暂无指派内容；联系主理人添加指派后这里会出现。</p>
+        <% } %>
+      </div>
+    </section>
+  <% } %>
+
   <div class="grid-2">
     <section class="card">
       <div class="panel-head">
-        <span class="panel-title">今日待办与跟进</span>
+        <span class="panel-title"><%= typeof todoTitle !== "undefined" && todoTitle ? todoTitle : "今日待办与跟进" %></span>
         <a class="panel-more" href="/app/delivery">交付与排期 →</a>
       </div>
       <div class="panel-body">
@@ -47,7 +62,7 @@
 
     <section class="card">
       <div class="panel-head">
-        <span class="panel-title">近期场次</span>
+        <span class="panel-title"><%= typeof deliveryTitle !== "undefined" && deliveryTitle ? deliveryTitle : "近期场次" %></span>
         <a class="panel-more" href="/app/delivery">全部场次 →</a>
       </div>
       <div class="panel-body">

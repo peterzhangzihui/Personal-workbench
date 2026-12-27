@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN" data-default="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %></title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/css/tokens.css">
+  <link rel="stylesheet" href="/static/css/base.css">
+  <link rel="stylesheet" href="/static/css/app.css">
+  <script src="/static/js/theme.js"></script>
+</head>
+<body class="wb">
+  <%- include('partials/theme-fab') %>
+  <div class="auth-wrap">
+    <div class="auth-col">
+      <div class="auth-card">
+        <div class="auth-brand">
+          <span class="brand-mark" aria-hidden="true">AI</span>
+          <div>
+            <div class="brand-name">个人工作台</div>
+            <div class="brand-ver">账号激活</div>
+          </div>
+        </div>
+        <% if (typeof done !== 'undefined' && done) { %>
+          <h1>账号已激活</h1>
+          <p class="auth-sub"><%= msg %></p>
+          <a class="btn btn-primary auth-btn" href="/login">去登录</a>
+        <% } else if (!ok) { %>
+          <h1>激活失败</h1>
+          <div class="auth-error" role="alert"><%= msg %></div>
+          <a class="auth-back" href="/login">← 返回登录</a>
+        <% } else { %>
+          <h1>激活账号</h1>
+          <p class="auth-sub">为 <strong><%= name %></strong>（<%= email %>）设置登录密码</p>
+          <% if (msg) { %><div class="auth-error" role="alert"><%= msg %></div><% } %>
+          <form method="post" action="/activate/<%= token %>" autocomplete="off">
+            <input type="hidden" name="_csrf" value="<%= csrf %>">
+            <div class="field">
+              <label for="act-pw">新密码</label>
+              <input id="act-pw" name="password" type="password" required minlength="8" placeholder="至少 8 位，需同时包含字母和数字" autocomplete="new-password" autofocus>
+            </div>
+            <div class="field">
+              <label for="act-pw2">确认新密码</label>
+              <input id="act-pw2" name="confirm_password" type="password" required minlength="8" autocomplete="new-password">
+            </div>
+            <button class="btn btn-primary auth-btn" type="submit">设置密码并激活</button>
+          </form>
+          <p class="auth-hint">激活链接一次性使用，7 天内有效；激活后请用此邮箱和刚设置的密码登录。</p>
+          <a class="auth-back" href="/login">← 返回登录</a>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

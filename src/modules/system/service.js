@@ -4,6 +4,7 @@ const modules = require('../../core/modules');
 const ui = require('../../core/ui');
 const { audit } = require('../../core/audit');
 const shareCore = require('../../core/share');
+const backupCore = require('../../core/backup');
 
 const STATE_LABELS = { enabled: '启用', hidden: '隐藏', disabled: '下线' };
 
@@ -73,6 +74,9 @@ function modulesAdminPage(ctx, opts) {
 function ADMIN_TABS(activeHref) {
   return [
     { label: '模块开关', href: '/admin/modules', active: activeHref === '/admin/modules' },
+    { label: '用户与账号', href: '/admin/users', active: activeHref === '/admin/users' },
+    { label: '审计日志', href: '/admin/audit', active: activeHref === '/admin/audit' },
+    { label: '备份恢复', href: '/admin/backup', active: activeHref === '/admin/backup' },
     { label: '数据存储', href: '/admin/data', active: activeHref === '/admin/data' },
     { label: '分享链接', href: '/admin/shares', active: activeHref === '/admin/shares' },
   ];
@@ -489,7 +493,189 @@ function revokeShareAdmin(ctx, id, ip) {
   return { ok: true, id, msg: '链接已回收，访问将提示「链接已失效」，不可恢复' };
 }
 
+
+/* -------------------- 审计日志（/admin/audit，仅 owner） -------------------- */
+
+const AUDIT_ACTION_LABELS = {
+  'client.create': '新建客户', 'client.update': '编辑客户', 'client.delete': '删除客户',
+  'contact.create': '新建联系人', 'contact.update': '编辑联系人', 'contact.delete': '删除联系人',
+  'lead.create': '新建线索', 'lead.update': '编辑线索', 'lead.stage.change': '线索阶段变更', 'lead.convert': '线索转客户', 'lead.import': '批量导入线索',
+  'interaction.create': '新增跟进',
+  'course.create': '新建课程', 'course.update': '编辑课程', 'course.publish': '课程发布态变更', 'course.version.create': '新增课纲版本', 'course.version.publish': '课纲发布态变更',
+  'asset.upload': '上传资产', 'asset.update': '编辑资产', 'asset.publish': '资产发布态变更', 'asset.delete': '移入回收站', 'asset.restore': '恢复资产', 'asset.purge': '彻底删除资产', 'asset.link.add': '关联资产', 'asset.link.remove': '取消关联',
+  'delivery.create': '新建场次', 'delivery.update': '编辑场次', 'delivery.delete': '删除场次', 'delivery.status.change': '场次状态变更', 'delivery.report.publish': '场次报告发布态变更',
+  'delivery.task.create': '新增交付清单项', 'delivery.task.update': '编辑交付清单项', 'delivery.task.delete': '删除交付清单项', 'delivery.task.toggle': '勾选交付清单', 'delivery.student.add': '添加学员',
+  'feedback.survey.import': '导入反馈问卷', 'feedback.highlight.create': '添加评价摘选', 'feedback.highlight.publish': '评价公开状态变更',
+  'portal.section.update': '编辑门户段落', 'portal.section.publish': '门户段落发布态变更', 'portal.case.publish': '案例发布态变更', 'portal.course.sort': '课程排序调整', 'portal.case.sort': '案例排序调整',
+  'share.create': '创建分享链接', 'share.revoke': '回收分享链接',
+  'module.state.change': '模块开关变更',
+  'user.invite': '邀请账号', 'user.activate': '激活账号', 'user.disable': '停用账号', 'user.enable': '启用账号',
+  'user.password.reset': '重置密码', 'user.password.change': '修改密码', 'user.role.change': '变更角色',
+  'user.assign.add': '添加指派', 'user.assign.remove': '收回指派', 'user.bind.add': '绑定客户', 'user.bind.remove': '解绑客户',
+  'setting.backup': '执行备份', 'recycle.cleanup': '清理回收站',
+  'inquiry.submit': '门户留资提交',
+  'contract.create': '新建合同',
+};
+
+function auditActionLabel(action) {
+  return AUDIT_ACTION_LABELS[action] || action;
+}
+
+function prettyJson(raw) {
+  if (!raw) return '';
+  try {
+    const v = JSON.parse(raw);
+    if (v === null) return 'null';
+    return JSON.stringify(v, null, 2);
+  } catch (_e) {
+    return String(raw);
+  }
+}
+
+function auditAdminPage(ctx, opts) {
+  const o = opts || {};
+  const userId = String(o.user || '').trim();
+  const action = String(o.action || '').trim();
+  const resourceType = String(o.resource_type || '').trim();
+  const from = String(o.from || '').trim();
+  const to = String(o.to || '').trim();
+  const page = Math.max(1, parseInt(o.page || '1', 10) || 1);
+  const SIZE = 50;
+  const where = ['1 = 1'];
+  const params = [];
+  if (/^\d+$/.test(userId)) {
+    where.push('a.user_id = ?');
+    params.push(Number(userId));
+  }
+  if (action) {
+    where.push('a.action = ?');
+    params.push(action);
+  }
+  if (resourceType) {
+    where.push('a.resource_type = ?');
+    params.push(resourceType);
+  }
+  if (/^\d{4}-\d{2}-\d{2}$/.test(from)) {
+    where.push('a.created_at >= ?');
+    params.push(from + 'T00:00:00.000Z');
+  }
+  if (/^\d{4}-\d{2}-\d{2}$/.test(to)) {
+    where.push('a.created_at <= ?');
+    params.push(to + 'T23:59:59.999Z');
+  }
+  const wsql = where.join(' AND ');
+  const total = db.get(`SELECT COUNT(*) AS n FROM audit_logs a WHERE ${wsql}`, ...params).n;
+  const rows = db
+    .all(
+      `SELECT a.*, u.name AS user_name, u.email AS user_email FROM audit_logs a LEFT JOIN users u ON u.id = a.user_id
+       WHERE ${wsql} ORDER BY a.id DESC LIMIT ? OFFSET ?`,
+      ...params,
+      SIZE,
+      (page - 1) * SIZE
+    )
+    .map((a) => {
+      const before = prettyJson(a.before_json);
+      const after = prettyJson(a.after_json);
+      const label = auditActionLabel(a.action);
+      const sections = [];
+      if (before) sections.push({ title: '改前（before）', lines: before.split('\n') });
+      if (after) sections.push({ title: '改后（after）', lines: after.split('\n') });
+      if (!sections.length) sections.push({ title: '变更内容', lines: ['本次操作未记录改前 / 改后字段'] });
+      return {
+        id: 'audit-' + a.id,
+        cells: [
+          ui.fmtDateTime(a.created_at),
+          a.user_name || '系统',
+          label,
+          `${a.resource_type || '—'}${a.resource_id ? ' #' + a.resource_id : ''}`,
+          a.ip || '—',
+          after || before ? '有' : '—',
+        ],
+        detail: {
+          title: `审计 #${a.id} · ${label}`,
+          subtitle: `${ui.fmtDateTime(a.created_at)} · ${a.user_name || '系统'}${a.user_email ? '（' + a.user_email + '）' : ''}`,
+          fields: [
+            ['动作标识', a.action],
+            ['对象类型', a.resource_type || '—'],
+            ['对象 ID', a.resource_id || '—'],
+            ['来源 IP', a.ip || '—'],
+          ],
+          sections,
+        },
+      };
+    });
+  const users = db
+    .all('SELECT id, name, email FROM users WHERE deleted_at IS NULL ORDER BY id')
+    .map((u) => ({ value: String(u.id), label: u.name + '（' + u.email + '）' }));
+  const actions = db
+    .all('SELECT DISTINCT action FROM audit_logs ORDER BY action')
+    .map((r) => ({ value: r.action, label: auditActionLabel(r.action) + '（' + r.action + '）' }));
+  const types = db
+    .all("SELECT DISTINCT resource_type FROM audit_logs WHERE resource_type IS NOT NULL AND resource_type != '' ORDER BY resource_type")
+    .map((r) => ({ value: r.resource_type, label: r.resource_type }));
+  return {
+    title: '系统管理 · 审计日志',
+    breadcrumb: [{ label: '系统管理', href: '/admin/modules' }, { label: '审计日志' }],
+    moduleCode: 'M11',
+    headerIcon: 'settings',
+    subtitle: '关键写操作留痕：可按人、动作、对象类型、日期筛选；点任意一行查看改前 / 改后 JSON（每页 50 条）',
+    adminTabs: ADMIN_TABS('/admin/audit'),
+    rows,
+    total,
+    columns: ['时间', '操作人', '动作', '对象', '来源 IP', '改前/改后'],
+    filters: {
+      action: '/admin/audit',
+      user: userId,
+      actionCode: action,
+      resourceType,
+      from,
+      to,
+      users,
+      actions,
+      types,
+    },
+    pager: ui.buildPager('/admin/audit', { user: userId, action, resource_type: resourceType, from, to }, page, total, SIZE),
+  };
+}
+
+
+/* -------------------- 备份恢复（/admin/backup，仅 owner） -------------------- */
+
+function backupAdminPage(ctx, opts) {
+  const o = opts || {};
+  const list = backupCore.listBackups().map((b) => ({
+    name: b.name,
+    createdAtText: ui.fmtDateTime(b.createdAt),
+    dbSizeText: ui.fmtBytes(b.dbBytes),
+    hasUploads: b.hasUploads,
+    restoreCmd: 'npm run restore -- ' + b.name,
+  }));
+  return {
+    title: '系统管理 · 备份恢复',
+    breadcrumb: [{ label: '系统管理', href: '/admin/modules' }, { label: '备份恢复' }],
+    moduleCode: 'M11',
+    headerIcon: 'settings',
+    subtitle: '一键备份数据库与 uploads（保留最近 30 份）；恢复脚本按备份覆盖并提示重启；回收站清理只删超过 30 天的已删记录',
+    adminTabs: ADMIN_TABS('/admin/backup'),
+    backups: list,
+    recycleDays: (() => {
+      try {
+        const row = db.get("SELECT value FROM settings WHERE key = 'recycle_days'");
+        return row && Number(row.value) > 0 ? Number(row.value) : 30;
+      } catch (_e) {
+        return 30;
+      }
+    })(),
+    toast: o.toast || '',
+    err: o.err || '',
+  };
+}
+
 module.exports = {
+  backupAdminPage,
+  auditAdminPage,
+  auditActionLabel,
+  adminTabs: ADMIN_TABS,
   modulesAdminPage,
   dataAdminPage,
   findTableDesc,

@@ -16,6 +16,16 @@ module.exports = {
   dependsOn: ['system'],
   tables: ["contracts","contract_deliveries","payments","costs"],
   resourceTypes: [],
-  fieldPolicies: [],
+  fieldPolicies: [
+    { type: 'contract', mask: [
+      { field: 'amount', mode: 'amount', unlessRole: 'owner' },
+    ] },
+    { type: 'payment', mask: [
+      { field: 'amount', mode: 'amount', unlessRole: 'owner' },
+    ] },
+    { type: 'cost', mask: [
+      { field: 'amount', mode: 'amount', unlessRole: 'owner' },
+    ] },
+  ],
   defaultState: 'enabled',
 };

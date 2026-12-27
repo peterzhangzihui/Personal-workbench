@@ -172,14 +172,71 @@ function pinned(list, now) {
   }));
 }
 
+
+function buildFocus(ctx, role) {
+  if (role === 'editor') {
+    const scCourse = scopeFilter(ctx, 'course', 'k');
+    const scAsset = scopeFilter(ctx, 'asset', 'a');
+    const courses = db.all(
+      `SELECT k.title, k.publish_state FROM courses k WHERE k.deleted_at IS NULL AND ${scCourse.sql} ORDER BY k.sort_order, k.id LIMIT 8`,
+      ...scCourse.params
+    );
+    const assets = db.all(
+      `SELECT a.name, a.type, a.publish_state FROM assets a WHERE a.deleted_at IS NULL AND ${scAsset.sql} ORDER BY a.id DESC LIMIT 8`,
+      ...scAsset.params
+    );
+    const lines = [];
+    for (const k of courses) lines.push('课程 · ' + k.title + '（' + ui.statusText(k.publish_state) + '）');
+    for (const a of assets) lines.push('资产 · ' + a.name + '（' + ui.statusText(a.type) + ' · ' + ui.statusText(a.publish_state) + '）');
+    return { title: '我被指派的课程与资产', lines };
+  }
+  if (role === 'client') {
+    const sc = scopeFilter(ctx, 'delivery', 'd');
+    const list = db.all(
+      `SELECT d.title, d.status, d.start_at FROM deliveries d WHERE d.deleted_at IS NULL AND ${sc.sql} ORDER BY d.start_at LIMIT 8`,
+      ...sc.params
+    );
+    return {
+      title: '本项目场次进度',
+      lines: list.map((d) => d.title + ' · ' + ui.statusText(d.status) + ' · ' + ui.fmtDate(d.start_at)),
+    };
+  }
+  if (role === 'student') {
+    const sc = scopeFilter(ctx, 'delivery', 'd');
+    const list = db.all(
+      `SELECT d.title, d.city, d.venue, d.start_at, d.status FROM deliveries d WHERE d.deleted_at IS NULL AND ${sc.sql} ORDER BY d.start_at LIMIT 8`,
+      ...sc.params
+    );
+    return {
+      title: '我的场次时间地点',
+      lines: list.map((d) => d.title + ' · ' + ui.fmtDateTime(d.start_at) + ' · ' + (d.city || '—') + (d.venue ? ' · ' + d.venue : '') + ' · ' + ui.statusText(d.status)),
+    };
+  }
+  return null;
+}
+
 function dashboardPage(ctx) {
   const role = ctx.roles[0] || 'guest';
   const subMap = {
     owner: '主理人视角 · 全部数据：核心指标、今日待办与近期场次',
-    ops: '运营协作者视角 · 仅被指派客户与场次',
-    editor: '内容协作者视角 · 仅被指派课程与资产',
-    client: '客户方视角 · 仅本项目场次与已发布反馈',
-    student: '学员视角 · 仅本人参加的场次',
+    ops: '运营协作者 · 被指派客户的跟进提醒与被指派场次清单',
+    editor: '我的任务 · 被指派的课程与资产、待补的发布项',
+    client: '项目概览 · 本项目场次进度与已发布的反馈摘要',
+    student: '我的场次 · 本人参加场次的时间地点、可下载资料与评价入口',
+  };
+  const todoTitleMap = {
+    owner: '今日待办与跟进',
+    ops: '待跟进与交付清单',
+    editor: '我的任务',
+    client: '本项目交付进度',
+    student: '我的场次提醒',
+  };
+  const deliveryTitleMap = {
+    owner: '近期场次',
+    ops: '被指派场次',
+    editor: '近期场次',
+    client: '本项目场次',
+    student: '我的场次',
   };
   return {
     title: '驾驶舱',
@@ -191,6 +248,9 @@ function dashboardPage(ctx) {
     cards: buildCards(ctx),
     todos: buildTodos(ctx),
     deliveries: buildDeliveries(ctx),
+    todoTitle: todoTitleMap[role] || '今日待办与跟进',
+    deliveryTitle: deliveryTitleMap[role] || '近期场次',
+    focus: buildFocus(ctx, role),
   };
 }
 

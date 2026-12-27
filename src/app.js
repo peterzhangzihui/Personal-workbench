@@ -12,6 +12,7 @@ const rbac = require('./core/rbac');
 const csrf = require('./core/csrf');
 const modules = require('./core/modules');
 const notify = require('./core/notify');
+const accounts = require('./core/accounts');
 const { ICONS } = require('./core/icons');
 const pkg = require('../package.json');
 
@@ -74,11 +75,18 @@ function createApp() {
   });
 
   app.use(auth.authRouter);
+  app.use(require('./core/activate-routes'));
   app.use(require('./modules/portal/share-public'));
   app.use(require('./modules/portal/public'));
 
   const appRouter = express.Router();
   appRouter.use(auth.requireLogin);
+  appRouter.use((req, res, next) => {
+    if (req.user && accounts.mustChange(req.user.id) && req.path !== '/me' && req.path !== '/me/password') {
+      return res.redirect('/app/me?must_change=1');
+    }
+    next();
+  });
   appRouter.use(require('./core/self-routes'));
   for (const name of WORKBENCH_MODULES) {
     appRouter.use(require('./modules/' + name + '/routes'));

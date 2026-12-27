@@ -1,0 +1,67 @@
+<div class="page">
+  <header class="page-head">
+    <div>
+      <%- include('partials/page-kicker') %>
+      <h1><%= title %></h1>
+      <p class="page-sub"><%= subtitle %></p>
+    </div>
+    <div class="page-actions">
+      <a class="btn btn-ghost" href="/app/crm/leads">返回线索列表</a>
+    </div>
+  </header>
+
+  <% if (result) { %>
+    <section class="card share-new" role="status" aria-label="导入结果">
+      <div class="panel-head">
+        <span class="panel-title">导入结果</span>
+        <span class="toolbar-note"><%= result.msg %></span>
+      </div>
+      <div class="panel-body">
+        <% if (result.ok) { %>
+          <p class="import-summary">共 <b><%= result.total %></b> 行 · 成功 <b><%= result.created %></b> 条 · 失败 <b><%= result.failed %></b> 行</p>
+          <% if (result.errors && result.errors.length) { %>
+            <table class="table import-errors">
+              <thead><tr><th>行号（数据行，从 1 起）</th><th>失败原因</th></tr></thead>
+              <tbody>
+                <% result.errors.forEach(function (e) { %>
+                  <tr><td>第 <%= e.row %> 行</td><td><%= e.reason %></td></tr>
+                <% }) %>
+              </tbody>
+            </table>
+          <% } %>
+          <p class="import-actions"><a class="btn btn-primary btn-sm" href="/app/crm/leads">查看线索列表</a></p>
+        <% } else { %>
+          <div class="po-note err" role="alert"><%= result.msg %></div>
+        <% } %>
+      </div>
+    </section>
+  <% } %>
+
+  <section class="card share-create" aria-label="导入线索">
+    <div class="panel-head">
+      <span class="panel-title">按模板导入</span>
+      <span class="toolbar-note">
+        <a href="/app/crm/leads/import/template.csv">下载 CSV 模板</a> ·
+        表头：<code><%= headers.join(',') %></code>
+      </span>
+    </div>
+    <form class="share-form" method="post" action="/app/crm/leads/import" enctype="multipart/form-data">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <div class="field share-field-wide">
+        <label for="imp-file">上传 CSV 文件（与下方粘贴二选一，文件优先）</label>
+        <input id="imp-file" name="file" type="file" accept=".csv,text/csv">
+      </div>
+      <div class="field share-field-wide">
+        <label for="imp-csv">或直接粘贴 CSV 内容（含表头行）</label>
+        <textarea id="imp-csv" name="csv_text" rows="8" placeholder="title,contact_name,contact_phone,contact_email,client_name,source,stage,expected_amount,need_note"></textarea>
+      </div>
+      <div class="share-form-actions">
+        <button class="btn btn-primary" type="submit">校验并导入</button>
+        <span class="toolbar-note">校验规则：title 必填；stage / source 必须在可选值内；电话、邮箱、金额格式不对或客户不存在的行不会入库并逐行报原因</span>
+      </div>
+    </form>
+  </section>
+</div>
+<% if (typeof toast !== 'undefined' && toast) { %>
+  <div id="toast" class="toast" role="status"><%= toast %></div>
+<% } %>

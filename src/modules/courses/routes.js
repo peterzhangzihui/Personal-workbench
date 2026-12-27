@@ -1,5 +1,6 @@
 'use strict';
 const express = require('express');
+const exporter = require('../../core/export');
 const { requirePerm } = require('../../core/rbac');
 const { verifyCsrf } = require('../../core/csrf');
 const { gate } = require('../../core/modules');
@@ -53,6 +54,12 @@ router.post('/courses/:id/publish', gate('courses'), verifyCsrf, requirePerm('co
   const r = svc.setPublish(req.ctx, Number(req.params.id), req.body || {}, req.ip);
   if (!r.ok) return fail(res, r);
   return flash(res, r.msg);
+});
+
+
+router.get('/courses/export.csv', gate('courses'), requirePerm('courses.course.read'), (req, res) => {
+  const out = exporter.exportCourses(req.ctx);
+  return exporter.sendCsv(res, out.filename, out.csv);
 });
 
 module.exports = router;

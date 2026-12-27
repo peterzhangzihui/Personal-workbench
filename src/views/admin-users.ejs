@@ -1,0 +1,237 @@
+<div class="page">
+  <header class="page-head">
+    <div>
+      <%- include('partials/page-kicker') %>
+      <h1><%= title %></h1>
+      <p class="page-sub"><%= subtitle %></p>
+    </div>
+  </header>
+
+  <nav class="tabs admin-tabs" aria-label="系统管理视图">
+    <% (adminTabs || []).forEach(function (t) { %>
+      <a class="tab <%= t.active ? 'active' : '' %>" href="<%= t.href %>"><%= t.label %></a>
+    <% }) %>
+  </nav>
+
+  <% if (inviteResult) { %>
+    <section class="card share-new" role="status" aria-label="邀请结果">
+      <div class="panel-head">
+        <span class="panel-title">
+          <%= inviteResult.mode === 'link' ? '激活链接（7 天内有效，仅使用一次）' : (inviteResult.mode === 'reset' ? '新的临时密码（仅本次显示）' : '临时密码（仅本次显示）') %>
+        </span>
+        <span class="toolbar-note">请复制后发给对方；刷新页面后不再显示</span>
+      </div>
+      <div class="panel-body share-new-body">
+        <% if (inviteResult.mode === 'link') { %>
+          <input class="share-url" id="invite-result-url" readonly value="<%= inviteResult.url %>" aria-label="激活链接">
+          <button type="button" class="btn btn-primary btn-sm" data-copy-target="invite-result-url">复制链接</button>
+          <span class="share-new-meta">
+            <%= inviteResult.name %>（<%= inviteResult.email %>）· <%= inviteResult.roleLabel %> · 有效期至 <%= inviteResult.expiresText %>
+            <% if (inviteResult.grants && inviteResult.grants.length) { %> · 已同时指派：<%= inviteResult.grants.join('、') %><% } %>
+          </span>
+        <% } else { %>
+          <input class="share-url" id="invite-result-pwd" readonly value="<%= inviteResult.tempPassword %>" aria-label="临时密码">
+          <button type="button" class="btn btn-primary btn-sm" data-copy-target="invite-result-pwd">复制密码</button>
+          <span class="share-new-meta">
+            <% if (inviteResult.email) { %><%= inviteResult.email %> · <% } %>首次登录后必须修改密码；旧密码与旧会话已失效
+          </span>
+        <% } %>
+      </div>
+    </section>
+  <% } %>
+
+  <section class="card share-create" aria-label="邀请新账号">
+    <div class="panel-head">
+      <span class="panel-title">邀请新账号</span>
+      <span class="toolbar-note">激活链接 7 天有效；或发临时密码并强制首次登录改密。可同时指派客户 / 场次 / 课程 / 资产</span>
+    </div>
+    <form class="share-form" method="post" action="/admin/users/invite" autocomplete="off">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <div class="field">
+        <label for="u-name">姓名</label>
+        <input id="u-name" name="name" type="text" required maxlength="60" placeholder="如：王运营">
+      </div>
+      <div class="field">
+        <label for="u-email">邮箱</label>
+        <input id="u-email" name="email" type="email" required maxlength="120" placeholder="name@example.com">
+      </div>
+      <div class="field">
+        <label for="u-role">角色</label>
+        <select id="u-role" name="role" required>
+          <% roleOptions.forEach(function (r) { %>
+            <option value="<%= r.value %>"><%= r.label %></option>
+          <% }) %>
+        </select>
+      </div>
+      <div class="field">
+        <label for="u-mode">邀请方式</label>
+        <select id="u-mode" name="mode">
+          <option value="link" selected>激活链接（7 天内自行设密码）</option>
+          <option value="temp">临时密码（首次登录强制改密）</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="u-client">同时指派 / 绑定客户（可选）</label>
+        <select id="u-client" name="client_id">
+          <option value="0">不指派</option>
+          <% resources.client.forEach(function (it) { %>
+            <option value="<%= it.value %>"><%= it.label %></option>
+          <% }) %>
+        </select>
+      </div>
+      <div class="field">
+        <label for="u-delivery">同时指派 / 关联场次（可选）</label>
+        <select id="u-delivery" name="delivery_id">
+          <option value="0">不指派</option>
+          <% resources.delivery.forEach(function (it) { %>
+            <option value="<%= it.value %>"><%= it.label %></option>
+          <% }) %>
+        </select>
+      </div>
+      <div class="field">
+        <label for="u-course">同时指派课程（可选）</label>
+        <select id="u-course" name="course_id">
+          <option value="0">不指派</option>
+          <% resources.course.forEach(function (it) { %>
+            <option value="<%= it.value %>"><%= it.label %></option>
+          <% }) %>
+        </select>
+      </div>
+      <div class="field">
+        <label for="u-asset">同时指派资产（可选）</label>
+        <select id="u-asset" name="asset_id">
+          <option value="0">不指派</option>
+          <% resources.asset.forEach(function (it) { %>
+            <option value="<%= it.value %>"><%= it.label %></option>
+          <% }) %>
+        </select>
+      </div>
+      <div class="share-form-actions">
+        <button class="btn btn-primary" type="submit">创建账号并生成邀请</button>
+        <span class="toolbar-note">客户方对接人选客户会写入「客户绑定」；学员选场次会写入「场次学员名单」</span>
+      </div>
+    </form>
+  </section>
+
+  <section aria-label="账号列表">
+    <div class="panel-head">
+      <span class="panel-title">全部账号（<%= users.length %>）</span>
+      <span class="toolbar-note">停用后该账号下一次请求即跳回登录页；重置密码会立即踢掉旧会话</span>
+    </div>
+
+    <% users.forEach(function (u) { %>
+      <article class="card user-card" id="user-<%= u.id %>">
+        <div class="user-head">
+          <div>
+            <div class="user-name"><%= u.name %>
+              <span class="badge <%= u.statusBadge %>"><%= u.statusLabel %></span>
+              <% if (u.isOwner) { %><span class="badge info">主理人</span><% } %>
+            </div>
+            <div class="user-meta"><%= u.email %> · <%= u.rolesText %> · 创建于 <%= u.createdAtText %></div>
+            <% if (u.mustChange) { %><div class="user-meta user-warn">当前为临时密码，首次登录后须改密</div><% } %>
+            <% if (u.pendingInviteUrl) { %>
+              <div class="user-meta">待激活链接：<code><%= u.pendingInviteUrl %></code>（有效期至 <%= u.pendingInviteExpiresText %>）</div>
+            <% } %>
+          </div>
+        </div>
+
+        <div class="user-body">
+          <div class="user-scope">
+            <div class="user-sub">数据范围 / 指派</div>
+            <% if (u.isOwner) { %>
+              <div class="user-empty">主理人拥有全部数据范围，无需指派。</div>
+            <% } else if (!u.assignments.length) { %>
+              <div class="user-empty">尚未指派任何客户、场次、课程或资产。当前登录后看不到业务数据。</div>
+            <% } else { %>
+              <ul class="user-assign-list">
+                <% u.assignments.forEach(function (a) { %>
+                  <li>
+                    <span class="badge muted"><%= a.typeLabel %></span>
+                    <span class="user-assign-name"><%= a.name %></span>
+                    <form method="post" action="/admin/users/<%= u.id %>/assign/<%= a.kind %>/<%= a.id %>/remove">
+                      <input type="hidden" name="_csrf" value="<%= csrf %>">
+                      <button class="btn btn-ghost btn-sm" type="submit">收回</button>
+                    </form>
+                  </li>
+                <% }) %>
+              </ul>
+            <% } %>
+            <% if (!u.isOwner) { %>
+              <form class="user-inline-form" method="post" action="/admin/users/<%= u.id %>/assign">
+                <input type="hidden" name="_csrf" value="<%= csrf %>">
+                <label class="sr-only" for="assign-<%= u.id %>">添加指派对象</label>
+                <select id="assign-<%= u.id %>" name="resource" required>
+                  <option value="">选择要指派的对象…</option>
+                  <% resourceGroups.forEach(function (g) { %>
+                    <% if (g.items.length) { %>
+                      <optgroup label="<%= g.label %>">
+                        <% g.items.forEach(function (it) { %>
+                          <option value="<%= it.value %>"><%= it.label %></option>
+                        <% }) %>
+                      </optgroup>
+                    <% } %>
+                  <% }) %>
+                </select>
+                <button class="btn btn-ghost btn-sm" type="submit">添加指派</button>
+              </form>
+            <% } %>
+          </div>
+
+          <% if (!u.isOwner) { %>
+            <div class="user-ops">
+              <form class="user-inline-form" method="post" action="/admin/users/<%= u.id %>/role">
+                <input type="hidden" name="_csrf" value="<%= csrf %>">
+                <label class="sr-only" for="role-<%= u.id %>">角色</label>
+                <select id="role-<%= u.id %>" name="role">
+                  <% roleOptions.forEach(function (r) { %>
+                    <option value="<%= r.value %>" <%= u.roles.indexOf(r.value) >= 0 ? 'selected' : '' %>><%= r.label %></option>
+                  <% }) %>
+                </select>
+                <button class="btn btn-ghost btn-sm" type="submit">改角色</button>
+              </form>
+              <form method="post" action="/admin/users/<%= u.id %>/status">
+                <input type="hidden" name="_csrf" value="<%= csrf %>">
+                <input type="hidden" name="status" value="<%= u.status === 'disabled' ? 'active' : 'disabled' %>">
+                <button class="btn btn-ghost btn-sm" type="submit"><%= u.status === 'disabled' ? '启用账号' : '停用账号' %></button>
+              </form>
+              <form method="post" action="/admin/users/<%= u.id %>/reset-password" onsubmit="return confirm('重置后旧密码与旧会话立即失效，确认重置？')">
+                <input type="hidden" name="_csrf" value="<%= csrf %>">
+                <button class="btn btn-ghost btn-sm" type="submit">重置密码</button>
+              </form>
+            </div>
+          <% } %>
+        </div>
+      </article>
+    <% }) %>
+  </section>
+</div>
+<% if (typeof toast !== 'undefined' && toast) { %>
+  <div id="toast" class="toast" role="status"><%= toast %></div>
+<% } %>
+<% if (typeof err !== 'undefined' && err) { %>
+  <div id="toast" class="toast toast-err" role="alert"><%= err %></div>
+<% } %>
+<% if (typeof inviteResult !== 'undefined' && inviteResult) { %>
+<script>
+(function () {
+  document.querySelectorAll('[data-copy-target]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var input = document.getElementById(btn.getAttribute('data-copy-target'));
+      if (!input) return;
+      var done = function () {
+        var old = btn.textContent;
+        btn.textContent = '已复制';
+        setTimeout(function () { btn.textContent = old; }, 1500);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(input.value).then(done, function () { input.select(); document.execCommand('copy'); done(); });
+      } else {
+        input.select();
+        document.execCommand('copy');
+        done();
+      }
+    });
+  });
+})();
+</script>
+<% } %>

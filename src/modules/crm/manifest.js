@@ -22,41 +22,17 @@ module.exports = {
   tables: ["clients","contacts","leads","interactions","channels"],
   resourceTypes: ["client","lead"],
   fieldPolicies: [
-    {
-      "type": "contact",
-      "mask": [
-        {
-          "field": "phone",
-          "mode": "phone",
-          "unlessPerm": "crm.contact.read"
-        },
-        {
-          "field": "email",
-          "mode": "email",
-          "unlessPerm": "crm.contact.read"
-        },
-        {
-          "field": "wechat",
-          "mode": "hidden",
-          "unlessPerm": "crm.contact.read"
-        }
-      ]
-    },
-    {
-      "type": "lead",
-      "mask": [
-        {
-          "field": "expected_amount",
-          "mode": "hidden",
-          "unlessRole": "owner"
-        },
-        {
-          "field": "channel_commission_rate",
-          "mode": "hidden",
-          "unlessRole": "owner"
-        }
-      ]
-    }
+    { type: 'contact', mask: [
+      { field: 'phone', mode: 'phone', unlessRole: 'owner' },
+      { field: 'email', mode: 'email', unlessRole: 'owner' },
+      { field: 'wechat', mode: 'secret', unlessRole: 'owner' },
+    ] },
+    { type: 'lead', mask: [
+      { field: 'expected_amount', mode: 'amount', unlessRole: 'owner' },
+      { field: 'channel_commission_rate', mode: 'hidden', unlessRole: 'owner' },
+      { field: 'contact_phone', mode: 'phone', unlessRole: 'owner' },
+      { field: 'contact_email', mode: 'email', unlessRole: 'owner' },
+    ] },
   ],
   defaultState: 'enabled',
 };

@@ -1,0 +1,68 @@
+<div class="page">
+  <header class="page-head">
+    <div>
+      <%- include('partials/page-kicker') %>
+      <h1><%= title %></h1>
+      <p class="page-sub"><%= subtitle %></p>
+    </div>
+    <div class="page-actions">
+      <form method="post" action="/admin/backup/run">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <button class="btn btn-primary" type="submit">立即备份</button>
+      </form>
+    </div>
+  </header>
+
+  <nav class="tabs admin-tabs" aria-label="系统管理视图">
+    <% (adminTabs || []).forEach(function (t) { %>
+      <a class="tab <%= t.active ? 'active' : '' %>" href="<%= t.href %>"><%= t.label %></a>
+    <% }) %>
+  </nav>
+
+  <section class="card backup-note" aria-label="恢复说明">
+    <div class="panel-head"><span class="panel-title">怎么恢复 / 怎么清理</span></div>
+    <div class="panel-body backup-help">
+      <p><b>恢复备份</b>：先停掉本地服务，在项目根目录执行 <code>npm run restore -- &lt;备份目录名&gt;</code>（会覆盖 <code>data/workbench.db</code> 与 <code>storage/uploads</code>，并在覆盖前把当前库另存为 <code>workbench.db.pre-restore-时间戳</code>），完成后重新 <code>npm start</code>。</p>
+      <p><b>清理回收站</b>：执行 <code>npm run cleanup:recycle</code>，只物理删除回收站里删除时间超过 <code><%= recycleDays %></code> 天的记录；正常业务数据不动。</p>
+      <p><b>备份口径</b>：每次备份为 <code>backups/backup-YYYYMMDD-HHmmss/</code>，内含 <code>workbench.db</code>、<code>uploads/</code>、<code>meta.json</code>；只保留最近 30 份，超出自动删最旧。</p>
+    </div>
+  </section>
+
+  <section aria-label="备份列表">
+    <div class="panel-head">
+      <span class="panel-title">最近备份（<%= backups.length %> / 30）</span>
+      <span class="toolbar-note">备份文件不进版本库（.gitignore 已忽略 backup/ 目录）</span>
+    </div>
+    <% if (!backups.length) { %>
+      <div class="empty">
+        <h3>还没有备份</h3>
+        <p>点右上角「立即备份」，或在本机执行 <code>npm run backup</code>。</p>
+      </div>
+    <% } else { %>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr><th>备份目录</th><th>生成时间</th><th>数据库大小</th><th>含 uploads</th><th>恢复命令</th></tr>
+          </thead>
+          <tbody>
+            <% backups.forEach(function (b) { %>
+              <tr>
+                <td><code><%= b.name %></code></td>
+                <td><%= b.createdAtText %></td>
+                <td><%= b.dbSizeText %></td>
+                <td><span class="badge <%= b.hasUploads ? 'ok' : 'muted' %>"><%= b.hasUploads ? '有' : '无' %></span></td>
+                <td><code><%= b.restoreCmd %></code></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </section>
+</div>
+<% if (typeof toast !== 'undefined' && toast) { %>
+  <div id="toast" class="toast" role="status"><%= toast %></div>
+<% } %>
+<% if (typeof err !== 'undefined' && err) { %>
+  <div id="toast" class="toast toast-err" role="alert"><%= err %></div>
+<% } %>

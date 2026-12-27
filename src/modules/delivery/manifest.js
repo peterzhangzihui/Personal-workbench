@@ -16,6 +16,13 @@ module.exports = {
   dependsOn: ['system'],
   tables: ["deliveries","delivery_tasks","delivery_students","delivery_staff"],
   resourceTypes: ["delivery"],
-  fieldPolicies: [],
+  fieldPolicies: [
+    { type: 'delivery', mask: [
+      { field: 'fee_amount', mode: 'amount', unlessRole: 'owner' },
+      { field: 'notes', mode: 'hidden', unlessRole: 'owner' },
+      { field: 'review_summary_md', mode: 'hidden', unlessRole: 'owner' },
+      { field: 'review_improve_md', mode: 'hidden', unlessRole: 'owner' },
+    ] },
+  ],
   defaultState: 'enabled',
 };

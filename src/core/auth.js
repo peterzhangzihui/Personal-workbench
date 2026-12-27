@@ -140,14 +140,22 @@ authRouter.post('/login', csrf.verifyCsrf, (req, res) => {
     return renderFail('尝试次数过多，请 1 分钟后再试', 429);
   }
   const user = db.get('SELECT * FROM users WHERE lower(email) = ? AND deleted_at IS NULL', email);
-  if (!user || user.status !== 'active' || !verifyPassword(password, user.password_hash)) {
+  if (!user || !verifyPassword(password, user.password_hash)) {
     fail(acctKey);
     fail(ipKey);
     return renderFail('邮箱或密码不正确');
   }
+  if (user.status === 'invited') {
+    return renderFail('账号尚未激活，请使用邀请里的激活链接完成激活');
+  }
+  if (user.status !== 'active') {
+    return renderFail('账号已停用，请联系主理人');
+  }
   clearFails(acctKey);
   clearFails(ipKey);
   createSession(res, user.id);
+  const accounts = require('./accounts');
+  if (accounts.mustChange(user.id)) return res.redirect('/app/me?must_change=1');
   res.redirect(nextUrl);
 });
 

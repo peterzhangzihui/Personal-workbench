@@ -26,6 +26,9 @@
     <section class="card">
       <div class="panel-head"><span class="panel-title">修改密码</span></div>
       <div class="me-body">
+        <% if (typeof mustChange !== 'undefined' && mustChange) { %>
+          <div class="po-note err" role="alert">你当前使用的是主理人重置的临时密码，修改密码后才能继续使用工作台。</div>
+        <% } %>
         <% if (pwError) { %>
           <div class="auth-error" role="alert"><%= pwError %></div>
         <% } %>

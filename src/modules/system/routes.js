@@ -8,6 +8,8 @@ const { audit } = require('../../core/audit');
 const { renderWithLayout } = require('../../core/render');
 const ui = require('../../core/ui');
 const svc = require('./service');
+const backupCore = require('../../core/backup');
+const usersSvc = require('./users-service');
 
 const router = express.Router();
 
@@ -77,6 +79,132 @@ router.post('/shares/:id/revoke', verifyCsrf, modules.gate('system'), requireOwn
   const r = svc.revokeShareAdmin(req.ctx, Number(req.params.id), req.ip);
   if (!r.ok) return ui.sendError(res, r.code || 400, r.msg, '/admin/shares');
   return res.redirect(303, '/admin/shares?toast=' + encodeURIComponent(r.msg));
+});
+
+
+/* -------------------- 用户与账号（S3.1） -------------------- */
+
+function usersPage(req, extra) {
+  return usersSvc.usersAdminPage(
+    req.ctx,
+    Object.assign({ adminTabs: svc.adminTabs('/admin/users') }, extra || {})
+  );
+}
+
+router.get('/users', modules.gate('system'), requireOwner, (req, res) => {
+  renderWithLayout(res, 'admin-users', usersPage(req, { toast: req.query.toast, err: req.query.err }));
+});
+
+router.post('/users/invite', verifyCsrf, modules.gate('system'), requireOwner, (req, res) => {
+  const r = usersSvc.inviteUser(req.ctx, req.body || {}, req.ip);
+  if (!r.ok) {
+    res.status(r.code || 400);
+    return renderWithLayout(res, 'admin-users', usersPage(req, { err: r.msg }));
+  }
+  return renderWithLayout(res, 'admin-users', usersPage(req, { inviteResult: r.inviteResult, toast: r.msg }));
+});
+
+router.post('/users/:id/status', verifyCsrf, modules.gate('system'), requireOwner, (req, res) => {
+  const next = String((req.body && req.body.status) || '') === 'active' ? 'active' : 'disabled';
+  const r = usersSvc.setUserStatus(req.ctx, Number(req.params.id), next, req.ip);
+  if (!r.ok) {
+    res.status(r.code || 400);
+    return renderWithLayout(res, 'admin-users', usersPage(req, { err: r.msg }));
+  }
+  return res.redirect(303, '/admin/users?toast=' + encodeURIComponent(r.msg));
+});
+
+router.post('/users/:id/reset-password', verifyCsrf, modules.gate('system'), requireOwner, (req, res) => {
+  const r = usersSvc.resetUserPassword(req.ctx, Number(req.params.id), req.ip);
+  if (!r.ok) {
+    res.status(r.code || 400);
+    return renderWithLayout(res, 'admin-users', usersPage(req, { err: r.msg }));
+  }
+  return renderWithLayout(
+    res,
+    'admin-users',
+    usersPage(req, {
+      toast: r.msg,
+      inviteResult: { mode: 'reset', email: req.body && req.body.email ? String(req.body.email) : '', tempPassword: r.tempPassword },
+    })
+  );
+});
+
+router.post('/users/:id/role', verifyCsrf, modules.gate('system'), requireOwner, (req, res) => {
+  const r = usersSvc.updateUserRole(req.ctx, Number(req.params.id), String((req.body && req.body.role) || ''), req.ip);
+  if (!r.ok) {
+    res.status(r.code || 400);
+    return renderWithLayout(res, 'admin-users', usersPage(req, { err: r.msg }));
+  }
+  return res.redirect(303, '/admin/users?toast=' + encodeURIComponent(r.msg));
+});
+
+function readResource(raw) {
+  const m = /^(client|delivery|course|asset):(\d+)$/.exec(String(raw || ''));
+  return m ? { type: m[1], id: Number(m[2]) } : null;
+}
+
+router.post('/users/:id/assign', verifyCsrf, modules.gate('system'), requireOwner, (req, res) => {
+  const body = req.body || {};
+  let type = String(body.resource_type || '');
+  let id = Number(body.resource_id) || 0;
+  if (body.resource) {
+    const p = readResource(body.resource);
+    if (p) {
+      type = p.type;
+      id = p.id;
+    }
+  }
+  const r = usersSvc.addAssignment(req.ctx, Number(req.params.id), type, id, req.ip);
+  if (!r.ok) {
+    res.status(r.code || 400);
+    return renderWithLayout(res, 'admin-users', usersPage(req, { err: r.msg }));
+  }
+  return res.redirect(303, '/admin/users?toast=' + encodeURIComponent(r.msg));
+});
+
+router.post('/assign', verifyCsrf, modules.gate('system'), requireOwner, (req, res) => {
+  const body = req.body || {};
+  const backRaw = String(body.return || '/app');
+  const back = /^\/(app|admin)(\/|$)/.test(backRaw) ? backRaw : '/app';
+  const r = usersSvc.addAssignment(req.ctx, Number(body.user_id) || 0, String(body.resource_type || ''), Number(body.resource_id) || 0, req.ip);
+  if (!r.ok) return ui.sendError(res, r.code || 400, r.msg, back);
+  return res.redirect(303, back + (back.includes('?') ? '&' : '?') + 'toast=' + encodeURIComponent(r.msg));
+});
+
+router.post('/users/:id/assign/:kind/:aid/remove', verifyCsrf, modules.gate('system'), requireOwner, (req, res) => {
+  const r = usersSvc.removeAssignment(req.ctx, Number(req.params.id), String(req.params.kind), Number(req.params.aid), req.ip);
+  if (!r.ok) {
+    res.status(r.code || 400);
+    return renderWithLayout(res, 'admin-users', usersPage(req, { err: r.msg }));
+  }
+  return res.redirect(303, '/admin/users?toast=' + encodeURIComponent(r.msg));
+});
+
+
+/* -------------------- 审计日志（S3.3） -------------------- */
+
+router.get('/audit', modules.gate('system'), requireOwner, (req, res) => {
+  renderWithLayout(res, 'admin-audit', svc.auditAdminPage(req.ctx, Object.assign({}, req.query, { adminTabs: svc.adminTabs('/admin/audit') })));
+});
+
+
+/* -------------------- 备份恢复（S3.4） -------------------- */
+
+router.get('/backup', modules.gate('system'), requireOwner, (req, res) => {
+  renderWithLayout(res, 'admin-backup', svc.backupAdminPage(req.ctx, { toast: req.query.toast, err: req.query.err }));
+});
+
+router.post('/backup/run', verifyCsrf, modules.gate('system'), requireOwner, (req, res) => {
+  try {
+    const r = backupCore.createBackup({});
+    audit(req.ctx, 'setting.backup', 'backup', r.name, null, { db_bytes: r.dbBytes, uploads_files: r.uploadsCount, removed: r.removed }, req.ip);
+    const msg = '已生成备份 ' + r.name + (r.removed.length ? '，并清理最旧 ' + r.removed.length + ' 份' : '');
+    return res.redirect(303, '/admin/backup?toast=' + encodeURIComponent(msg));
+  } catch (err) {
+    console.error('[backup] run failed:', err);
+    return res.redirect(303, '/admin/backup?err=' + encodeURIComponent('备份失败：' + (err && err.message ? err.message : '未知错误')));
+  }
 });
 
 module.exports = router;

@@ -78,7 +78,7 @@ function renderPassword(res, share, error, status) {
 
 function loadCourse(id) {
   const k = db.get(
-    "SELECT * FROM courses WHERE id = ? AND deleted_at IS NULL AND publish_state IN ('internal','public')",
+    "SELECT id, title, subtitle, summary, target_levels_json, duration_min, deliverables, tags_json FROM courses WHERE id = ? AND deleted_at IS NULL AND publish_state IN ('internal','public')",
     id
   );
   if (!k) return null;
@@ -107,7 +107,7 @@ function loadCourse(id) {
 
 function loadCase(id) {
   const cs = db.get(
-    "SELECT * FROM cases WHERE id = ? AND deleted_at IS NULL AND publish_state IN ('internal','public')",
+    "SELECT id, title, client_display_name, industry, target_levels_json, result_metrics_json, challenge_md, approach_md FROM cases WHERE id = ? AND deleted_at IS NULL AND publish_state IN ('internal','public')",
     id
   );
   if (!cs) return null;
@@ -180,7 +180,7 @@ function loadReport(id) {
 
 function loadAsset(id) {
   const a = db.get(
-    "SELECT * FROM assets WHERE id = ? AND deleted_at IS NULL AND publish_state IN ('internal','public')",
+    "SELECT id, name, type, size_bytes, tags_json, created_at, external_url, storage_path FROM assets WHERE id = ? AND deleted_at IS NULL AND publish_state IN ('internal','public')",
     id
   );
   if (!a) return null;
@@ -264,7 +264,7 @@ router.get('/s/:token/download', (req, res) => {
     return renderError(res, 'no_download');
   }
   const a = db.get(
-    "SELECT * FROM assets WHERE id = ? AND deleted_at IS NULL AND publish_state IN ('internal','public')",
+    "SELECT id, name, type, size_bytes, tags_json, created_at, external_url, storage_path FROM assets WHERE id = ? AND deleted_at IS NULL AND publish_state IN ('internal','public')",
     share.resource_id
   );
   if (!a) return renderError(res, 'unavailable');

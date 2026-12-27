@@ -1,5 +1,6 @@
 'use strict';
 const express = require('express');
+const exporter = require('../../core/export');
 const { requirePerm } = require('../../core/rbac');
 const { verifyCsrf } = require('../../core/csrf');
 const { gate } = require('../../core/modules');
@@ -75,6 +76,12 @@ router.post('/delivery/:id/tasks/update', gate('delivery'), verifyCsrf, requireP
 
 router.post('/delivery/:id/tasks/delete', gate('delivery'), verifyCsrf, requirePerm('delivery.task.write'), (req, res) => {
   return fail(res, svc.deleteTask(req.ctx, Number(req.params.id), req.body || {}, req.ip));
+});
+
+
+router.get('/delivery/export.csv', gate('delivery'), requirePerm('delivery.session.read'), (req, res) => {
+  const out = exporter.exportDeliveries(req.ctx);
+  return exporter.sendCsv(res, out.filename, out.csv);
 });
 
 module.exports = router;

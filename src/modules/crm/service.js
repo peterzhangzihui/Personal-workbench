@@ -2,6 +2,7 @@
 const db = require('../../db/connection');
 const { scopeFilter } = require('../../core/scope');
 const fp = require('../../core/field-policy');
+const { assignForm } = require('../../core/assign');
 const { audit } = require('../../core/audit');
 const ui = require('../../core/ui');
 
@@ -220,6 +221,8 @@ function clientDetail(ctx, c, ownerName, canWrite) {
       contacts.map((ct) => contactForm(ctx, c.id, ct)),
       [interactionForm('client', c.id, 'clients')]
     );
+    const af = assignForm(ctx, 'client', c.id, '/app/crm');
+    if (af) detail.forms.push(af);
   }
   return detail;
 }
@@ -298,7 +301,7 @@ function leadsPage(ctx, opts) {
         lines: [
           '提交时间：' + ui.fmtDateTime(raw.inq_created_at),
           '姓名：' + (raw.inq_name || '—') + ' · 公司：' + (raw.inq_company || '—') + (raw.inq_title ? ' · 职务：' + raw.inq_title : ''),
-          '手机：' + (raw.inq_phone || '—') + ' · 邮箱：' + (raw.inq_email || '—'),
+          '手机：' + (isOwner ? (raw.inq_phone || '—') : fp.maskPhone(raw.inq_phone)) + ' · 邮箱：' + (isOwner ? (raw.inq_email || '—') : fp.maskEmail(raw.inq_email)),
           '意向课程：' + (raw.inq_need || '—'),
           '需求描述：' + (raw.inq_message || '—'),
           '来源页面：' + (raw.inq_source_page || '/book') + ' · 隐私保护说明：' + (Number(raw.inq_privacy) === 1 ? '已勾选同意' : '未勾选'),

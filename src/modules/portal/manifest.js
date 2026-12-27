@@ -15,6 +15,11 @@ module.exports = {
   dependsOn: ['system'],
   tables: ["portal_sections","inquiries"],
   resourceTypes: [],
-  fieldPolicies: [],
+  fieldPolicies: [
+    { type: 'inquiry', mask: [
+      { field: 'phone', mode: 'phone', unlessRole: 'owner' },
+      { field: 'email', mode: 'email', unlessRole: 'owner' },
+    ] },
+  ],
   defaultState: 'enabled',
 };
