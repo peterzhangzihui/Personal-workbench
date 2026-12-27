@@ -19,10 +19,21 @@
   <% } %>
 
   <% if (!configured) { %>
-    <div class="empty ai-empty">
-      <h3>未配置 AI 助手</h3>
-      <p>在项目根目录的 <code>.env</code> 中填写 <code>AI_BASE_URL</code>、<code>AI_API_KEY</code>、<code>AI_MODEL</code> 后重启服务，即可在此使用课纲初稿、复盘摘要与问答。未配置时不发起任何网络请求，入口在笔记列表页隐藏。</p>
-    </div>
+    <section class="card ai-unready" aria-label="未配置说明">
+      <div class="panel-head">
+        <span class="panel-title">功能尚未完成 · 未配置 AI 模型</span>
+        <span class="badge warn">未配置</span>
+      </div>
+      <div class="ai-unready-body">
+        <p>AI 助手入口已放在知识库页签里；当前 <code>.env</code> 没有填写模型配置，所以暂时不能生成课纲初稿 / 复盘摘要 / 问答。按下面三步配置后重启服务即可完成启用：</p>
+        <ol class="ai-steps">
+          <li>打开项目根目录的 <code>.env</code>（没有就从 <code>.env.example</code> 复制一份）。</li>
+          <li>填写三个变量（任意 OpenAI 兼容协议服务均可，如 DeepSeek / 通义 / 智谱）：<code>AI_BASE_URL</code>（例如 <code>https://api.deepseek.com/v1</code>）、<code>AI_API_KEY</code>、<code>AI_MODEL</code>（例如 <code>deepseek-chat</code>）。</li>
+          <li>重启服务（<code>npm start</code>）后刷新本页：出现「课纲初稿 / 复盘摘要 / 问答」三张表单即配置完成。</li>
+        </ol>
+        <p class="ai-note">未配置时不发起任何网络请求；配置后每次调用都会写入 ai_runs 留痕，AI 产出只进草稿，需人工确认。</p>
+      </div>
+    </section>
   <% } else { %>
     <div class="grid-2 ai-grid">
       <section class="card ai-card">

@@ -63,8 +63,14 @@ let maxAudit = 0;
 let maxAssign = 0;
 let note1Before = null;
 const createdIds = [];
+const AI_ENV_KEYS = ['AI_BASE_URL', 'AI_API_KEY', 'AI_MODEL'];
+const savedAiEnv = {};
 
 before(async () => {
+  for (const k of AI_ENV_KEYS) {
+    savedAiEnv[k] = process.env[k];
+    delete process.env[k];
+  }
   const app = createApp();
   await new Promise((resolve) => {
     server = app.listen(0, '127.0.0.1', resolve);
@@ -91,6 +97,10 @@ after(async () => {
   }
   db.run("DELETE FROM assignments WHERE resource_type = 'note' AND (id > ? OR resource_id = '1')", maxAssign);
   db.run('DELETE FROM audit_logs WHERE id > ?', maxAudit);
+  for (const k of AI_ENV_KEYS) {
+    if (savedAiEnv[k] === undefined) delete process.env[k];
+    else process.env[k] = savedAiEnv[k];
+  }
   await new Promise((resolve) => server.close(resolve));
   db.close();
 });
@@ -101,7 +111,9 @@ test('S4.3 笔记增删改查与 FTS5 检索：新建 3 篇、关键词只命中
   const listHtml = await (await owner.get('/app/knowledge')).text();
   assert.ok(listHtml.includes('知识库'));
   assert.ok(listHtml.includes('AI 培训需求访谈 8 问'), '演示笔记应出现在列表');
-  assert.ok(!listHtml.includes('href="/app/knowledge/ai"'), '未配置 AI 时不应出现 AI 助手入口');
+  assert.ok(listHtml.includes('href="/app/knowledge/ai"'), '未配置 AI 时也应出现 AI 助手页签，避免被遗忘');
+  assert.ok(listHtml.includes('AI 助手（未配置）'), '未配置时页签应标注未配置');
+  assert.ok(listHtml.includes('AI 助手功能尚未完成'), '未配置时列表页应提示功能尚未完成');
   const csrf = csrfOf(listHtml);
 
   const mk = async (title, body, category, tags) => {
@@ -167,6 +179,7 @@ test('S4.3 权限：ops 只读；editor 只能读写自己或被指派的笔记'
   assert.equal((await ops.login('ops@example.com', DEMO_PASSWORD)).status, 302);
   const opsList = await (await ops.get('/app/knowledge')).text();
   assert.ok(opsList.includes('AI 培训需求访谈 8 问'), 'ops 应能看到内部笔记');
+  assert.ok(!opsList.includes('href="/app/knowledge/ai"'), 'ops 无 knowledge.note.write，不显示 AI 助手页签');
   const opsCsrf = csrfOf(opsList);
   assert.equal((await ops.get('/app/knowledge/notes/new')).status, 403, 'ops 不能打开新建页');
   const notesBefore = Number(db.get('SELECT COUNT(*) AS n FROM notes').n);
@@ -186,6 +199,7 @@ test('S4.3 权限：ops 只读；editor 只能读写自己或被指派的笔记'
   assert.equal((await editor.login('editor@example.com', DEMO_PASSWORD)).status, 302);
   const edList = await (await editor.get('/app/knowledge')).text();
   assert.ok(!edList.includes('AI 培训需求访谈 8 问'), 'editor 默认看不到未指派的他人笔记');
+  assert.ok(edList.includes('AI 助手（未配置）'), 'editor（有写权限）未配置 AI 时也能看到 AI 助手页签并标注未配置');
   const edCsrf = csrfOf(edList);
   r = await editor.post('/app/knowledge/notes', {
     _csrf: edCsrf,

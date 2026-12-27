@@ -123,16 +123,20 @@ after(async () => {
   db.close();
 });
 
-test('S4.4 未配置 AI：入口隐藏、AI 页给出未配置提示、提交返回 400 且不落库、ops 无权访问', async () => {
+test('S4.4 未配置 AI：页签保留并标注「未配置」、AI 页给出功能未完成与配置说明、提交返回 400 且不落库、ops 无权访问', async () => {
   const owner = new Client();
   assert.equal((await owner.login(OWNER_EMAIL, OWNER_PASSWORD)).status, 302);
   const listHtml = await (await owner.get('/app/knowledge')).text();
-  assert.ok(!listHtml.includes('href="/app/knowledge/ai"'), '未配置时笔记列表不显示 AI 助手入口');
+  assert.ok(listHtml.includes('href="/app/knowledge/ai"'), '未配置时知识库仍显示 AI 助手页签');
+  assert.ok(listHtml.includes('AI 助手（未配置）'), '未配置时页签应标注未配置');
+  assert.ok(listHtml.includes('AI 助手功能尚未完成'), '未配置时列表页应提示功能尚未完成');
   const page = await owner.get('/app/knowledge/ai');
   assert.equal(page.status, 200, '未配置时 AI 页仍应可打开且不报错');
   const pageHtml = await page.text();
-  assert.ok(pageHtml.includes('未配置 AI 助手'), '应提示未配置');
-  assert.ok(pageHtml.includes('AI_BASE_URL') && pageHtml.includes('AI_API_KEY') && pageHtml.includes('AI_MODEL'));
+  assert.ok(pageHtml.includes('AI 助手（未配置）'), 'AI 页页签应标注未配置');
+  assert.ok(pageHtml.includes('功能尚未完成') && pageHtml.includes('未配置 AI 模型'), '应提示功能尚未完成');
+  assert.ok(pageHtml.includes('AI_BASE_URL') && pageHtml.includes('AI_API_KEY') && pageHtml.includes('AI_MODEL'), '应给出配置变量');
+  assert.ok(pageHtml.includes('重启服务'), '应给出重启服务步骤');
   assert.ok(!pageHtml.includes('action="/app/knowledge/ai/outline"'), '未配置时不应渲染提交表单');
 
   const csrf = csrfOf(await (await owner.get('/app/knowledge')).text());
@@ -161,6 +165,9 @@ test('S4.4 配置 AI 后：课纲草稿只落草稿版本、复盘摘要与问�
   assert.equal((await owner.login(OWNER_EMAIL, OWNER_PASSWORD)).status, 302);
   const listHtml = await (await owner.get('/app/knowledge')).text();
   assert.ok(listHtml.includes('href="/app/knowledge/ai"'), '配置后列表应出现 AI 助手入口');
+  assert.ok(listHtml.includes('>AI 助手</a>'), '配置后页签文案应为「AI 助手」');
+  assert.ok(!listHtml.includes('AI 助手（未配置）'), '配置后不应再标注未配置');
+  assert.ok(!listHtml.includes('AI 助手功能尚未完成'), '配置后列表页不再提示功能尚未完成');
 
   const page = await owner.get('/app/knowledge/ai');
   assert.equal(page.status, 200);
@@ -168,6 +175,7 @@ test('S4.4 配置 AI 后：课纲草稿只落草稿版本、复盘摘要与问�
   for (const s of ['课纲初稿', '复盘摘要', '问答', '最近生成', 'AI 办公提效实战', '某头部券商 · 中层管理 AI 赋能工作坊']) {
     assert.ok(pageHtml.includes(s), 'AI 页应包含：' + s);
   }
+  assert.ok(!pageHtml.includes('功能尚未完成'), '配置后不应再显示未完成提示');
   assert.ok(pageHtml.includes('action="/app/knowledge/ai/outline"') && pageHtml.includes('action="/app/knowledge/ai/summary"') && pageHtml.includes('action="/app/knowledge/ai/qa"'));
   const csrf = csrfOf(pageHtml);
 

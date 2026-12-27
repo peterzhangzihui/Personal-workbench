@@ -20,6 +20,12 @@
     </nav>
   <% } %>
 
+  <% if (typeof aiUnconfigured !== 'undefined' && aiUnconfigured) { %>
+    <div class="kb-ai-tip" role="note">
+      <b>AI 助手功能尚未完成：</b>还没有配置 AI 模型（<code>AI_BASE_URL / AI_API_KEY / AI_MODEL</code>）。<a href="/app/knowledge/ai">查看配置说明并完成配置 →</a>
+    </div>
+  <% } %>
+
   <form class="filter-bar kb-search" method="get" action="<%= search.action %>" role="search">
     <label class="f-label" for="f-q">关键词</label>
     <input id="f-q" class="f-input kb-q" type="search" name="q" value="<%= search.q %>" placeholder="搜索标题 / 正文 / 分类 / 标签…" autocomplete="off">

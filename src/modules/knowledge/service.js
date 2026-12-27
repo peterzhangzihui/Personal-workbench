@@ -185,8 +185,10 @@ function knowledgePage(ctx, opts) {
   });
 
   const tabs = [{ label: '笔记', href: '/app/knowledge', active: true }];
-  if (ai.isConfigured() && (ctx.isOwner || canWrite(ctx))) {
-    tabs.push({ label: 'AI 助手', href: '/app/knowledge/ai', active: false });
+  const aiVisible = ctx.isOwner || canWrite(ctx);
+  const aiConfigured = ai.isConfigured();
+  if (aiVisible) {
+    tabs.push({ label: aiConfigured ? 'AI 助手' : 'AI 助手（未配置）', href: '/app/knowledge/ai', active: false });
   }
   const filtered = !!(q || category || visibility || tag);
   return {
@@ -195,6 +197,7 @@ function knowledgePage(ctx, opts) {
     headerIcon: 'note',
     subtitle: '方法论、模板、复盘与常见问答；支持全文检索（FTS5 trigram：≥3 字走索引按相关度排序，1–2 字回退模糊匹配）',
     tabs,
+    aiUnconfigured: aiVisible && !aiConfigured,
     canWrite: canWrite(ctx),
     search: {
       action: '/app/knowledge',

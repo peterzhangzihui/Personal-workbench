@@ -3,7 +3,7 @@
  * AI 助手底层客户端（S4.4）。
  * 协议：OpenAI 兼容的 /chat/completions（DeepSeek、通义、智谱、OpenAI 等均可）。
  * 环境变量：AI_BASE_URL（如 https://api.deepseek.com/v1）、AI_API_KEY、AI_MODEL；可选 AI_TIMEOUT_MS（默认 30000）。
- * 未配置时 isConfigured() 为 false：界面隐藏入口、不发起任何网络请求。
+ * 未配置时 isConfigured() 为 false：知识库页签保留并标注「AI 助手（未配置）」，页面给出功能未完成与配置说明，不发起任何网络请求。
  */
 
 function getConfig() {

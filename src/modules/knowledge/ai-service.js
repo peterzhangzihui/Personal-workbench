@@ -297,7 +297,7 @@ function aiPage(ctx, opts) {
   const configured = ai.isConfigured();
   const tabs = [
     { label: '笔记', href: '/app/knowledge', active: false },
-    { label: 'AI 助手', href: '/app/knowledge/ai', active: true },
+    { label: configured ? 'AI 助手' : 'AI 助手（未配置）', href: '/app/knowledge/ai', active: true },
   ];
   const base = {
     title: 'AI 助手',
