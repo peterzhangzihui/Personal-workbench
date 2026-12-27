@@ -51,6 +51,7 @@ function createApp() {
     res.locals.ctx = req.ctx;
     res.locals.user = req.user || null;
     res.locals.nav = modules.getNav(req.ctx, req.path);
+    res.locals.kicker = modules.activeModule(req.ctx, req.path);
     res.locals.roleText = rbac.roleBadge(req.ctx);
     res.locals.csrf = req.csrfToken;
     res.locals.currentPath = req.path;

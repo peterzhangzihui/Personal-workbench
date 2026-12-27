@@ -1,11 +1,7 @@
 <div class="page report-page">
   <header class="page-head">
     <div>
-      <div class="page-kicker">
-        <span class="page-code"><%= moduleCode %></span>
-        <span class="page-ic"><%- icons[headerIcon] || icons.chart %></span>
-        <span>场次效果报告</span>
-      </div>
+      <%- include('partials/page-kicker') %>
       <h1><%= delivery.title %></h1>
       <p class="page-sub">
         <%= delivery.client_name || '未关联客户' %>

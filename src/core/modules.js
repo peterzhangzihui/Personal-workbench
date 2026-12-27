@@ -99,6 +99,25 @@ function gate(moduleId) {
   };
 }
 
+function pathMatches(m, pathname) {
+  const href = m.nav && m.nav.href;
+  if (!href) return false;
+  if (href === '/app' || href === '/admin') return pathname === href;
+  // nav.also：模块拥有、但不在导航 href 前缀下的附加路由（如 /admin/data 归系统管理，/app/deliveries/:id/report 归反馈与效果）
+  const prefixes = [href].concat(Array.isArray(m.nav.also) ? m.nav.also : []);
+  return prefixes.some((p) => pathname === p || pathname.startsWith(p + '/'));
+}
+
+/** 当前路径所属模块（用于页面头部「模块编号 + 模块名」徽标，与左侧导航高亮同一套匹配规则） */
+function activeModule(ctx, currentPath) {
+  if (!ctx) return null;
+  const pathname = String(currentPath || '').split('?')[0];
+  const list = load();
+  const match = list.find((m) => pathMatches(m, pathname));
+  if (!match || !canAccess(match, ctx)) return null;
+  return { id: match.id, code: match.code, name: match.name, icon: match.nav.icon, href: match.nav.href };
+}
+
 function getNav(ctx, currentPath) {
   if (!ctx) return [];
   const pathname = String(currentPath || '').split('?')[0];
@@ -108,13 +127,7 @@ function getNav(ctx, currentPath) {
     if (!m.nav || !m.nav.href) continue;
     if (!canAccess(m, ctx)) continue;
     const href = m.nav.href;
-    let active;
-    if (href === '/app' || href === '/admin') active = pathname === href;
-    else {
-      // nav.also：模块拥有、但不在导航 href 前缀下的附加路由（如 /admin/data 归系统管理，/app/deliveries/:id/report 归反馈与效果）
-      const prefixes = [href].concat(Array.isArray(m.nav.also) ? m.nav.also : []);
-      active = prefixes.some((p) => pathname === p || pathname.startsWith(p + '/'));
-    }
+    const active = pathMatches(m, pathname);
     const group = groups.has(m.nav.group) ? m.nav.group : '其他';
     if (!groups.has(group)) groups.set(group, []);
     groups.get(group).push({
@@ -133,4 +146,4 @@ function getNav(ctx, currentPath) {
   return result;
 }
 
-module.exports = { load, byId, stateOf, isVisible, canAccess, gate, getNav, GROUP_ORDER, VALID_STATES };
+module.exports = { load, byId, stateOf, isVisible, canAccess, gate, getNav, activeModule, GROUP_ORDER, VALID_STATES };

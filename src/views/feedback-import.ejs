@@ -1,11 +1,7 @@
 <div class="page">
   <header class="page-head">
     <div>
-      <div class="page-kicker">
-        <span class="page-code"><%= moduleCode %></span>
-        <span class="page-ic"><%- icons[headerIcon] || icons.chart %></span>
-        <span>模块</span>
-      </div>
+      <%- include('partials/page-kicker') %>
       <h1><%= title %></h1>
       <p class="page-sub"><%= subtitle %></p>
     </div>

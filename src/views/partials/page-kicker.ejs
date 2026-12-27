@@ -1,0 +1,7 @@
+<% if (kicker) { %>
+  <div class="page-kicker">
+    <span class="page-code"><%= kicker.code %></span>
+    <span class="page-ic"><%- icons[kicker.icon] || icons.note %></span>
+    <span><%= kicker.name %></span>
+  </div>
+<% } %>
