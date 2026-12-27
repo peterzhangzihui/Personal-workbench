@@ -5,6 +5,7 @@ const { audit } = require('../../core/audit');
 const ui = require('../../core/ui');
 const fp = require('../../core/field-policy');
 const { assignForm } = require('../../core/assign');
+const financeSvc = require('../finance/service');
 
 const PAGE_SIZE = 20;
 const STATUSES = ['planned', 'confirmed', 'prep', 'delivered', 'reviewed', 'cancelled'];
@@ -260,6 +261,20 @@ function deliveryDetail(ctx, d) {
       { title: '时间线', lines: timeline.length ? timeline : ['暂无记录'] },
     ],
   };
+
+  // 财务页签（仅主理人可见）：合同金额、成本合计、毛利
+  if (ctx.isOwner) {
+    const fin = financeSvc.deliveryFinance(d.id);
+    detail.sections.unshift({
+      title: '财务（仅主理人可见）',
+      lines: [
+        '关联合同：' + (fin.contracts.length ? fin.contracts.map((c) => c.no + ' · ' + ui.fmtMoney(c.amount)).join('；') : '未关联合同'),
+        '合同金额合计：' + ui.fmtMoney(fin.contractAmount),
+        '成本合计：' + ui.fmtMoney(fin.costTotal),
+        '毛利：' + ui.fmtMoney(fin.margin),
+      ],
+    });
+  }
 
   const canStatus = ctx.perms.has('delivery.session.status');
   const canWrite = ctx.perms.has('delivery.session.write');

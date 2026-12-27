@@ -1,0 +1,143 @@
+<div class="page">
+  <header class="page-head">
+    <div>
+      <%- include('partials/page-kicker') %>
+      <h1><%= title %></h1>
+      <% if (subtitle) { %><p class="page-sub"><%= subtitle %></p><% } %>
+    </div>
+    <div class="page-actions">
+      <a class="btn btn-ghost" href="<%= csvHref %>">导出 CSV</a>
+    </div>
+  </header>
+
+  <% if (tabs && tabs.length) { %>
+    <nav class="tabs" aria-label="模块视图">
+      <% tabs.forEach(function (t) { %>
+        <a class="tab <%= t.active ? 'active' : '' %>" href="<%= t.href %>"><%= t.label %></a>
+      <% }) %>
+    </nav>
+  <% } %>
+
+  <section class="card fin-range" aria-label="时间范围">
+    <div class="fin-range-row">
+      <% range.quickLinks.forEach(function (q) { %>
+        <a class="btn btn-sm <%= q.active ? 'btn-primary' : 'btn-ghost' %>" href="<%= q.href %>"><%= q.label %></a>
+      <% }) %>
+      <form class="fin-range-form" method="get" action="/app/finance/reports">
+        <input type="hidden" name="range" value="custom">
+        <label class="f-label" for="fin-from">从</label>
+        <input id="fin-from" class="f-input" type="date" name="from" value="<%= range.from %>">
+        <label class="f-label" for="fin-to">到</label>
+        <input id="fin-to" class="f-input" type="date" name="to" value="<%= range.to %>">
+        <button class="btn btn-primary btn-sm" type="submit">查看</button>
+      </form>
+    </div>
+    <div class="fin-range-note">当前范围：<b><%= range.label %></b>（<%= range.from %> ~ <%= range.to %>）。口径：场次按开始日期；合同按签订日期（未填取创建日期）；回款按实际回款日（仅已回款）；成本按发生日期；线索按创建日期；毛利 = 合同额 − 成本；赢单率 = 赢单 ÷（赢单 + 输单）。</div>
+  </section>
+
+  <% if (isEmpty) { %>
+    <div class="empty fin-empty">
+      <h3>该时间范围内暂无经营数据</h3>
+      <p>场次、合同、回款、成本、线索都为 0 条。换一个时间范围，或先录入业务数据后再来查看。</p>
+    </div>
+  <% } else { %>
+    <section class="stats" aria-label="经营指标">
+      <% kpis.forEach(function (c) { %>
+        <div class="card stat">
+          <div class="stat-label"><%= c.label %></div>
+          <div class="stat-value"><%= c.value %></div>
+          <div class="stat-note"><%= c.note %></div>
+        </div>
+      <% }) %>
+    </section>
+
+    <div class="grid-2">
+      <section class="card">
+        <div class="panel-head"><span class="panel-title">按客户</span><span class="toolbar-note">条宽与右侧数字 = 合同额 / 回款 / 成本中的最大值</span></div>
+        <% if (!byClient.length) { %>
+          <div class="fin-dim-empty">本范围内暂无按客户数据</div>
+        <% } else { %>
+          <div class="fin-bars">
+            <% byClient.forEach(function (r) { %>
+              <div class="fin-bar-row">
+                <span class="fin-bar-label"><%= r.bar.label %></span>
+                <span class="fin-bar-track"><span class="fin-bar-fill" style="width: <%= r.bar.value %>%"></span></span>
+                <span class="fin-bar-val"><%= r.bar.text %></span>
+              </div>
+            <% }) %>
+          </div>
+          <div class="table-wrap fin-dim-table">
+            <table class="table">
+              <thead><tr><th>客户</th><th>场次数</th><th>合同额</th><th>回款</th><th>成本</th><th>毛利</th></tr></thead>
+              <tbody>
+                <% byClient.forEach(function (r) { %>
+                  <tr><% r.cells.forEach(function (c) { %><td><%= c %></td><% }) %></tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        <% } %>
+      </section>
+
+      <section class="card">
+        <div class="panel-head"><span class="panel-title">按课程</span><span class="toolbar-note">条宽 = 场次数</span></div>
+        <% if (!byCourse.length) { %>
+          <div class="fin-dim-empty">本范围内暂无按课程数据</div>
+        <% } else { %>
+          <div class="fin-bars">
+            <% byCourse.forEach(function (r) { %>
+              <div class="fin-bar-row">
+                <span class="fin-bar-label"><%= r.bar.label %></span>
+                <span class="fin-bar-track"><span class="fin-bar-fill" style="width: <%= r.bar.value %>%"></span></span>
+                <span class="fin-bar-val"><%= r.bar.text %></span>
+              </div>
+            <% }) %>
+          </div>
+          <div class="table-wrap fin-dim-table">
+            <table class="table">
+              <thead><tr><th>课程</th><th>场次数</th><th>学员人数</th><th>成本合计</th></tr></thead>
+              <tbody>
+                <% byCourse.forEach(function (r) { %>
+                  <tr><% r.cells.forEach(function (c) { %><td><%= c %></td><% }) %></tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        <% } %>
+      </section>
+    </div>
+
+    <section class="card fin-panel">
+      <div class="panel-head"><span class="panel-title">按渠道（线索来源）</span><span class="toolbar-note">条宽 = 线索数</span></div>
+      <% if (!byChannel.length) { %>
+        <div class="fin-dim-empty">本范围内暂无线索数据</div>
+      <% } else { %>
+        <div class="fin-bars">
+          <% byChannel.forEach(function (r) { %>
+            <div class="fin-bar-row">
+              <span class="fin-bar-label"><%= r.bar.label %></span>
+              <span class="fin-bar-track"><span class="fin-bar-fill" style="width: <%= r.bar.value %>%"></span></span>
+              <span class="fin-bar-val"><%= r.bar.text %></span>
+            </div>
+          <% }) %>
+        </div>
+        <div class="table-wrap fin-dim-table">
+          <table class="table">
+            <thead><tr><th>渠道（来源）</th><th>线索数</th><th>赢单数</th><th>输单数</th><th>赢单率</th></tr></thead>
+            <tbody>
+              <% byChannel.forEach(function (r) { %>
+                <tr><% r.cells.forEach(function (c) { %><td><%= c %></td><% }) %></tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% } %>
+    </section>
+  <% } %>
+</div>
+<% if (typeof toast !== 'undefined' && toast) { %>
+  <div id="toast" class="toast" role="status"><%= toast %></div>
+<% } %>
+<% if (typeof err !== 'undefined' && err) { %>
+  <div id="toast" class="toast toast-err" role="alert"><%= err %></div>
+<% } %>

@@ -201,7 +201,7 @@ function dataAdminPage(ctx, opts) {
 
   const existing = new Set(
     db
-      .all("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'")
+      .all("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '%_fts' AND name NOT LIKE '%_fts_%'")
       .map((t) => t.name)
   );
   const counts = {};
@@ -514,7 +514,11 @@ const AUDIT_ACTION_LABELS = {
   'user.assign.add': '添加指派', 'user.assign.remove': '收回指派', 'user.bind.add': '绑定客户', 'user.bind.remove': '解绑客户',
   'setting.backup': '执行备份', 'recycle.cleanup': '清理回收站',
   'inquiry.submit': '门户留资提交',
-  'contract.create': '新建合同',
+  'contract.create': '新建合同', 'contract.update': '编辑合同', 'contract.status.change': '合同状态变更', 'contract.delivery.link': '合同关联场次',
+  'payment.create': '登记回款', 'payment.paid': '回款标记已收',
+  'cost.create': '录入成本', 'cost.delete': '删除成本',
+  'note.create': '新建笔记', 'note.update': '编辑笔记', 'note.delete': '删除笔记',
+  'ai.outline_draft': 'AI 课纲初稿', 'ai.report_summary': 'AI 复盘摘要', 'ai.qa': 'AI 问答',
 };
 
 function auditActionLabel(action) {
