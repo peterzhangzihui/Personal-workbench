@@ -41,11 +41,11 @@
       <p>打开门户页面或课程详情、提交一次留资、访问分享链接后，这里会自动出现数字；也可以直接向 POST /api/public/event 上报 page_view（须在白名单内）。</p>
     </div>
   <% } else { %>
-    <div class="grid-2 ins-grid">
+    <div class="ins-trio">
       <section class="card ins-panel" aria-label="各课程详情浏览">
         <div class="panel-head">
           <span class="panel-title">各课程详情浏览 Top</span>
-          <span class="toolbar-note">portal_course_view · 按 course_slug 聚合</span>
+          <span class="toolbar-note">portal_course_view 聚合</span>
         </div>
         <% if (!courseTop.length) { %>
           <div class="ins-empty">窗口内还没有课程详情浏览事件。打开门户的任意课程详情页即可上报。</div>
@@ -68,7 +68,7 @@
       <section class="card ins-panel" aria-label="来源 ref 分布">
         <div class="panel-head">
           <span class="panel-title">来源 ref 分布</span>
-          <span class="toolbar-note">page_view · 按地址栏 ?ref= 统计</span>
+          <span class="toolbar-note">page_view · ?ref=</span>
         </div>
         <% if (!refTop.length) { %>
           <div class="ins-empty">窗口内还没有来源数据。带 ?ref=渠道 打开门户链接即可归因。</div>
@@ -90,7 +90,7 @@
       <section class="card ins-panel" aria-label="分享访问 Top">
         <div class="panel-head">
           <span class="panel-title">分享访问 Top</span>
-          <span class="toolbar-note">share_view · 按 share_id 聚合</span>
+          <span class="toolbar-note">share_view 聚合</span>
         </div>
         <% if (!shareTop.length) { %>
           <div class="ins-empty">窗口内还没有分享链接访问。把受控分享链接发出去并被打开后会出现在这里。</div>
@@ -109,7 +109,9 @@
         <% } %>
       </section>
 
-      <section class="card ins-panel" aria-label="最近事件">
+    </div>
+
+    <section class="card ins-panel ins-recent" aria-label="最近事件">
         <div class="panel-head">
           <span class="panel-title">最近上报（最新 12 条）</span>
           <span class="toolbar-note">不存关键词原文；IP 只存哈希</span>
@@ -122,8 +124,8 @@
             <tbody>
               <% recent.forEach(function (e) { %>
                 <tr>
-                  <td><%= e.timeText %></td>
-                  <td><b><%= e.label %></b><div class="ins-meta"><%= e.name %></div></td>
+                  <td class="ins-nowrap"><%= e.timeText %></td>
+                  <td class="ins-nowrap"><b><%= e.label %></b><div class="ins-meta"><%= e.name %></div></td>
                   <td class="ins-mono"><%= e.path %></td>
                   <td class="ins-mono"><%= e.ref %></td>
                   <td class="ins-mono"><%= e.anonText %></td>
@@ -133,7 +135,6 @@
             </tbody>
           </table>
         </div>
-      </section>
-    </div>
+    </section>
   <% } %>
 </div>

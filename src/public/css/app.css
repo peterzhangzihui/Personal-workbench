@@ -1016,7 +1016,11 @@ textarea.df-input { resize: vertical; min-height: 68px; line-height: 1.6; }
 .ins-range-note b { color: var(--text); font-family: var(--font-num); }
 .ins-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 16px; }
 .ins-stats .stat-value { font-size: 23px; }
-.ins-grid { margin-top: 4px; grid-template-columns: 1fr 1fr; }
+.ins-trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 4px; align-items: start; }
+.ins-recent { margin-top: 16px; }
+.ins-trio .panel-title { white-space: nowrap; }
+.ins-trio .panel-head { flex-wrap: wrap; gap: 4px 8px; }
+.ins-nowrap { white-space: nowrap; }
 .ins-panel { padding-bottom: 14px; }
 .ins-bars { padding: 12px 18px 4px; }
 .ins-empty { padding: 16px 18px; font-size: 13px; color: var(--text-2); }
@@ -1026,6 +1030,6 @@ textarea.df-input { resize: vertical; min-height: 68px; line-height: 1.6; }
 .ins-mono { font-family: var(--font-num); font-size: 12px; word-break: break-all; }
 .ins-meta { font-family: var(--font-num); font-size: 11.5px; color: var(--text-2); word-break: break-all; }
 @media (max-width: 1080px) {
-  .ins-grid { grid-template-columns: 1fr; }
+  .ins-trio { grid-template-columns: 1fr; }
   .ins-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
