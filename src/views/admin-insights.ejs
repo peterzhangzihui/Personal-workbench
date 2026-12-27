@@ -41,6 +41,44 @@
       <p>打开门户页面或课程详情、提交一次留资、访问分享链接后，这里会自动出现数字；也可以直接向 POST /api/public/event 上报 page_view（须在白名单内）。</p>
     </div>
   <% } else { %>
+    <section class="card ins-panel ins-trend" aria-label="每日趋势">
+      <div class="panel-head">
+        <span class="panel-title">每日趋势（按自然日 · 含今天）</span>
+        <span class="toolbar-note"><%= trend.startDate %> ~ <%= trend.endDate %> · 每列 1 天 · 两行各自按本行最大值缩放 · 有访问 <%= trend.activeDays %> / <%= days %> 天</span>
+      </div>
+      <div class="ins-trend-rows">
+        <div class="ins-trend-row">
+          <div class="ins-trend-key"><b>门户访问</b><span>峰值 <%= trend.pvMax %> 次</span></div>
+          <div class="ins-trend-cols">
+            <% dailyRows.forEach(function (d) { %>
+              <div class="ins-col" title="<%= d.date %> · 门户访问 <%= d.pageView %> 次 · 独立访客 <%= d.visitors %> · 留资 <%= d.inquiry %>"><% if (d.pageView > 0) { %><div class="ins-col-fill" style="height: <%= d.pvPct %>%"></div><% } %></div>
+            <% }) %>
+          </div>
+        </div>
+        <div class="ins-trend-row">
+          <div class="ins-trend-key"><b>留资数</b><span>峰值 <%= trend.iqMax %> 次</span></div>
+          <div class="ins-trend-cols">
+            <% dailyRows.forEach(function (d) { %>
+              <div class="ins-col" title="<%= d.date %> · 留资 <%= d.inquiry %> 次 · 门户访问 <%= d.pageView %> 次"><% if (d.inquiry > 0) { %><div class="ins-col-fill ins-col-fill-ok" style="height: <%= d.iqPct %>%"></div><% } %></div>
+            <% }) %>
+          </div>
+        </div>
+        <% if (showAxisLabels) { %>
+          <div class="ins-trend-row ins-trend-axisrow">
+            <div class="ins-trend-key"></div>
+            <div class="ins-axis-cols">
+              <% dailyRows.forEach(function (d) { %><div class="ins-axis-cell"><%= d.label %></div><% }) %>
+            </div>
+          </div>
+        <% } else { %>
+          <div class="ins-trend-row ins-trend-axisrow">
+            <div class="ins-trend-key"></div>
+            <div class="ins-axis-range"><span><%= trend.startDate %></span><span>…</span><span><%= trend.endDate %></span></div>
+          </div>
+        <% } %>
+      </div>
+    </section>
+
     <div class="ins-trio">
       <section class="card ins-panel" aria-label="各课程详情浏览">
         <div class="panel-head">
@@ -65,22 +103,25 @@
         <% } %>
       </section>
 
-      <section class="card ins-panel" aria-label="来源 ref 分布">
+      <section class="card ins-panel" aria-label="来源到留资漏斗">
         <div class="panel-head">
-          <span class="panel-title">来源 ref 分布</span>
-          <span class="toolbar-note">page_view · ?ref=</span>
+          <span class="panel-title">来源 → 留资漏斗</span>
+          <span class="toolbar-note">访问按最大值缩放 · 绿色转化条按 0–100%</span>
         </div>
-        <% if (!refTop.length) { %>
-          <div class="ins-empty">窗口内还没有来源数据。带 ?ref=渠道 打开门户链接即可归因。</div>
+        <% if (!refFunnel.length) { %>
+          <div class="ins-empty">窗口内还没有来源数据。带 ?ref=渠道 打开门户链接，留资时带 utm.ref，即可归因到该来源。</div>
         <% } else { %>
           <div class="ins-bars">
-            <% refTop.forEach(function (x) { %>
+            <% refFunnel.forEach(function (x) { %>
               <div class="rbar-row">
                 <div class="rbar-head">
                   <span class="rbar-label"><%= x.label %></span>
-                  <span class="rbar-val"><%= x.count %> 次</span>
+                  <span class="rbar-val"><%= x.views %> → <%= x.inquiries %> <small>转化 <%= x.rateText %></small></span>
                 </div>
                 <div class="rbar-track"><div class="rbar-fill" style="width: <%= x.pct %>%"></div></div>
+                <% if (x.ratePct > 0) { %>
+                  <div class="rbar-track rbar-track-sm"><div class="rbar-fill rbar-fill-ok" style="width: <%= x.ratePct %>%"></div></div>
+                <% } %>
               </div>
             <% }) %>
           </div>

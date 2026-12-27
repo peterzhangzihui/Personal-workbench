@@ -202,11 +202,11 @@ test('服务端关键事件：留资、模块开关、搜索直接埋点；搜�
   assert.ok(!JSON.stringify(sEvent).includes('测试关键词'), 'events 行内不得出现搜索关键词片段');
 });
 
-test('迭代看板：数字与 events 表手查一致，支持 30 / 90 天切换与 CSV 导出', async () => {
+test('迭代看板：数字与 events 表手查一致，支持 7 / 30 / 90 天切换、每日趋势、来源留资漏斗与 CSV 导出', async () => {
   const owner = new Client();
   await owner.login('owner@example.com');
 
-  for (const days of [30, 90]) {
+  for (const days of [7, 30, 90]) {
     const cutoff = new Date(Date.now() - days * 24 * 3600 * 1000).toISOString();
     const sql = (name) => Number(db.get('SELECT COUNT(*) AS n FROM events WHERE name = ? AND created_at >= ?', name, cutoff).n);
     const data = insightsSvc.insightsPage(null, { days: String(days) });
@@ -225,7 +225,37 @@ test('迭代看板：数字与 events 表手查一致，支持 30 / 90 天切换
     assert.equal(data.courseTop[0].key, courseSlug);
     assert.equal(data.courseTop[0].label, courseTitle);
     assert.equal(data.courseTop[0].count, sql('portal_course_view'));
-    assert.ok(data.refTop.some((r) => r.key === 'wechat' && r.count === sql('page_view')), '来源 ref 应含 wechat');
+    const wechatPv = Number(
+      db.get("SELECT COUNT(*) AS n FROM events WHERE name = 'page_view' AND created_at >= ? AND COALESCE(NULLIF(ref, ''), '(直接访问)') = 'wechat'", cutoff).n
+    );
+    assert.ok(data.refTop.some((r) => r.key === 'wechat' && r.count === wechatPv), '来源 ref 应含 wechat');
+
+    // 每日趋势：列数 = 天数；按自然日（含今天）；合计与自然日窗口 SQL 一致
+    assert.equal(data.dailyRows.length, days, '每日趋势应有 ' + days + ' 列');
+    const startIso = insightsSvc.trendStart(days).toISOString();
+    const sumPv = data.dailyRows.reduce((m, x) => m + x.pageView, 0);
+    const sumIq = data.dailyRows.reduce((m, x) => m + x.inquiry, 0);
+    assert.equal(sumPv, Number(db.get("SELECT COUNT(*) AS n FROM events WHERE name = 'page_view' AND created_at >= ?", startIso).n), '每日趋势门户访问合计应与自然日窗口 SQL 一致（' + days + '天）');
+    assert.equal(sumIq, Number(db.get("SELECT COUNT(*) AS n FROM events WHERE name = 'inquiry_submit' AND created_at >= ?", startIso).n), '每日趋势留资合计应与自然日窗口 SQL 一致');
+    const now = new Date();
+    const todayStr = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+    assert.equal(data.dailyRows[days - 1].date, todayStr, '最后一列应为今天');
+    assert.equal(data.dailyRows[0].date, insightsSvc.localDate(insightsSvc.trendStart(days)), '第一列应为自然日窗口起点');
+
+    // 来源 → 留资漏斗：views / inquiries / 转化率与库一致
+    const funnelSql = (name) =>
+      Number(
+        db.get(
+          "SELECT COUNT(*) AS n FROM events WHERE name = ? AND created_at >= ? AND COALESCE(NULLIF(ref, ''), '(直接访问)') = 'wechat'",
+          name,
+          cutoff
+        ).n
+      );
+    const fx = data.refFunnel.find((x) => x.key === 'wechat');
+    assert.ok(fx, '漏斗应含 wechat');
+    assert.equal(fx.views, funnelSql('page_view'), '漏斗 views 应与表一致');
+    assert.equal(fx.inquiries, funnelSql('inquiry_submit'), '漏斗 inquiries 应与表一致');
+    assert.equal(fx.rateText, fx.views > 0 ? ((fx.inquiries / fx.views) * 100).toFixed(1) + '%' : '—', '漏斗转化率应正确');
 
     const page = await owner.get('/admin/insights?days=' + days);
     assert.equal(page.status, 200);
@@ -235,7 +265,11 @@ test('迭代看板：数字与 events 表手查一致，支持 30 / 90 天切换
     assert.ok(html.includes('data-metric="inquiry_rate" data-value="' + rate + '%"'), '页面留资率应一致');
     assert.ok(html.includes('data-metric="inquiry_submit" data-value="' + byKey.inquiry_submit + '"'));
     assert.ok(html.includes(courseTitle), '页面应显示课程标题');
-    assert.ok(html.includes('/admin/insights?days=30') && html.includes('/admin/insights?days=90'), '应有 30 / 90 天切换');
+    assert.ok(html.includes('/admin/insights?days=7') && html.includes('/admin/insights?days=30') && html.includes('/admin/insights?days=90'), '应有 7 / 30 / 90 天切换');
+    assert.ok(html.includes('每日趋势'), '页面应含每日趋势面板');
+    assert.ok((html.match(/class="ins-col"/g) || []).length === days * 2, '每日趋势应渲染 天数 × 2 列柱子（门户访问 + 留资）');
+    assert.ok(html.includes('来源 → 留资漏斗'), '页面应含来源到留资漏斗面板');
+    assert.ok(html.includes('转化 ' + fx.rateText), '漏斗面板应显示转化率');
     assert.ok(html.includes('/admin/insights/export.csv?days=' + days), '应有当前窗口的 CSV 导出链接');
     assert.ok(html.includes('<a class="tab active" href="/admin/insights">迭代看板</a>') || html.includes('迭代看板</a>'), '系统管理页签应有 迭代看板');
 
@@ -249,6 +283,10 @@ test('迭代看板：数字与 events 表手查一致，支持 30 / 90 天切换
     assert.ok(csv.slice(1).includes('门户访问（page_view）,' + byKey.page_view), 'CSV 汇总数字应一致');
     assert.ok(csv.includes('课程详情浏览'), 'CSV 应含课程详情板块');
     assert.ok(csv.includes(courseTitle), 'CSV 应含课程标题');
+    assert.ok(csv.includes('每日趋势 · 门户访问（按自然日）'), 'CSV 应含每日趋势板块');
+    assert.ok(csv.includes(todayStr), 'CSV 每日趋势应含今天的日期行');
+    assert.ok(csv.includes('来源 → 留资漏斗'), 'CSV 应含来源留资漏斗板块');
+    assert.ok(csv.includes('wechat · 留资转化率'), 'CSV 漏斗应含 wechat 转化率行');
   }
 });
 
