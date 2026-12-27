@@ -1,0 +1,15 @@
+# 个人工作台 · Linux 定时任务示例（crontab -e 粘贴后按实际部署目录 / 路径修改）
+# 作用：每日 02:00 备份数据库与 uploads；每日 02:30 清理回收站过期记录；每周日 02:45 把最新备份复制到异地。
+# 前置：应用已部署在 /opt/workbench（含 .env，OFFSITE_BACKUP_DIR 指向另一块盘或网盘同步目录）。
+# 日志：/var/log/workbench-backup.log（如当前用户无写权限，改成 ~/workbench-backup.log）
+SHELL=/bin/bash
+PATH=/usr/local/bin:/usr/bin:/bin
+
+# 每日 02:00 备份（保留最近 30 份，超出自动删最旧）
+0 2 * * * cd /opt/workbench && npm run backup >> /var/log/workbench-backup.log 2>&1
+
+# 每日 02:30 清理回收站中超过 30 天的已删记录（正常业务数据不动）
+30 2 * * * cd /opt/workbench && npm run cleanup:recycle >> /var/log/workbench-backup.log 2>&1
+
+# 每周日 02:45 把 backups/ 最新一份备份整目录复制到 OFFSITE_BACKUP_DIR（异地 / 网盘）
+45 2 * * 0 cd /opt/workbench && npm run backup:offsite >> /var/log/workbench-backup.log 2>&1

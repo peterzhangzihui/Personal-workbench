@@ -14,7 +14,9 @@
     "backup": "node scripts/backup.js",
     "test": "node --test --test-concurrency=1 tests/*.test.js",
     "restore": "node scripts/restore.js",
-    "cleanup:recycle": "node scripts/cleanup-recycle.js"
+    "cleanup:recycle": "node scripts/cleanup-recycle.js",
+    "backup:offsite": "node scripts/offsite-backup.js",
+    "drill:restore": "node scripts/drill-restore.js"
   },
   "engines": {
     "node": ">=22.5.0"
