@@ -10,7 +10,7 @@
 - 怎么跑起来：`npm install` → 复制 `.env.example` 为 `.env` 填值 → `npm run migrate && npm run seed && npm run seed:demo` → `npm start` → 打开 `http://localhost:3000`；登录页下方有「演示账号」面板，点一下自动填入邮箱与密码。
 - 自查数据：`npm run db:stats`（打印库路径、50 张表行数——44 张业务表 + 6 张 `notes_fts*` FTS5 索引表、迁移 6 条、账号与角色权限数）；或 owner 登录后打开 `http://localhost:3000/admin/data` 直接在页面上看库路径、表清单与每张表真实记录（敏感列已隐藏；FTS5 技术表不列入）；`/admin/insights` 看埋点迭代看板；账号清单见 `演示账号-说明.md`。
 - 运维命令：`npm run backup`（备份）、`npm run backup:offsite`（异地复制，需 `OFFSITE_BACKUP_DIR`）、`npm run drill:restore`（恢复演练，不动正式库）、`npm run cleanup:recycle`（清回收站过期项）；完整部署见 `docs/部署手册.md`。
-- 下一步：等张博士审核 B6（`docs/评审记录-B6.md`，tag `v1.0`）；上线时按 `docs/上线检查清单.md` B 组在服务器逐项打勾；修改意见并入 07 / 08 后继续迭代。**日常操作与待办看项目根目录 `操作速览-日常使用与待办.md`**（启动/命令速查、计划任务注册、Cloudflare 临时隧道、AI 模型说明、上线前待办）。
+- 下一步：**开发已收尾**（B0–B6 全部完成，tag `v1.0`，`main` 已推送 GitHub；2026-12-27 起按「本机 `npm start` + Cloudflare 临时隧道」方式对外演示，Windows 计划任务暂不注册）；以后需要长期上线时按 `docs/上线检查清单.md` B 组在服务器逐项打勾。**日常操作、待办与演示注意事项看项目根目录 `操作速览-日常使用与待办.md`**（启动/命令速查、Cloudflare 临时隧道与安全提醒、AI 模型说明、演示前后检查清单）。
 
 ## 批次与审核停点
 
